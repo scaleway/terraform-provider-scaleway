@@ -147,6 +147,7 @@ func privateNetworkSchema() map[string]*schema.Schema {
 						Type:        schema.TypeString,
 						Computed:    true,
 						Description: "The subnet mask expressed in dotted decimal notation, e.g., '255.255.255.0' for a /24 subnet",
+						Deprecated:  "Get subnet size by using field prefix_length",
 					},
 					"prefix_length": {
 						Type:        schema.TypeInt,
