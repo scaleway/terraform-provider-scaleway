@@ -485,6 +485,7 @@ func (r *WebhostingResource) Read(
 
 	newState := flattenWebhosting(ctx, r.meta, hostingResponse, &resp.Diagnostics)
 	newState.OptionIDs = state.OptionIDs
+
 	if !state.Email.IsNull() && !state.Email.IsUnknown() && state.Email.ValueString() != "" {
 		newState.Email = state.Email
 	}
