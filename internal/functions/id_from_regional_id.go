@@ -74,12 +74,14 @@ func (f *IDFromRegionalID) Run(ctx context.Context, req function.RunRequest, res
 		return
 	}
 
-	_, err := scw.ParseRegion(idParts[0])
-	if err != nil && !skipRegionValidation.ValueBool() {
-		resp.Error = function.ConcatFuncErrors(resp.Error, function.NewArgumentFuncError(0, err.Error()+". Set skip_region_validation to true to accept non-Scaleway regions."))
-		resp.Error = function.ConcatFuncErrors(resp.Error, resp.Result.Set(ctx, basetypes.NewStringUnknown()))
+	if !skipRegionValidation.ValueBool() {
+		_, err := scw.ParseRegion(idParts[0])
+		if err != nil {
+			resp.Error = function.ConcatFuncErrors(resp.Error, function.NewArgumentFuncError(0, err.Error()+". Set skip_region_validation to true to accept non-Scaleway regions."))
+			resp.Error = function.ConcatFuncErrors(resp.Error, resp.Result.Set(ctx, basetypes.NewStringUnknown()))
 
-		return
+			return
+		}
 	}
 
 	resp.Error = function.ConcatFuncErrors(resp.Error, resp.Result.Set(ctx, types.StringValue(strings.Join(idParts[1:], "/"))))
