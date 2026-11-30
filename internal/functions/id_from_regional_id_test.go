@@ -2,6 +2,7 @@ package functions_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -112,6 +113,29 @@ func TestIDFromRegionalIDFunctionRun(t *testing.T) {
 				t.Errorf("unexpected difference: %s", diff)
 			}
 		})
+	}
+}
+
+func TestIDFromRegionalIDSkipRegionValidationIsDefaultFalse(t *testing.T) {
+	t.Parallel()
+
+	got := function.RunResponse{
+		Result: function.NewResultData(types.StringUnknown()),
+	}
+
+	functions.NewIDFromRegionalID().Run(context.Background(), function.RunRequest{
+		Arguments: function.NewArgumentsData([]attr.Value{types.StringValue("us-east-1/i-1234567890abcdef0"), types.BoolNull()}),
+	}, &got)
+
+	if got.Error == nil {
+		t.Fatal("expected an error when skip_region_validation is null and the region is not a Scaleway region")
+	}
+
+	message := got.Error.Error()
+	for _, want := range []string{"bad region format", "skip_region_validation to true"} {
+		if !strings.Contains(message, want) {
+			t.Errorf("expected error message to contain %q, got: %s", want, message)
+		}
 	}
 }
 

@@ -3,6 +3,7 @@ resource "scaleway_secret" "main" {
   name = "my-secret"
 }
 
+# null keeps validation enabled (fr-par is a valid Scaleway region)
 output "secret_region" {
   value = provider::scaleway::region_from_id(scaleway_secret.main.id, null)
 }
