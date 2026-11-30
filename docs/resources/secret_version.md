@@ -64,11 +64,11 @@ Updating `data` (or changing its `type`) will force the creation of a new secret
 The value of `data` stored in the Terraform state is the value provided in the configuration (the raw string, or its base64 encoding when `type = "base64"`). Keep in mind that this is a sensitive attribute. For more information, see [Sensitive Data in State](https://developer.hashicorp.com/terraform/language/state/sensitive-data).
 
 ~> **Breaking change for existing secret versions:**
-Before this version, the state stored `data` as its **base64 encoding** (or verbatim if it was already a valid base64 string), while the API stored the configured value itself. The state now stores the value exactly as provided in the configuration.
+The state now stores `data` exactly as provided in the configuration, rather than its base64 encoding.
 
-Existing states keep their legacy value (with `type = "string"` added), so the upgrade itself recreates nothing. However, if your configuration no longer matches the legacy value — which is always the case when your original `data` was not a valid base64 string — the first plan after the upgrade recreates the version, which then stores the value as declared.
+On upgrade, the provider automatically restores `data` from the API (the original configured value) and adds `type = "string"`. This is best-effort and non-blocking: when it succeeds and your configuration is unchanged, the upgrade is transparent and the version is not recreated (the corrected value is persisted on the next `apply`). If the restore cannot be done (no credentials, API unreachable, or an ephemeral secret that would expire once accessed) the legacy value is kept and the first plan may recreate the version.
 
-To avoid the one-time recreation, you can fix the state manually before the first apply: after bumping the provider version, set the resource's `data` to the value from your configuration.
+To avoid that recreation, set `data` in the state to your configured value before the first `apply`:
 
 ```bash
 # Extract the state to json
@@ -85,10 +85,10 @@ terraform state push state.json
 terraform plan
 ```
 
-After such a recreation, the payload in the API and the `scaleway_secret_version.X.data` expression return the raw configured value. If you reference it in your configuration (for example to feed another resource):
+After the upgrade, `scaleway_secret_version.X.data` returns the raw configured value, so adjust any references:
 
-- You previously relied on the **base64** value → wrap it: `base64encode(scaleway_secret_version.X.data)`.
-- You used `base64decode(scaleway_secret_version.X.data)` to obtain the raw secret → remove the `base64decode(...)` and use `scaleway_secret_version.X.data` directly.
+- You relied on the **base64** value → wrap it: `base64encode(scaleway_secret_version.X.data)`.
+- You used `base64decode(...)` to get the raw secret → drop it and use `scaleway_secret_version.X.data` directly.
 
 #### type
 The encoding of the `data` or `data_wo` attribute. Defaults to `string`. Set it to `base64` to store data that is not a valid UTF-8 string (e.g. binary files): the provided value is then expected to be the base64 encoding of the payload and is decoded before being sent to the API. Changing `type` will force the creation of a new secret version.
