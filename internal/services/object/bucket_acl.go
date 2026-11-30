@@ -677,7 +677,10 @@ func shouldKeepBucketACLID(
 		return false
 	}
 
-	if planRegion.IsUnknown() || !planRegion.Equal(stateRegion) {
+	// region is Optional+Computed with UseStateForUnknown: when the config omits
+	// it, the raw plan value is unknown but it's correct behaviour and should not
+	// force new.
+	if !planRegion.IsUnknown() && !planRegion.IsNull() && !planRegion.Equal(stateRegion) {
 		return false
 	}
 
