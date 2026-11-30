@@ -66,7 +66,6 @@ func TestAccWebhosting_Basic(t *testing.T) {
 				ResourceName:      "scaleway_webhosting.main",
 				ImportState:       true,
 				ImportStateVerify: true,
-				// API may append the managed "internal" tag and bump updated_at between refreshes.
 				ImportStateVerifyIgnore: []string{
 					"tags.#", "tags.0", "tags.1", "tags.2", "tags.3",
 					"updated_at",

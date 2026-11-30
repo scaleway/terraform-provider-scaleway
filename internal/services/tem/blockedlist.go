@@ -107,7 +107,6 @@ func ResourceBlockedListRead(ctx context.Context, d *schema.ResourceData, m any)
 		Region: region,
 	}
 
-	// Narrow the search on refresh when domain/email are already in state.
 	if domainIDAttr, ok := d.Get("domain_id").(string); ok && domainIDAttr != "" {
 		_, domainID, parseErr := regional.ParseID(domainIDAttr)
 		if parseErr != nil {

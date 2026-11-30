@@ -231,8 +231,6 @@ func readPrivilegeIntoState(ctx context.Context, d *schema.ResourceData, m any) 
 	setPrivilegeState(d, region, instanceID, privilege)
 	_ = d.Set("effective_permission", effectivePermission)
 
-	// On import, permission is absent from state until setPrivilegeState runs above.
-	// Treat that as synced: there is no configured value to drift from yet.
 	if configuredPermission == "" || effectivePermission == configuredPermission {
 		_ = d.Set("permission_status", "synced")
 

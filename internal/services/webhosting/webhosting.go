@@ -485,7 +485,6 @@ func (r *WebhostingResource) Read(
 
 	newState := flattenWebhosting(ctx, r.meta, hostingResponse, &resp.Diagnostics)
 	newState.OptionIDs = state.OptionIDs
-	// Preserve the configured email on refresh; on import keep the API value from flatten.
 	if !state.Email.IsNull() && !state.Email.IsUnknown() && state.Email.ValueString() != "" {
 		newState.Email = state.Email
 	}
@@ -735,7 +734,6 @@ func flattenHostingOptionsList(
 		})
 	}
 
-	// Stable order so Create+Read and Import converge.
 	slices.SortFunc(models, func(a, b webhostingOptionsModel) int {
 		return strings.Compare(a.ID.ValueString(), b.ID.ValueString())
 	})
