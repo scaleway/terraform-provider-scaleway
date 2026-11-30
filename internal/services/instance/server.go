@@ -345,6 +345,14 @@ func serverSchema() map[string]*schema.Schema {
 				},
 			},
 		},
+		"private_nic_ids": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type: schema.TypeString,
+			},
+			Description: "IDs of existing private NICs (scaleway_instance_private_nic) to attach to the server. They are attached before the server first boots, and detached without being deleted when removed from the list or when the server is destroyed",
+		},
 		"public_ips": {
 			Type:        schema.TypeList,
 			Optional:    true,
@@ -526,6 +534,11 @@ func ResourceInstanceServerCreate(ctx context.Context, d *schema.ResourceData, m
 		req.Image = new(imageUUID)
 	}
 
+	err = checkServerPrivateNICsBeforeCreate(ctx, d, m, api, zone)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
 	res, err := api.CreateServer(req, scw.WithContext(ctx))
 	if err != nil {
 		return diag.FromErr(err)
@@ -633,6 +646,16 @@ func ResourceInstanceServerCreate(ctx context.Context, d *schema.ResourceData, m
 			if err != nil {
 				return diag.FromErr(err)
 			}
+		}
+	}
+
+	// Existing private NICs are attached while the server is still stopped, for the same reason.
+	// Zones and projects are checked before CreateServer.
+	if rawPNICIDs, ok := d.GetOk("private_nic_ids"); ok {
+		err = attachServerPrivateNICs(ctx, api.InstanceV2API, api.API, zone, res.Server.ID, res.Server.Project,
+			expandServerPrivateNICIDs(rawPNICIDs), d.Timeout(schema.TimeoutCreate))
+		if err != nil {
+			return diag.FromErr(err)
 		}
 	}
 
@@ -886,6 +909,15 @@ You can check the full list of compatible server types:
 	for _, nic := range ph.privateNICsMap {
 		privateNICIDs = append(privateNICIDs, nic.ID)
 	}
+
+	// Each listed private NIC is read by ID: the handler map is keyed by private network
+	// and filtered on the server project.
+	attachedPrivateNICs, err := attachedServerPrivateNICs(ctx, api.InstanceV2API, zone, id, d.Get("private_nic_ids"))
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	_ = d.Set("private_nic_ids", flattenServerPrivateNICIDs(d.Get("private_nic_ids"), attachedPrivateNICs))
 
 	// Read server's private IPs if possible
 	allPrivateIPs := []map[string]any(nil)
@@ -1180,6 +1212,13 @@ func ResourceInstanceServerUpdate(ctx context.Context, d *schema.ResourceData, m
 			}
 		}
 	}
+
+	if d.HasChange("private_nic_ids") {
+		err = updateServerPrivateNICIDs(ctx, d, api, zone, id)
+		if err != nil {
+			return diag.FromErr(err)
+		}
+	}
 	////
 	// Apply changes
 	////
@@ -1286,6 +1325,15 @@ func ResourceInstanceServerDelete(ctx context.Context, d *schema.ResourceData, m
 			if err != nil {
 				return diag.FromErr(err)
 			}
+		}
+	}
+
+	// Detach private NICs listed in private_nic_ids without deleting them:
+	// terminating the server deletes the private NICs still attached to it.
+	if raw, ok := d.GetOk("private_nic_ids"); ok {
+		err = detachServerPrivateNICsBeforeDelete(ctx, api, zone, id, expandServerPrivateNICIDs(raw), d.Timeout(schema.TimeoutDelete))
+		if err != nil {
+			return diag.FromErr(err)
 		}
 	}
 
