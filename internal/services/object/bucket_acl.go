@@ -283,12 +283,13 @@ func (r *BucketACLResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 	}
 }
 
-// ConfigValidators enforces incompatibility between `acl` and `access_control_policy`,
-// and the `Required` semantics of the `owner` block, which cannot be configured
-// within Framework blocks (always optional).
+// ConfigValidators enforces that exactly one of `acl` or `access_control_policy`
+// is configured (they are mutually exclusive, and the resource is meaningless
+// without either), and the `Required` semantics of the `owner` block, which
+// cannot be configured within Framework blocks (always optional).
 func (r *BucketACLResource) ConfigValidators(_ context.Context) []resource.ConfigValidator {
 	return []resource.ConfigValidator{
-		resourcevalidator.Conflicting(
+		resourcevalidator.ExactlyOneOf(
 			path.MatchRoot("acl"),
 			path.MatchRoot("access_control_policy"),
 		),
