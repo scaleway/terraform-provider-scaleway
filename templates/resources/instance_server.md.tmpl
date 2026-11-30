@@ -303,6 +303,8 @@ attached to the server. Updates to this field will trigger a stop/start of the s
 
 ~> **Important:** Updates to `private_network` will recreate a new private network interface.
 
+-> **Note:** On creation, the private network interfaces declared in `private_network` are attached while the server is still stopped, before it reaches its target `state`. They are present on first boot, so cloud-init and DHCP can use them.
+
 - `pn_id` - (Required) The private network ID where to connect.
 - `mac_address` The private NIC MAC address.
 - `status` The private NIC state.
