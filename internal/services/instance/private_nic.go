@@ -277,7 +277,7 @@ func ResourceInstancePrivateNICRead(ctx context.Context, d *schema.ResourceData,
 		return diag.FromErr(err)
 	}
 
-	zone, privateNICID, _, err := zonal.ParseNestedID(d.Id())
+	zone, privateNICID, createServerID, err := zonal.ParseNestedID(d.Id())
 	if err != nil {
 		return diag.FromErr(err)
 	}
@@ -293,16 +293,27 @@ func ResourceInstancePrivateNICRead(ctx context.Context, d *schema.ResourceData,
 		return diag.FromErr(err)
 	}
 
+	// The identity and the ID keep the server set at creation: a private NIC created
+	// without server_id can be attached later by scaleway_instance_server.private_nic_ids,
+	// and the identity must not change on read.
 	err = identity.SetMultiPartIdentity(d, map[string]string{
 		"zone":           zone.String(),
-		"server_id":      privateNIC.ServerID,
+		"server_id":      createServerID,
 		"private_nic_id": privateNIC.ID,
 	}, "zone", "server_id", "private_nic_id")
 	if err != nil {
 		return diag.FromErr(err)
 	}
 
-	return setPrivateNICState(ctx, d, privateNIC, zone, m)
+	diags := setPrivateNICState(ctx, d, privateNIC, zone, m)
+
+	// A private NIC created without server_id reports no server_id, whatever its attachment,
+	// so that an attachment made by scaleway_instance_server.private_nic_ids does not plan a replacement.
+	if createServerID == "" {
+		_ = d.Set("server_id", "")
+	}
+
+	return diags
 }
 
 func ResourceInstancePrivateNICUpdate(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {
@@ -351,12 +362,12 @@ func ResourceInstancePrivateNICDelete(ctx context.Context, d *schema.ResourceDat
 		return diag.FromErr(err)
 	}
 
-	zone, privateNICID, serverID, err := zonal.ParseNestedID(d.Id())
+	zone, privateNICID, _, err := zonal.ParseNestedID(d.Id())
 	if err != nil {
 		return diag.FromErr(err)
 	}
 
-	_, err = waitForPrivateNIC(ctx, instanceAPI, zone, privateNICID, d.Timeout(schema.TimeoutDelete))
+	privateNIC, err := waitForPrivateNIC(ctx, instanceAPI, zone, privateNICID, d.Timeout(schema.TimeoutDelete))
 	if err != nil {
 		if httperrors.Is404(err) {
 			return nil
@@ -365,10 +376,11 @@ func ResourceInstancePrivateNICDelete(ctx context.Context, d *schema.ResourceDat
 		return diag.FromErr(err)
 	}
 
-	if serverID != "" {
+	// The server comes from the API, not from the ID: the ID keeps the server set at creation.
+	if privateNIC.ServerID != "" {
 		_, err = instanceAPI.DetachServerPrivateNetworkInterface(&instance.DetachServerPrivateNetworkInterfaceRequest{
 			PrivateNetworkInterfaceID: privateNICID,
-			ServerID:                  serverID,
+			ServerID:                  privateNIC.ServerID,
 			Zone:                      zone,
 		}, scw.WithContext(ctx))
 	} else {
