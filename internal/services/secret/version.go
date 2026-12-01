@@ -88,17 +88,19 @@ func versionSchema() map[string]*schema.Schema {
 		"data": {
 			Type:         schema.TypeString,
 			Optional:     true,
-			Description:  "The data payload of the secret version, encoded as defined by the `type` attribute. Must not exceed 64KiB in size. Only one of `data` or `data_wo` should be specified.",
+			Description:  "The data payload of the secret version, encoded as defined by the `type` attribute. Must not exceed 64KiB in size. Must not be an empty string. Only one of `data` or `data_wo` should be specified.",
 			Sensitive:    true,
 			ForceNew:     true,
+			ValidateFunc: validation.StringIsNotEmpty,
 			ExactlyOneOf: []string{"data", "data_wo"},
 		},
 		"data_wo": {
 			Type:         schema.TypeString,
 			Optional:     true,
-			Description:  "The data payload of your secret version in [write-only](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/guides/using-write-only-arguments) mode, encoded as defined by the `type` attribute. Must not exceed 64KiB in size. Only one of `data` or `data_wo` should be specified. `data_wo` will not be set in the Terraform state. To update the `data_wo`, you must also update the `data_wo_version`.",
+			Description:  "The data payload of your secret version in [write-only](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/guides/using-write-only-arguments) mode, encoded as defined by the `type` attribute. Must not exceed 64KiB in size. Must not be an empty string. Only one of `data` or `data_wo` should be specified. `data_wo` will not be set in the Terraform state. To update the `data_wo`, you must also update the `data_wo_version`.",
 			Sensitive:    true,
 			WriteOnly:    true,
+			ValidateFunc: validation.StringIsNotEmpty,
 			ExactlyOneOf: []string{"data", "data_wo"},
 		},
 		"type": {
