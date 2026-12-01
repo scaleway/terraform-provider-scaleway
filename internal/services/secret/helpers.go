@@ -296,10 +296,9 @@ func VersionV1SchemaUpgradeFunc(ctx context.Context, rawState map[string]any, m 
 	rawState["type"] = "string"
 
 	if reason := restoreSecretVersionData(ctx, m, rawState); reason != "" {
-		data, _ := rawState["data"].(string)
 		id, _ := rawState["id"].(string)
 
-		log.Printf("[WARN] scaleway_secret_version (%s): could not restore the `data` value from the API during the V0->V1 state upgrade (%s; stored value: %q). If a replacement is now planned although your configured value is unchanged, you can avoid it by manually setting the resource's `data` to your configured value in the state (terraform state pull, update `data` and bump `serial`, terraform state push).", id, reason, data)
+		log.Printf("[WARN] scaleway_secret_version (%s): could not restore the `data` value from the API during the V0->V1 state upgrade (%s). If a replacement is now planned although your configured value is unchanged, you can avoid it by manually setting the resource's `data` to your configured value in the state (terraform state pull, update `data` and bump `serial`, terraform state push).", id, reason)
 	}
 
 	return rawState, nil
