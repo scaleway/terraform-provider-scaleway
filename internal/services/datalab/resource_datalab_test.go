@@ -144,7 +144,7 @@ func TestAccDatalabResource_Update(t *testing.T) {
 
 func TestAccDatalabResource_StateImport(t *testing.T) {
 	if *acctest.UpdateCassettes {
-		t.Skip("datalab: skipping recording until SPK-936 is fixed")
+		t.Skip("datalab: skipping live recording")
 	}
 
 	tt := acctest.NewTestTools(t)
