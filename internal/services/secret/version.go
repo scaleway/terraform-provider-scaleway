@@ -59,15 +59,16 @@ func resourceVersionTypeCustomizeDiff(_ context.Context, d *schema.ResourceDiff,
 		return nil
 	}
 
-	for _, attribute := range []string{"data", "data_wo"} {
-		_, raw := d.GetChange(attribute)
+	rawConfig := d.GetRawConfig()
 
-		value, _ := raw.(string)
-		if value == "" {
+	for _, attribute := range []string{"data", "data_wo"} {
+		value := rawConfig.GetAttr(attribute)
+
+		if value.IsNull() || !value.IsKnown() {
 			continue
 		}
 
-		if _, err := base64.StdEncoding.DecodeString(value); err != nil {
+		if _, err := base64.StdEncoding.DecodeString(value.AsString()); err != nil {
 			return fmt.Errorf("%s must be a valid base64-encoded string when `type` is set to \"base64\": %w", attribute, err)
 		}
 	}

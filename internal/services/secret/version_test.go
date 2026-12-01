@@ -357,6 +357,58 @@ func TestAccSecretVersion_TypeInvalidBase64(t *testing.T) {
 	})
 }
 
+func TestAccSecretVersion_TypeBase64UnknownAtPlan(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	const (
+		secretName        = "secretVersionNameTypeBase64UnknownAtPlan"
+		secretDescription = "secret description"
+	)
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             secrettestfuncs.CheckSecretDestroy(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`
+				resource "scaleway_secret" "main" {
+				  name        = "%[1]s"
+				  description = "%[2]s"
+				  tags        = ["devtools", "provider", "terraform"]
+				}
+
+				resource "scaleway_secret_version" "v1" {
+				  description = "version1"
+				  secret_id   = scaleway_secret.main.id
+				  data        = base64encode(scaleway_secret.main.id)
+				  type        = "base64"
+				}
+
+				data "scaleway_secret_version" "readback" {
+				  secret_id = scaleway_secret.main.id
+				  revision  = "1"
+				  type      = "string"
+				  depends_on = [scaleway_secret_version.v1]
+				}
+
+				resource "terraform_data" "expected_v1_data" {
+				  input = base64encode(data.scaleway_secret_version.readback.data)
+				}
+			`, secretName, secretDescription),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckSecretVersionExists(tt, "scaleway_secret_version.v1"),
+					resource.TestCheckResourceAttrPair("scaleway_secret_version.v1", "secret_id", "scaleway_secret.main", "id"),
+					resource.TestCheckResourceAttr("scaleway_secret_version.v1", "type", "base64"),
+					resource.TestCheckResourceAttr("scaleway_secret_version.v1", "revision", "1"),
+					resource.TestCheckResourceAttrPair("data.scaleway_secret_version.readback", "data", "scaleway_secret.main", "id"),
+					resource.TestCheckResourceAttrPair("scaleway_secret.main", "id", "data.scaleway_secret_version.readback", "data"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccSecretVersion_DataType(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
