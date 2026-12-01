@@ -159,7 +159,7 @@ func TestAccVPCRoute_UpdateNexthopResourceOnly(t *testing.T) {
 		}
 
 		resource "scaleway_instance_server" "server01" {
-		  name  = "tf-server-route-nh-1"
+		  name  = "tf-route-first"
 		  type  = "PLAY2-MICRO"
 		  image = "openvpn"
 		}
@@ -170,7 +170,7 @@ func TestAccVPCRoute_UpdateNexthopResourceOnly(t *testing.T) {
 		}
 
 		resource "scaleway_instance_server" "server02" {
-		  name  = "tf-server-route-nh-2"
+		  name  = "tf-route-second"
 		  type  = "PLAY2-MICRO"
 		  image = "openvpn"
 		}
