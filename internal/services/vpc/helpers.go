@@ -14,6 +14,7 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 )
 
 // vpcAPIWithRegion returns a new VPC API and the region for a Create request
@@ -95,6 +96,17 @@ func vpcPrivateNetworkUpgradeV1ZonalToRegionalID(element string) (string, error)
 	}
 
 	return fmt.Sprintf("%s/%s", fetchRegion.String(), id), nil
+}
+
+func vpcRouteExpandUpdatedNexthop(d *schema.ResourceData, key string, value string) *string {
+	switch {
+	case value != "":
+		return &value
+	case d.HasChange(key):
+		return types.ExpandUpdatedStringPtr(value)
+	default:
+		return nil
+	}
 }
 
 func vpcRouteExpandResourceID(id string) (string, error) {
