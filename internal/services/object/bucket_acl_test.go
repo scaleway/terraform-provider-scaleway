@@ -41,7 +41,7 @@ func TestAccObjectBucketACL_Basic(t *testing.T) {
 					}
 
 					resource "scaleway_object_bucket_acl" "main" {
-						bucket = scaleway_object_bucket.main.id
+						bucket = scaleway_object_bucket.main.name
 						acl = "private"
 					}
 					`, testBucketName, objectTestsMainRegion),
@@ -59,7 +59,7 @@ func TestAccObjectBucketACL_Basic(t *testing.T) {
 					}
 
 					resource "scaleway_object_bucket_acl" "main" {
-						bucket = scaleway_object_bucket.main.id
+						bucket = scaleway_object_bucket.main.name
 						acl = "public-read"
 					}
 					`, testBucketName, objectTestsMainRegion),
@@ -92,7 +92,7 @@ func TestAccObjectBucketACL_Conflict(t *testing.T) {
 					}
 
 					resource "scaleway_object_bucket_acl" "main" {
-						bucket = scaleway_object_bucket.main.id
+						bucket = scaleway_object_bucket.main.name
 						acl = "private"
 						access_control_policy {
 							owner {
@@ -126,7 +126,7 @@ func TestAccObjectBucketACL_Grantee(t *testing.T) {
 					}
 
 					resource "scaleway_object_bucket_acl" "main" {
-						bucket = scaleway_object_bucket.main.id
+						bucket = scaleway_object_bucket.main.name
 						access_control_policy {
 						  	grant {
 								grantee {
@@ -167,7 +167,7 @@ func TestAccObjectBucketACL_Grantee(t *testing.T) {
 					}
 
 					resource "scaleway_object_bucket_acl" "main" {
-						bucket = scaleway_object_bucket.main.id
+						bucket = scaleway_object_bucket.main.name
 						access_control_policy {
 						  	grant {
 								grantee {
@@ -246,7 +246,7 @@ func TestAccObjectBucketACL_GranteeWithOwner(t *testing.T) {
 					}
 
 					resource "scaleway_object_bucket_acl" "main" {
-						bucket = scaleway_object_bucket.main.id
+						bucket = scaleway_object_bucket.main.name
 						expected_bucket_owner = "%[2]s"
 						access_control_policy {
 						  grant {
@@ -361,7 +361,7 @@ func TestAccObjectBucketACL_Remove(t *testing.T) {
 					}
 
 					resource "scaleway_object_bucket_acl" "main" {
-						bucket = scaleway_object_bucket.main.id
+						bucket = scaleway_object_bucket.main.name
 						acl = "public-read"
 					}
 					`, testBucketName, objectTestsMainRegion),
