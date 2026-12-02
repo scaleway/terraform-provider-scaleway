@@ -21,7 +21,7 @@ func TestRetryOnStatusValue(t *testing.T) {
 	// do not wait on retry in unit tests
 	transport.DefaultWaitRetryInterval = &noWaitRetryInterval
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	t.Run("succeeds after transient 403", func(t *testing.T) {
 		t.Parallel()
@@ -159,7 +159,7 @@ func TestRetryOnStatus(t *testing.T) {
 	// do not wait on retry in unit tests
 	transport.DefaultWaitRetryInterval = &noWaitRetryInterval
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	t.Run("succeeds after transient 403", func(t *testing.T) {
 		t.Parallel()
