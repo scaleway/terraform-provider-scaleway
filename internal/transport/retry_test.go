@@ -214,7 +214,6 @@ func TestRetryOnReverseDNSError(t *testing.T) {
 	// do not wait on retry in unit tests
 	transport.DefaultWaitRetryInterval = &noWaitRetryInterval
 
-	ctx := context.Background()
 	reverseErr := &scw.InvalidArgumentsError{Details: []scw.InvalidArgumentsErrorDetail{{ArgumentName: "reverse", Reason: "constraint"}}}
 
 	t.Run("succeeds once reverse resolves", func(t *testing.T) {
@@ -222,7 +221,7 @@ func TestRetryOnReverseDNSError(t *testing.T) {
 
 		calls := 0
 
-		err := transport.RetryOnReverseDNSError(ctx, time.Minute, time.Hour, func(context.Context) error {
+		err := transport.RetryOnReverseDNSError(t.Context(), time.Minute, time.Hour, func(context.Context) error {
 			calls++
 			if calls < 3 {
 				return reverseErr
@@ -245,7 +244,7 @@ func TestRetryOnReverseDNSError(t *testing.T) {
 		calls := 0
 		expected := &scw.InvalidArgumentsError{Details: []scw.InvalidArgumentsErrorDetail{{ArgumentName: "tags", Reason: "constraint"}}}
 
-		err := transport.RetryOnReverseDNSError(ctx, time.Minute, time.Hour, func(context.Context) error {
+		err := transport.RetryOnReverseDNSError(t.Context(), time.Minute, time.Hour, func(context.Context) error {
 			calls++
 
 			return expected
@@ -264,7 +263,7 @@ func TestRetryOnReverseDNSError(t *testing.T) {
 
 		calls := 0
 
-		err := transport.RetryOnReverseDNSError(ctx, 0, time.Hour, func(context.Context) error {
+		err := transport.RetryOnReverseDNSError(t.Context(), 0, time.Hour, func(context.Context) error {
 			calls++
 
 			return reverseErr
