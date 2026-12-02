@@ -222,6 +222,7 @@ func (r *BucketACLResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 												},
 												"type": schema.StringAttribute{
 													Optional:    true,
+													Computed:    true,
 													Description: "Type of grantee. Valid values: `CanonicalUser`, `Group`",
 													Validators: []validator.String{
 														stringvalidator.OneOf(
