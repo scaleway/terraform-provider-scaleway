@@ -2,6 +2,7 @@ package baremetal
 
 import (
 	"context"
+	_ "embed"
 	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -13,8 +14,12 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
 
+//go:embed descriptions/baremetal_option_data_source.md
+var optionDataSourceDescription string
+
 func DataSourceOption() *schema.Resource {
 	return &schema.Resource{
+		Description: optionDataSourceDescription,
 		ReadContext: dataSourceOptionRead,
 		SchemaFunc:  optionSchema,
 	}
@@ -54,8 +59,6 @@ func dataSourceOptionRead(ctx context.Context, d *schema.ResourceData, m any) di
 
 	optionID, ok := d.GetOk("option_id")
 	if ok {
-		optionID = d.Get("option_id")
-
 		match, err = api.GetOption(&baremetal.GetOptionRequest{
 			Zone:     zone,
 			OptionID: optionID.(string),
@@ -80,6 +83,7 @@ func dataSourceOptionRead(ctx context.Context, d *schema.ResourceData, m any) di
 				match = option
 			}
 		}
+
 		if match == nil {
 			return diag.FromErr(fmt.Errorf("no option found with the name %s", d.Get("name")))
 		}
