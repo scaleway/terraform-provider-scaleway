@@ -47,7 +47,7 @@ func TestAccObjectBucketACL_Basic(t *testing.T) {
 					`, testBucketName, objectTestsMainRegion),
 				Check: resource.ComposeTestCheckFunc(
 					objectchecks.CheckBucketExists(tt, "scaleway_object_bucket.main", true),
-					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "bucket", fmt.Sprintf("%s/%s", objectTestsMainRegion, testBucketName)),
+					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "bucket", testBucketName),
 					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "acl", "private"),
 				),
 			},
@@ -65,7 +65,7 @@ func TestAccObjectBucketACL_Basic(t *testing.T) {
 					`, testBucketName, objectTestsMainRegion),
 				Check: resource.ComposeTestCheckFunc(
 					objectchecks.CheckBucketExists(tt, "scaleway_object_bucket.main", true),
-					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "bucket", fmt.Sprintf("%s/%s", objectTestsMainRegion, testBucketName)),
+					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "bucket", testBucketName),
 					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "acl", "public-read"),
 				),
 			},
@@ -179,7 +179,7 @@ func TestAccObjectBucketACL_Grantee(t *testing.T) {
 					`, testBucketName, ownerID, objectTestsMainRegion),
 				Check: resource.ComposeTestCheckFunc(
 					objectchecks.CheckBucketExists(tt, "scaleway_object_bucket.main", true),
-					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "bucket", fmt.Sprintf("%s/%s", objectTestsMainRegion, testBucketName)),
+					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "bucket", testBucketName),
 				),
 			},
 			{
@@ -243,7 +243,7 @@ func TestAccObjectBucketACL_Grantee(t *testing.T) {
 				`, testBucketName, ownerID, objectTestsMainRegion, object.AuthenticatedUsersURI, object.AllUsersURI),
 				Check: resource.ComposeTestCheckFunc(
 					objectchecks.CheckBucketExists(tt, "scaleway_object_bucket.main", true),
-					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "bucket", fmt.Sprintf("%s/%s", objectTestsMainRegion, testBucketName)),
+					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "bucket", testBucketName),
 				),
 			},
 			{
@@ -300,7 +300,7 @@ func TestAccObjectBucketACL_GranteeWithOwner(t *testing.T) {
 					`, testBucketName, ownerID, objectTestsMainRegion),
 				Check: resource.ComposeTestCheckFunc(
 					objectchecks.CheckBucketExists(tt, "scaleway_object_bucket.main", true),
-					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "bucket", fmt.Sprintf("%s/%s", objectTestsMainRegion, testBucketName)),
+					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "bucket", testBucketName),
 				),
 			},
 		},
@@ -394,7 +394,7 @@ func TestAccObjectBucketACL_Remove(t *testing.T) {
 					`, testBucketName, objectTestsMainRegion),
 				Check: resource.ComposeTestCheckFunc(
 					objectchecks.CheckBucketExists(tt, "scaleway_object_bucket.main", true),
-					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "bucket", fmt.Sprintf("%s/%s", objectTestsMainRegion, testBucketName)),
+					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "bucket", testBucketName),
 					resource.TestCheckResourceAttr("scaleway_object_bucket.main", "acl", "authenticated-read"),
 					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "acl", "public-read"),
 					testAccObjectBucketACLCheck(tt, "scaleway_object_bucket.main", "public-read"),
