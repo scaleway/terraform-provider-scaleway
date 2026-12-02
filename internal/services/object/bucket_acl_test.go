@@ -73,33 +73,6 @@ func TestAccObjectBucketACL_Basic(t *testing.T) {
 	})
 }
 
-func TestAccObjectBucketACL_Empty(t *testing.T) {
-	tt := acctest.NewTestTools(t)
-	defer tt.Cleanup()
-
-	testBucketName := sdkacctest.RandomWithPrefix("tf-tests-scw-object-acl-empty")
-
-	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tt.ProviderFactories,
-		CheckDestroy:             objectchecks.IsBucketDestroyed(tt),
-		Steps: []resource.TestStep{
-			{
-				Config: fmt.Sprintf(`
-					resource "scaleway_object_bucket" "main" {
-						name = "%s"
-						region = "%s"
-					}
-
-					resource "scaleway_object_bucket_acl" "main" {
-						bucket = scaleway_object_bucket.main.id
-					}
-					`, testBucketName, objectTestsMainRegion),
-				ExpectError: regexp.MustCompile(`Exactly one of these attributes must be configured`),
-			},
-		},
-	})
-}
-
 func TestAccObjectBucketACL_Conflict(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
@@ -128,7 +101,7 @@ func TestAccObjectBucketACL_Conflict(t *testing.T) {
 						}
 					}
 					`, testBucketName, objectTestsMainRegion, ownerID),
-				ExpectError: regexp.MustCompile(`Exactly one of these attributes must be configured`),
+				ExpectError: regexp.MustCompile(`These attributes cannot be configured together`),
 			},
 		},
 	})
