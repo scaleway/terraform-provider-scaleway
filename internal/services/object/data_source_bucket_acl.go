@@ -47,7 +47,7 @@ func (d *BucketACLDataSource) Metadata(_ context.Context, req datasource.Metadat
 func (d *BucketACLDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: bucketACLDataSourceDescription,
-		Description:         bucketACLDataSourceDescription, // Required for "TestProviderDataSourceDescriptionsAreNotEmpty"
+		Description:         bucketACLDataSourceDescription,
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:    true,
