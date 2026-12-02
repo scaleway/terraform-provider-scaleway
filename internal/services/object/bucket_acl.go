@@ -230,6 +230,9 @@ func (r *BucketACLResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 															string(s3Types.TypeGroup),
 														),
 													},
+													PlanModifiers: []planmodifier.String{
+														stringplanmodifier.UseStateForUnknown(),
+													},
 												},
 											},
 										},
@@ -265,6 +268,9 @@ func (r *BucketACLResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 										Description: "The project ID of the grantee.",
 										Validators: []validator.String{
 											verify.IsStringUUID(),
+										},
+										PlanModifiers: []planmodifier.String{
+											stringplanmodifier.UseStateForUnknown(),
 										},
 									},
 									"id": schema.StringAttribute{
