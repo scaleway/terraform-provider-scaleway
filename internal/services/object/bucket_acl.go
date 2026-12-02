@@ -283,13 +283,13 @@ func (r *BucketACLResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 	}
 }
 
-// ConfigValidators enforces that exactly one of `acl` or `access_control_policy`
-// is configured (they are mutually exclusive, and the resource is meaningless
-// without either), and the `Required` semantics of the `owner` block, which
-// cannot be configured within Framework blocks (always optional).
+// ConfigValidators enforces that `acl` and `access_control_policy` are
+// mutually exclusive. The stricter and more valid choice would be to use
+// `ExactlyOneOf`, but this would break configurations using empty ACLs which
+// is currently a no-op.
 func (r *BucketACLResource) ConfigValidators(_ context.Context) []resource.ConfigValidator {
 	return []resource.ConfigValidator{
-		resourcevalidator.ExactlyOneOf(
+		resourcevalidator.Conflicting(
 			path.MatchRoot("acl"),
 			path.MatchRoot("access_control_policy"),
 		),
