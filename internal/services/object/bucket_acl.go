@@ -763,7 +763,7 @@ func (r *BucketACLResource) findBucketACL(
 	// is configured, or when importing (only the ID is known at that point).
 	// An acl-only resource therefore does not keep the ACL grants in state,
 	// unlike the previous SDKv2 implementation.
-	if !state.AccessControlPolicy.IsNull() || state.Bucket.IsNull() {
+	if !state.AccessControlPolicy.IsNull() || acl == "" {
 		state.AccessControlPolicy = accessControlPolicy
 	}
 
