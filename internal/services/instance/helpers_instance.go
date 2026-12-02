@@ -506,40 +506,12 @@ func formatImageLabel(imageUUID string) string {
 	return strings.ReplaceAll(imageUUID, "-", "_")
 }
 
-func IsIPReverseDNSResolveError(err error) bool {
-	invalidArgError := &scw.InvalidArgumentsError{}
-
-	if !errors.As(err, &invalidArgError) {
-		return false
-	}
-
-	for _, fields := range invalidArgError.Details {
-		if fields.ArgumentName == "reverse" {
-			return true
-		}
-	}
-
-	return false
-}
-
 func retryUpdateReverseDNS(ctx context.Context, instanceAPI *instance.API, req *instance.UpdateIPRequest, timeout time.Duration) error {
-	timeoutChannel := time.After(timeout)
+	return transport.RetryOnReverseDNSError(ctx, timeout, instancehelpers.DefaultInstanceRetryInterval, func(ctx context.Context) error {
+		_, err := instanceAPI.UpdateIP(req, scw.WithContext(ctx))
 
-	for {
-		select {
-		case <-time.After(instancehelpers.DefaultInstanceRetryInterval):
-			_, err := instanceAPI.UpdateIP(req, scw.WithContext(ctx))
-			if err != nil && IsIPReverseDNSResolveError(err) {
-				continue
-			}
-
-			return err
-		case <-timeoutChannel:
-			_, err := instanceAPI.UpdateIP(req, scw.WithContext(ctx))
-
-			return err
-		}
-	}
+		return err
+	})
 }
 
 // instanceIPHasMigrated check if instance migrate from ip_id to ip_ids

@@ -2,6 +2,7 @@ package httperrors_test
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"testing"
 
@@ -44,4 +45,15 @@ func TestIsStatusCodeError(t *testing.T) {
 	assert.True(t, httperrors.IsStatusCodeError(&scw.TransientStateError{}, http.StatusConflict))
 	assert.True(t, httperrors.IsStatusCodeError(&scw.PreconditionFailedError{}, http.StatusPreconditionFailed))
 	assert.False(t, httperrors.IsStatusCodeError(&scw.PermissionsDeniedError{}, http.StatusNotFound))
+}
+
+func TestIsReverseDNSResolveError(t *testing.T) {
+	reverseErr := &scw.InvalidArgumentsError{Details: []scw.InvalidArgumentsErrorDetail{{ArgumentName: "reverse", Reason: "constraint"}}}
+	otherErr := &scw.InvalidArgumentsError{Details: []scw.InvalidArgumentsErrorDetail{{ArgumentName: "tags", Reason: "constraint"}}}
+
+	assert.True(t, httperrors.IsReverseDNSResolveError(reverseErr))
+	assert.True(t, httperrors.IsReverseDNSResolveError(fmt.Errorf("wrapped: %w", reverseErr)))
+	assert.False(t, httperrors.IsReverseDNSResolveError(otherErr))
+	assert.False(t, httperrors.IsReverseDNSResolveError(nil))
+	assert.False(t, httperrors.IsReverseDNSResolveError(errors.New("not an api error")))
 }

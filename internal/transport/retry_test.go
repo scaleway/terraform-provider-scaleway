@@ -203,3 +203,78 @@ func TestRetryOnStatus(t *testing.T) {
 		}
 	})
 }
+
+func TestRetryOnReverseDNSError(t *testing.T) {
+	t.Parallel()
+
+	noWaitRetryInterval := 0 * time.Second
+	defaultWaitRetryInterval := transport.DefaultWaitRetryInterval
+
+	t.Cleanup(func() { transport.DefaultWaitRetryInterval = defaultWaitRetryInterval })
+	// do not wait on retry in unit tests
+	transport.DefaultWaitRetryInterval = &noWaitRetryInterval
+
+	ctx := context.Background()
+	reverseErr := &scw.InvalidArgumentsError{Details: []scw.InvalidArgumentsErrorDetail{{ArgumentName: "reverse", Reason: "constraint"}}}
+
+	t.Run("succeeds once reverse resolves", func(t *testing.T) {
+		t.Parallel()
+
+		calls := 0
+
+		err := transport.RetryOnReverseDNSError(ctx, time.Minute, time.Hour, func(context.Context) error {
+			calls++
+			if calls < 3 {
+				return reverseErr
+			}
+
+			return nil
+		})
+		if err != nil {
+			t.Fatalf("expected no error, got %v", err)
+		}
+
+		if calls != 3 {
+			t.Fatalf("expected 3 calls, got %d", calls)
+		}
+	})
+
+	t.Run("returns non-reverse error immediately", func(t *testing.T) {
+		t.Parallel()
+
+		calls := 0
+		expected := &scw.InvalidArgumentsError{Details: []scw.InvalidArgumentsErrorDetail{{ArgumentName: "tags", Reason: "constraint"}}}
+
+		err := transport.RetryOnReverseDNSError(ctx, time.Minute, time.Hour, func(context.Context) error {
+			calls++
+
+			return expected
+		})
+		if !errors.Is(err, expected) {
+			t.Fatalf("expected %v, got %v", expected, err)
+		}
+
+		if calls != 1 {
+			t.Fatalf("expected 1 call, got %d", calls)
+		}
+	})
+
+	t.Run("returns reverse error once timeout elapses", func(t *testing.T) {
+		t.Parallel()
+
+		calls := 0
+
+		err := transport.RetryOnReverseDNSError(ctx, 0, time.Hour, func(context.Context) error {
+			calls++
+
+			return reverseErr
+		})
+		if !errors.Is(err, reverseErr) {
+			t.Fatalf("expected %v, got %v", reverseErr, err)
+		}
+
+		if calls != 1 {
+			t.Fatalf("expected 1 call, got %d", calls)
+		}
+	})
+}

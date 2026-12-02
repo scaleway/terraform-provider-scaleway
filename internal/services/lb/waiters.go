@@ -72,3 +72,12 @@ func waitForCertificate(ctx context.Context, lbAPI *lb.ZonedAPI, zone scw.Zone, 
 
 	return certificate, err
 }
+
+// retryUpdateIPReverseDNS retries the IP update while the reverse does not resolve to the IP yet
+func retryUpdateIPReverseDNS(ctx context.Context, lbAPI *lb.ZonedAPI, req *lb.ZonedAPIUpdateIPRequest, timeout time.Duration) error {
+	return transport.RetryOnReverseDNSError(ctx, timeout, DefaultWaitLBIPReverseRetryInterval, func(ctx context.Context) error {
+		_, err := lbAPI.UpdateIP(req, scw.WithContext(ctx))
+
+		return err
+	})
+}
