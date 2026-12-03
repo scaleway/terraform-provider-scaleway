@@ -419,3 +419,75 @@ func TestAccServer_PrivateNetworkMissingPNIC(t *testing.T) {
 		},
 	})
 }
+
+// testAccServerPrivateNetworkBeforeBootConfig returns a server with an inline private_network block.
+// On creation, the private NIC is created while the server is still stopped, then the server reaches
+// the given state. The recorded cassette holds the order of the API calls
+// (POST private-network-interfaces before POST action poweron).
+func testAccServerPrivateNetworkBeforeBootConfig(name, state string) string {
+	return fmt.Sprintf(`
+		resource scaleway_vpc main {
+			name = "%[1]s"
+		}
+
+		resource scaleway_vpc_private_network pn {
+			name   = "%[1]s"
+			vpc_id = scaleway_vpc.main.id
+		}
+
+		resource "scaleway_instance_server" "main" {
+			name  = "%[1]s"
+			image = "ubuntu_jammy"
+			type  = "PLAY2-PICO"
+			state = "%[2]s"
+			tags  = [ "terraform-test", "scaleway_instance_server", "private_network" ]
+
+			private_network {
+				pn_id = scaleway_vpc_private_network.pn.id
+			}
+		}`, name, state)
+}
+
+func testAccServerPrivateNetworkBeforeBootChecks(tt *acctest.TestTools, state string) resource.TestCheckFunc {
+	return resource.ComposeTestCheckFunc(
+		arePrivateNICsPresent(tt, "scaleway_instance_server.main"),
+		resource.TestCheckResourceAttr("scaleway_instance_server.main", "state", state),
+		resource.TestCheckResourceAttr("scaleway_instance_server.main", "private_network.#", "1"),
+		resource.TestCheckResourceAttr("scaleway_instance_server.main", "private_network.0.status", "available"),
+		resource.TestCheckResourceAttrSet("scaleway_instance_server.main", "private_network.0.mac_address"),
+		resource.TestCheckResourceAttrPair("scaleway_instance_server.main", "private_network.0.pn_id",
+			"scaleway_vpc_private_network.pn", "id"),
+	)
+}
+
+func TestAccServer_PrivateNetworkBeforeBoot(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             instancechecks.IsServerDestroyed(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccServerPrivateNetworkBeforeBootConfig("tf-acc-server-pn-before-boot", "started"),
+				Check:  testAccServerPrivateNetworkBeforeBootChecks(tt, "started"),
+			},
+		},
+	})
+}
+
+func TestAccServer_PrivateNetworkBeforeBootStandby(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             instancechecks.IsServerDestroyed(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccServerPrivateNetworkBeforeBootConfig("tf-acc-server-pn-before-boot-standby", "standby"),
+				Check:  testAccServerPrivateNetworkBeforeBootChecks(tt, "standby"),
+			},
+		},
+	})
+}

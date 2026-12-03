@@ -155,6 +155,32 @@ resource "scaleway_instance_server" "base" {
 }
 ```
 
+### With existing private NICs
+
+```terraform
+resource "scaleway_vpc_private_network" "pn01" {
+  name = "private_network_instance"
+}
+
+resource "scaleway_ipam_ip" "ip01" {
+  source {
+    private_network_id = scaleway_vpc_private_network.pn01.id
+  }
+}
+
+resource "scaleway_instance_private_nic" "pnic01" {
+  private_network_id = scaleway_vpc_private_network.pn01.id
+  ipam_ip_ids        = [scaleway_ipam_ip.ip01.id]
+}
+
+resource "scaleway_instance_server" "base" {
+  image = "ubuntu_jammy"
+  type  = "DEV1-S"
+
+  private_nic_ids = [scaleway_instance_private_nic.pnic01.id]
+}
+```
+
 ### Root volume configuration
 
 #### Resized block volume with installed image
@@ -280,6 +306,12 @@ attached to the server. Updates to this field will trigger a stop/start of the s
 - `private_network` - (Optional) The private network associated with the server.
   Use the `pn_id` key to attach a [private_network](https://www.scaleway.com/en/developers/api/instance/#path-private-nics-list-all-private-nics) on your instance.
 
+- `private_nic_ids` - (Optional) The IDs of existing [private NICs](instance_private_nic.md) to attach to the server, created without `server_id`.
+  On creation, they are attached while the server is still stopped, in list order, so they are present on first boot.
+  Removing an ID detaches that private NIC without deleting it, and destroying the server detaches them all before termination.
+
+~> **Important:** A private NIC listed in `private_nic_ids` must not set `server_id`, must be in the same project as the server, and must not be on a private network already declared in a `private_network` block of the same server. A private NIC created without `server_id` and without `project_id` takes the provider default project: set `project_id` on the private NIC when the server sets another one.
+
 - `private_ips` - The list of private IPv4 and IPv6 addresses associated with the resource.
     - `id` - The ID of the IP address resource.
     - `address` - The private IP address.
@@ -301,6 +333,8 @@ attached to the server. Updates to this field will trigger a stop/start of the s
 ## Private Network
 
 ~> **Important:** Updates to `private_network` will recreate a new private network interface.
+
+-> **Note:** On creation, the private network interfaces declared in `private_network` are attached while the server is still stopped, before it reaches its target `state`. They are present on first boot, so cloud-init and DHCP can use them.
 
 - `pn_id` - (Required) The private network ID where to connect.
 - `mac_address` The private NIC MAC address.
