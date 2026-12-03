@@ -44,7 +44,7 @@ func TestAccDataSourceObjectBucketACL_Basic(t *testing.T) {
 				`, bucketName, objectTestsMainRegion),
 				Check: resource.ComposeTestCheckFunc(
 					objectchecks.CheckBucketExists(tt, "scaleway_object_bucket.main", true),
-					resource.TestCheckResourceAttr("data.scaleway_object_bucket_acl.selected", "bucket", bucketName),
+					resource.TestCheckResourceAttr("data.scaleway_object_bucket_acl.selected", "bucket", objectTestsMainRegion+"/"+bucketName),
 					resource.TestCheckResourceAttr("data.scaleway_object_bucket_acl.selected", "region", objectTestsMainRegion),
 					resource.TestCheckResourceAttrSet("data.scaleway_object_bucket_acl.selected", "id"),
 					resource.TestCheckResourceAttrSet("data.scaleway_object_bucket_acl.selected", "project_id"),
@@ -116,7 +116,7 @@ func TestAccDataSourceObjectBucketACL_Grantee(t *testing.T) {
 				`, bucketName, objectTestsMainRegion, object.AuthenticatedUsersURI, object.AllUsersURI),
 				Check: resource.ComposeTestCheckFunc(
 					objectchecks.CheckBucketExists(tt, "scaleway_object_bucket.main", true),
-					resource.TestCheckResourceAttr("data.scaleway_object_bucket_acl.selected", "bucket", bucketName),
+					resource.TestCheckResourceAttr("data.scaleway_object_bucket_acl.selected", "bucket", objectTestsMainRegion+"/"+bucketName),
 					resource.TestCheckResourceAttr("data.scaleway_object_bucket_acl.selected", "region", objectTestsMainRegion),
 					resource.TestCheckResourceAttrSet("data.scaleway_object_bucket_acl.selected", "id"),
 					resource.TestCheckResourceAttr("data.scaleway_object_bucket_acl.selected", "access_control_policy.#", "1"),
