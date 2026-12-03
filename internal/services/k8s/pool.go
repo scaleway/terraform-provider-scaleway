@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/scaleway/scaleway-sdk-go/api/instance/v1"
 	"github.com/scaleway/scaleway-sdk-go/api/k8s/v1"
 	"github.com/scaleway/scaleway-sdk-go/scw"
@@ -22,6 +23,7 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/ipam"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
@@ -180,10 +182,11 @@ func poolSchema() map[string]*schema.Schema {
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					"max_unavailable": {
-						Type:        schema.TypeInt,
-						Optional:    true,
-						Default:     1,
-						Description: "The maximum number of nodes that can be not ready at the same time",
+						Type:         schema.TypeInt,
+						Optional:     true,
+						Default:      1,
+						ValidateFunc: validation.IntAtLeast(1),
+						Description:  "The maximum number of nodes that can be not ready at the same time",
 					},
 					"max_surge": {
 						Type:        schema.TypeInt,
@@ -918,8 +921,9 @@ func ResourceK8SPoolDelete(ctx context.Context, d *schema.ResourceData, m any) d
 	}
 
 	_, err = k8sAPI.WaitForPool(&k8s.WaitForPoolRequest{
-		PoolID: poolID,
-		Region: region,
+		PoolID:        poolID,
+		Region:        region,
+		RetryInterval: transport.DefaultWaitRetryInterval,
 	}, scw.WithContext(ctx))
 	if err != nil {
 		if !httperrors.Is404(err) {

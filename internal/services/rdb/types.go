@@ -3,6 +3,7 @@ package rdb
 import (
 	"errors"
 	"fmt"
+	"strconv"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/scaleway/scaleway-sdk-go/api/rdb/v1"
@@ -144,6 +145,21 @@ func flattenLoadBalancer(endpoints []*rdb.Endpoint) (any, bool) {
 	}
 
 	return flat, false
+}
+
+// flattenPublicEndpoint flattens the public (load balancer) endpoint of an instance
+func flattenPublicEndpoint(endpoints []*rdb.Endpoint) map[string]any {
+	for _, endpoint := range endpoints {
+		if endpoint.LoadBalancer != nil {
+			return map[string]any{
+				"hostname": types.FlattenStringPtr(endpoint.Hostname),
+				"ip":       types.FlattenIPPtr(endpoint.IP),
+				"port":     strconv.Itoa(int(endpoint.Port)),
+			}
+		}
+	}
+
+	return nil
 }
 
 func expandReadReplicaEndpointsSpecDirectAccess(data any) *rdb.ReadReplicaEndpointSpec {

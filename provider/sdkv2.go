@@ -21,7 +21,6 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/az"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/baremetal"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/billing"
-	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/block"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/cockpit"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/container"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/datawarehouse"
@@ -161,7 +160,6 @@ func SDKProvider(config *Config) plugin.ProviderFunc {
 				"scaleway_autoscaling_instance_policy":                        autoscaling.ResourceInstancePolicy(),
 				"scaleway_autoscaling_instance_template":                      autoscaling.ResourceInstanceTemplate(),
 				"scaleway_baremetal_server":                                   baremetal.ResourceServer(),
-				"scaleway_block_volume":                                       block.ResourceVolume(),
 				"scaleway_cockpit_source":                                     cockpit.ResourceCockpitSource(),
 				"scaleway_cockpit_token":                                      cockpit.ResourceToken(),
 				"scaleway_cockpit_alert_manager":                              cockpit.ResourceCockpitAlertManager(),
@@ -255,7 +253,6 @@ func SDKProvider(config *Config) plugin.ProviderFunc {
 				"scaleway_object_bucket":                                      object.ResourceBucket(),
 				"scaleway_object_bucket_acl":                                  object.ResourceBucketACL(),
 				"scaleway_object_bucket_lock_configuration":                   object.ResourceLockConfiguration(),
-				"scaleway_object_bucket_policy":                               object.ResourceBucketPolicy(),
 				"scaleway_object_bucket_server_side_encryption_configuration": object.ResourceBucketServerSideEncryptionConfiguration(),
 				"scaleway_object_bucket_website_configuration":                object.ResourceBucketWebsiteConfiguration(),
 				"scaleway_rdb_acl":                                            rdb.ResourceACL(),
@@ -310,7 +307,6 @@ func SDKProvider(config *Config) plugin.ProviderFunc {
 				"scaleway_baremetal_server":                                   baremetal.DataSourceServer(),
 				"scaleway_billing_consumptions":                               billing.DataSourceConsumptions(),
 				"scaleway_billing_invoices":                                   billing.DataSourceInvoices(),
-				"scaleway_block_volume":                                       block.DataSourceVolume(),
 				"scaleway_cockpit_config":                                     cockpit.DataSourceCockpitConfig(),
 				"scaleway_cockpit_grafana":                                    cockpit.DataSourceCockpitGrafana(),
 				"scaleway_cockpit_preconfigured_alert":                        cockpit.DataSourceCockpitPreconfiguredAlert(),
@@ -389,7 +385,6 @@ func SDKProvider(config *Config) plugin.ProviderFunc {
 				"scaleway_opensearch_deployment":                              opensearch.DataSourceDeployment(),
 				"scaleway_object_bucket":                                      object.DataSourceBucket(),
 				"scaleway_object":                                             object.DataSourceObject(),
-				"scaleway_object_bucket_policy":                               object.DataSourceBucketPolicy(),
 				"scaleway_object_bucket_server_side_encryption_configuration": object.DataSourceBucketServerSideEncryptionConfiguration(),
 				"scaleway_rdb_acl":                                            rdb.DataSourceACL(),
 				"scaleway_rdb_database":                                       rdb.DataSourceDatabase(),

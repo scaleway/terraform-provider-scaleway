@@ -21,14 +21,12 @@ func TestRetryOnStatusValue(t *testing.T) {
 	// do not wait on retry in unit tests
 	transport.DefaultWaitRetryInterval = &noWaitRetryInterval
 
-	ctx := context.Background()
-
 	t.Run("succeeds after transient 403", func(t *testing.T) {
 		t.Parallel()
 
 		calls := 0
 
-		_, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(context.Context) (struct{}, error) {
+		_, err := transport.RetryOnStatusValue(t.Context(), transport.IAMPropagation, func(context.Context) (struct{}, error) {
 			calls++
 			if calls < 3 {
 				return struct{}{}, &scw.ResponseError{StatusCode: http.StatusForbidden}
@@ -50,7 +48,7 @@ func TestRetryOnStatusValue(t *testing.T) {
 
 		calls := 0
 
-		value, err := transport.RetryOnStatusValue(ctx, transport.NotFound, func(context.Context) (string, error) {
+		value, err := transport.RetryOnStatusValue(t.Context(), transport.NotFound, func(context.Context) (string, error) {
 			calls++
 			if calls < 2 {
 				return "", &scw.ResponseError{StatusCode: http.StatusNotFound}
@@ -76,7 +74,7 @@ func TestRetryOnStatusValue(t *testing.T) {
 
 		calls := 0
 
-		_, err := transport.RetryOnStatusValue(ctx, transport.RetryPolicy{
+		_, err := transport.RetryOnStatusValue(t.Context(), transport.RetryPolicy{
 			StatusCodes: []int{http.StatusForbidden, http.StatusNotFound},
 			Timeout:     time.Minute,
 			WaitTime:    time.Second,
@@ -103,7 +101,7 @@ func TestRetryOnStatusValue(t *testing.T) {
 		calls := 0
 		expected := errors.New("boom")
 
-		_, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(context.Context) (struct{}, error) {
+		_, err := transport.RetryOnStatusValue(t.Context(), transport.IAMPropagation, func(context.Context) (struct{}, error) {
 			calls++
 
 			return struct{}{}, expected
@@ -122,7 +120,7 @@ func TestRetryOnStatusValue(t *testing.T) {
 
 		permDenied := &scw.PermissionsDeniedError{}
 
-		_, err := transport.RetryOnStatusValue(ctx, transport.RetryPolicy{
+		_, err := transport.RetryOnStatusValue(t.Context(), transport.RetryPolicy{
 			StatusCodes: []int{http.StatusForbidden},
 			Timeout:     10 * time.Millisecond,
 			WaitTime:    time.Second,
@@ -137,7 +135,7 @@ func TestRetryOnStatusValue(t *testing.T) {
 	t.Run("returns context error when cancelled", func(t *testing.T) {
 		t.Parallel()
 
-		cctx, cancel := context.WithCancel(ctx)
+		cctx, cancel := context.WithCancel(t.Context())
 		cancel()
 
 		_, err := transport.RetryOnStatusValue(cctx, transport.IAMPropagation, func(context.Context) (struct{}, error) {
@@ -159,14 +157,12 @@ func TestRetryOnStatus(t *testing.T) {
 	// do not wait on retry in unit tests
 	transport.DefaultWaitRetryInterval = &noWaitRetryInterval
 
-	ctx := context.Background()
-
 	t.Run("succeeds after transient 403", func(t *testing.T) {
 		t.Parallel()
 
 		calls := 0
 
-		err := transport.RetryOnStatus(ctx, transport.IAMPropagation, func(context.Context) error {
+		err := transport.RetryOnStatus(t.Context(), transport.IAMPropagation, func(context.Context) error {
 			calls++
 			if calls < 2 {
 				return &scw.ResponseError{StatusCode: http.StatusForbidden}
@@ -189,13 +185,87 @@ func TestRetryOnStatus(t *testing.T) {
 		calls := 0
 		expected := errors.New("boom")
 
-		err := transport.RetryOnStatus(ctx, transport.NotFound, func(context.Context) error {
+		err := transport.RetryOnStatus(t.Context(), transport.NotFound, func(context.Context) error {
 			calls++
 
 			return expected
 		})
 		if !errors.Is(err, expected) {
 			t.Fatalf("expected %v, got %v", expected, err)
+		}
+
+		if calls != 1 {
+			t.Fatalf("expected 1 call, got %d", calls)
+		}
+	})
+}
+
+func TestRetryOnReverseDNSError(t *testing.T) {
+	t.Parallel()
+
+	noWaitRetryInterval := 0 * time.Second
+	defaultWaitRetryInterval := transport.DefaultWaitRetryInterval
+
+	t.Cleanup(func() { transport.DefaultWaitRetryInterval = defaultWaitRetryInterval })
+	// do not wait on retry in unit tests
+	transport.DefaultWaitRetryInterval = &noWaitRetryInterval
+
+	reverseErr := &scw.InvalidArgumentsError{Details: []scw.InvalidArgumentsErrorDetail{{ArgumentName: "reverse", Reason: "constraint"}}}
+
+	t.Run("succeeds once reverse resolves", func(t *testing.T) {
+		t.Parallel()
+
+		calls := 0
+
+		err := transport.RetryOnReverseDNSError(t.Context(), time.Minute, time.Hour, func(context.Context) error {
+			calls++
+			if calls < 3 {
+				return reverseErr
+			}
+
+			return nil
+		})
+		if err != nil {
+			t.Fatalf("expected no error, got %v", err)
+		}
+
+		if calls != 3 {
+			t.Fatalf("expected 3 calls, got %d", calls)
+		}
+	})
+
+	t.Run("returns non-reverse error immediately", func(t *testing.T) {
+		t.Parallel()
+
+		calls := 0
+		expected := &scw.InvalidArgumentsError{Details: []scw.InvalidArgumentsErrorDetail{{ArgumentName: "tags", Reason: "constraint"}}}
+
+		err := transport.RetryOnReverseDNSError(t.Context(), time.Minute, time.Hour, func(context.Context) error {
+			calls++
+
+			return expected
+		})
+		if !errors.Is(err, expected) {
+			t.Fatalf("expected %v, got %v", expected, err)
+		}
+
+		if calls != 1 {
+			t.Fatalf("expected 1 call, got %d", calls)
+		}
+	})
+
+	t.Run("returns reverse error once timeout elapses", func(t *testing.T) {
+		t.Parallel()
+
+		calls := 0
+
+		err := transport.RetryOnReverseDNSError(t.Context(), 0, time.Hour, func(context.Context) error {
+			calls++
+
+			return reverseErr
+		})
+		if !errors.Is(err, reverseErr) {
+			t.Fatalf("expected %v, got %v", reverseErr, err)
 		}
 
 		if calls != 1 {
