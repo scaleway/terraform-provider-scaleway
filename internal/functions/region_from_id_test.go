@@ -1,7 +1,6 @@
 package functions_test
 
 import (
-	"context"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -106,7 +105,7 @@ func TestRegionFromIDFunctionRun(t *testing.T) {
 				Result: function.NewResultData(types.StringUnknown()),
 			}
 
-			functions.NewRegionFromID().Run(context.Background(), testCase.request, &got)
+			functions.NewRegionFromID().Run(t.Context(), testCase.request, &got)
 
 			if diff := cmp.Diff(got, testCase.expected); diff != "" {
 				t.Errorf("unexpected difference: %s", diff)

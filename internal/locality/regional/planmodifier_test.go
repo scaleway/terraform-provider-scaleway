@@ -1,7 +1,6 @@
 package regional_test
 
 import (
-	"context"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -89,7 +88,7 @@ func TestLocalityPlanModifier_PlanModifyString(t *testing.T) {
 				PlanValue: tc.planValue,
 			}
 
-			m.PlanModifyString(context.Background(), req, resp)
+			m.PlanModifyString(t.Context(), req, resp)
 
 			if resp.RequiresReplace != tc.wantReplace {
 				t.Errorf("RequiresReplace = %v, want %v", resp.RequiresReplace, tc.wantReplace)
