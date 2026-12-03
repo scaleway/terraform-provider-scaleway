@@ -61,6 +61,7 @@ type workflowResourceModel struct {
 	VersionID            types.String `tfsdk:"version_id"`
 	EnvironmentVariables types.Map    `tfsdk:"environment_variables"`
 	CronSchedule         types.Object `tfsdk:"cron_schedule"`
+	LastRun              types.Object `tfsdk:"last_run"`
 	ProjectID            types.String `tfsdk:"project_id"`
 	Region               types.String `tfsdk:"region"`
 	Srn                  types.String `tfsdk:"srn"`
@@ -81,6 +82,20 @@ func cronScheduleAttrTypes() map[string]attr.Type {
 		"schedule":            types.StringType,
 		"timezone_identifier": types.StringType,
 		"overlap":             types.StringType,
+	}
+}
+
+type lastRunModel struct {
+	WorkflowRunID types.String `tfsdk:"workflow_run_id"`
+	Status        types.String `tfsdk:"status"`
+	Reason        types.String `tfsdk:"reason"`
+}
+
+func lastRunAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"workflow_run_id": types.StringType,
+		"status":          types.StringType,
+		"reason":          types.StringType,
 	}
 }
 
@@ -217,6 +232,27 @@ func (r *WorkflowResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				Computed:            true,
 				MarkdownDescription: "Last update timestamp of the workflow definition.",
 			},
+			"last_run": schema.SingleNestedAttribute{
+				Computed:            true,
+				MarkdownDescription: "Information about the last workflow run, if any.",
+				PlanModifiers: []planmodifier.Object{
+					objectplanmodifier.UseStateForUnknown(),
+				},
+				Attributes: map[string]schema.Attribute{
+					"workflow_run_id": schema.StringAttribute{
+						Computed:            true,
+						MarkdownDescription: "ID of the last workflow run.",
+					},
+					"status": schema.StringAttribute{
+						Computed:            true,
+						MarkdownDescription: "Status of the last workflow run.",
+					},
+					"reason": schema.StringAttribute{
+						Computed:            true,
+						MarkdownDescription: "Reason of the last workflow run, if any.",
+					},
+				},
+			},
 		},
 	}
 }
@@ -314,7 +350,7 @@ func (r *WorkflowResource) Create(ctx context.Context, req resource.CreateReques
 		return
 	}
 
-	state := flattenWorkflowDefinition(ctx, def, &resp.Diagnostics)
+	state := flattenWorkflowDefinition(ctx, def, data.EnvironmentVariables, &resp.Diagnostics)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 	resp.Diagnostics.Append(resp.Identity.Set(ctx, framework.SetRegionalIdentity(def.Region, def.ID))...)
 }
@@ -371,7 +407,7 @@ func (r *WorkflowResource) Read(ctx context.Context, req resource.ReadRequest, r
 		return
 	}
 
-	newState := flattenWorkflowDefinition(ctx, def, &resp.Diagnostics)
+	newState := flattenWorkflowDefinition(ctx, def, state.EnvironmentVariables, &resp.Diagnostics)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &newState)...)
 	resp.Diagnostics.Append(resp.Identity.Set(ctx, framework.SetRegionalIdentity(def.Region, def.ID))...)
 }
@@ -502,7 +538,7 @@ func (r *WorkflowResource) Update(ctx context.Context, req resource.UpdateReques
 		return
 	}
 
-	newState := flattenWorkflowDefinition(ctx, def, &resp.Diagnostics)
+	newState := flattenWorkflowDefinition(ctx, def, plan.EnvironmentVariables, &resp.Diagnostics)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &newState)...)
 	resp.Diagnostics.Append(resp.Identity.Set(ctx, framework.SetRegionalIdentity(def.Region, def.ID))...)
 }
@@ -550,6 +586,44 @@ func flattenOptionalString(value string) types.String {
 	}
 
 	return types.StringValue(value)
+}
+
+func flattenEnvironmentVariables(ctx context.Context, env map[string]string, previous types.Map, diags *diag.Diagnostics) types.Map {
+	// The API returns an empty object when no variable is set. Preserve a
+	// user-provided empty map so that the applied state stays consistent with
+	// the plan, while keeping null for attributes that were omitted.
+	if len(env) == 0 && (previous.IsNull() || previous.IsUnknown()) {
+		return types.MapNull(types.StringType)
+	}
+
+	m, mapDiags := types.MapValueFrom(ctx, types.StringType, env)
+	diags.Append(mapDiags...)
+
+	return m
+}
+
+func flattenCronOverlap(overlap dataorchestratorSDK.ScheduleOverlapPolicy) types.String {
+	if overlap == "" || overlap == dataorchestratorSDK.ScheduleOverlapPolicyUnknownScheduleOverlapPolicy {
+		return types.StringNull()
+	}
+
+	return types.StringValue(overlap.String())
+}
+
+func flattenRunStatus(status dataorchestratorSDK.RunStatus) types.String {
+	if status == "" || status == dataorchestratorSDK.RunStatusUnknownRunStatus {
+		return types.StringNull()
+	}
+
+	return types.StringValue(status.String())
+}
+
+func flattenRunReason(reason *dataorchestratorSDK.WorkflowRunReason) types.String {
+	if reason == nil || *reason == "" || *reason == dataorchestratorSDK.WorkflowRunReasonUnknownWorkflowRunReason {
+		return types.StringNull()
+	}
+
+	return types.StringValue(reason.String())
 }
 
 func expandCronScheduleCreate(ctx context.Context, obj types.Object) (*dataorchestratorSDK.CreateWorkflowDefinitionRequestCronScheduleConfig, diag.Diagnostics) {
@@ -608,7 +682,7 @@ func expandCronScheduleUpdate(ctx context.Context, obj types.Object) (*dataorche
 	return cfg, diags
 }
 
-func flattenWorkflowDefinition(ctx context.Context, def *dataorchestratorSDK.WorkflowDefinition, diags *diag.Diagnostics) workflowResourceModel {
+func flattenWorkflowDefinition(ctx context.Context, def *dataorchestratorSDK.WorkflowDefinition, previousEnv types.Map, diags *diag.Diagnostics) workflowResourceModel {
 	model := workflowResourceModel{
 		ID:          types.StringValue(regional.NewIDString(def.Region, def.ID)),
 		Name:        types.StringValue(def.Name),
@@ -630,20 +704,13 @@ func flattenWorkflowDefinition(ctx context.Context, def *dataorchestratorSDK.Wor
 		model.UpdatedAt = types.StringNull()
 	}
 
-	if len(def.EnvironmentVariables) == 0 {
-		model.EnvironmentVariables = types.MapNull(types.StringType)
-	} else {
-		m, mapDiags := types.MapValueFrom(ctx, types.StringType, def.EnvironmentVariables)
-		diags.Append(mapDiags...)
-
-		model.EnvironmentVariables = m
-	}
+	model.EnvironmentVariables = flattenEnvironmentVariables(ctx, def.EnvironmentVariables, previousEnv, diags)
 
 	if def.CronSchedule != nil {
 		cron := cronScheduleModel{
 			Schedule:           types.StringValue(def.CronSchedule.Schedule),
 			TimezoneIdentifier: types.StringValue(def.CronSchedule.TimezoneIDentifier),
-			Overlap:            types.StringValue(def.CronSchedule.Overlap.String()),
+			Overlap:            flattenCronOverlap(def.CronSchedule.Overlap),
 		}
 		obj, objDiags := types.ObjectValueFrom(ctx, cronScheduleAttrTypes(), cron)
 		diags.Append(objDiags...)
@@ -651,6 +718,20 @@ func flattenWorkflowDefinition(ctx context.Context, def *dataorchestratorSDK.Wor
 		model.CronSchedule = obj
 	} else {
 		model.CronSchedule = types.ObjectNull(cronScheduleAttrTypes())
+	}
+
+	if def.LastRun != nil {
+		lastRun := lastRunModel{
+			WorkflowRunID: types.StringValue(def.LastRun.WorkflowRunID),
+			Status:        flattenRunStatus(def.LastRun.Status),
+			Reason:        flattenRunReason(def.LastRun.Reason),
+		}
+		obj, objDiags := types.ObjectValueFrom(ctx, lastRunAttrTypes(), lastRun)
+		diags.Append(objDiags...)
+
+		model.LastRun = obj
+	} else {
+		model.LastRun = types.ObjectNull(lastRunAttrTypes())
 	}
 
 	version, err := currentWorkflowVersion(def)
