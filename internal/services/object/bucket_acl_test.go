@@ -126,7 +126,7 @@ func TestAccObjectBucketACL_Grantee(t *testing.T) {
 					}
 
 					resource "scaleway_object_bucket_acl" "main" {
-						bucket = scaleway_object_bucket.main.name
+						bucket = scaleway_object_bucket.main.id
 						access_control_policy {
 						  	grant {
 								grantee {
@@ -167,7 +167,7 @@ func TestAccObjectBucketACL_Grantee(t *testing.T) {
 					}
 
 					resource "scaleway_object_bucket_acl" "main" {
-						bucket = scaleway_object_bucket.main.name
+						bucket = scaleway_object_bucket.main.id
 						access_control_policy {
 						  	grant {
 								grantee {
@@ -246,7 +246,7 @@ func TestAccObjectBucketACL_GranteeWithOwner(t *testing.T) {
 					}
 
 					resource "scaleway_object_bucket_acl" "main" {
-						bucket = scaleway_object_bucket.main.name
+						bucket = scaleway_object_bucket.main.id
 						expected_bucket_owner = "%[2]s"
 						access_control_policy {
 						  grant {
@@ -360,7 +360,7 @@ func TestAccObjectBucketACL_Remove(t *testing.T) {
 					}
 
 					resource "scaleway_object_bucket_acl" "main" {
-						bucket = scaleway_object_bucket.main.name
+						bucket = scaleway_object_bucket.main.id
 						acl = "public-read"
 					}
 					`, testBucketName, objectTestsMainRegion),
