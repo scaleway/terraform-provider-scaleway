@@ -50,6 +50,7 @@ type templateResourceModel struct {
 	ServerType         types.String `tfsdk:"server_type"`
 	Name               types.String `tfsdk:"name"`
 	ProjectID          types.String `tfsdk:"project_id"`
+	SRN                types.String `tfsdk:"srn"`
 	UpdatedAt          types.String `tfsdk:"updated_at"`
 	WindowsRdpSSHKeyID types.String `tfsdk:"windows_rdp_ssh_key_id"`
 	ID                 types.String `tfsdk:"id"`
@@ -65,6 +66,7 @@ func (r *TemplateResource) Metadata(_ context.Context, req resource.MetadataRequ
 func (r *TemplateResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a Scaleway Instance Template.",
+		Description:         "Manages a Scaleway Instance Template.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -218,6 +220,13 @@ func (r *TemplateResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
+			"srn": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: "The Scaleway Resource Name (SRN) of the Instance Template.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
 		},
 	}
 }
@@ -328,6 +337,7 @@ func flattenTemplate(ctx context.Context, tmpl *instanceV2.Template, reference a
 		ProjectID:       types.StringValue(tmpl.ProjectID),
 		ID:              types.StringValue(zonal.NewIDString(tmpl.Zone, tmpl.ID)),
 		Name:            types.StringValue(tmpl.Name),
+		SRN:             types.StringValue(tmpl.Srn),
 		ServerType:      types.StringValue(tmpl.ServerType),
 		PublicIPV4Count: types.Int32Value(int32(tmpl.PublicIPV4Count)),
 		PublicIPV6Count: types.Int32Value(int32(tmpl.PublicIPV6Count)),

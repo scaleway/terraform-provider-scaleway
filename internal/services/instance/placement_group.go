@@ -2,6 +2,7 @@ package instance
 
 import (
 	"context"
+	_ "embed"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -16,8 +17,12 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
 
+//go:embed descriptions/instance_placement_group_resource.md
+var placementGroupResourceDescription string
+
 func ResourcePlacementGroup() *schema.Resource {
 	return &schema.Resource{
+		Description:   placementGroupResourceDescription,
 		CreateContext: ResourceInstancePlacementGroupCreate,
 		ReadContext:   ResourceInstancePlacementGroupRead,
 		UpdateContext: ResourceInstancePlacementGroupUpdate,
@@ -70,6 +75,11 @@ func placementGroupSchema() map[string]*schema.Schema {
 			},
 			Optional:    true,
 			Description: "The tags associated with the placement group",
+		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the placement group",
 		},
 		"zone":       zonal.Schema(),
 		"project_id": account.ProjectIDSchema(),
@@ -130,6 +140,7 @@ func setPlacementGroupState(d *schema.ResourceData, pg *instance.PlacementGroup,
 	_ = d.Set("policy_type", pg.PolicyType.String())
 	_ = d.Set("policy_respected", pgV1.PolicyRespected)
 	_ = d.Set("tags", pg.Tags)
+	_ = d.Set("srn", pg.Srn)
 
 	return nil
 }

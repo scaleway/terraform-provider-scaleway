@@ -2,6 +2,7 @@ package vpc
 
 import (
 	"context"
+	_ "embed"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -11,11 +12,16 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/identity"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
 
+//go:embed descriptions/vpc_acl_resource.md
+var aclResourceDescription string
+
 func ResourceACL() *schema.Resource {
 	return &schema.Resource{
+		Description:   aclResourceDescription,
 		CreateContext: ResourceVPCACLCreate,
 		ReadContext:   ResourceVPCACLRead,
 		UpdateContext: ResourceVPCACLUpdate,
@@ -73,9 +79,10 @@ func aclSchema() map[string]*schema.Schema {
 						Description: "Starting port of the source port range to which this rule applies (inclusive)",
 					},
 					"src_port_high": {
-						Type:        schema.TypeInt,
-						Optional:    true,
-						Description: "Ending port of the source port range to which this rule applies (inclusive)",
+						Type:             schema.TypeInt,
+						Optional:         true,
+						Description:      "Ending port of the source port range to which this rule applies (inclusive). A 0-0 range matches all ports and is returned as 0-65535",
+						DiffSuppressFunc: diffSuppressFuncACLPortHigh,
 					},
 					"destination": {
 						Type:        schema.TypeString,
@@ -88,9 +95,10 @@ func aclSchema() map[string]*schema.Schema {
 						Description: "Starting port of the destination port range to which this rule applies (inclusive)",
 					},
 					"dst_port_high": {
-						Type:        schema.TypeInt,
-						Optional:    true,
-						Description: "Ending port of the destination port range to which this rule applies (inclusive)",
+						Type:             schema.TypeInt,
+						Optional:         true,
+						Description:      "Ending port of the destination port range to which this rule applies (inclusive). A 0-0 range matches all ports and is returned as 0-65535",
+						DiffSuppressFunc: diffSuppressFuncACLPortHigh,
 					},
 					"action": {
 						Type:             schema.TypeString,
@@ -132,7 +140,11 @@ func ResourceVPCACLCreate(ctx context.Context, d *schema.ResourceData, m any) di
 		req.Rules = expandedRules
 	}
 
-	_, err = vpcAPI.SetACL(req, scw.WithContext(ctx))
+	err = transport.RetryOnStatus(ctx, transport.IAMPropagation, func(ctx context.Context) error {
+		_, err := vpcAPI.SetACL(req, scw.WithContext(ctx))
+
+		return err
+	})
 	if err != nil {
 		return diag.FromErr(err)
 	}
@@ -151,11 +163,13 @@ func ResourceVPCACLRead(ctx context.Context, d *schema.ResourceData, m any) diag
 		return diag.FromErr(err)
 	}
 
-	acl, err := vpcAPI.GetACL(&vpc.GetACLRequest{
-		VpcID:  locality.ExpandID(ID),
-		Region: region,
-		IsIPv6: d.Get("is_ipv6").(bool),
-	}, scw.WithContext(ctx))
+	acl, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*vpc.GetACLResponse, error) {
+		return vpcAPI.GetACL(&vpc.GetACLRequest{
+			VpcID:  locality.ExpandID(ID),
+			Region: region,
+			IsIPv6: d.Get("is_ipv6").(bool),
+		}, scw.WithContext(ctx))
+	})
 	if err != nil {
 		if httperrors.Is404(err) {
 			d.SetId("")
@@ -205,7 +219,11 @@ func ResourceVPCACLUpdate(ctx context.Context, d *schema.ResourceData, m any) di
 		req.Rules = expandedRules
 	}
 
-	_, err = vpcAPI.SetACL(req, scw.WithContext(ctx))
+	err = transport.RetryOnStatus(ctx, transport.IAMPropagation, func(ctx context.Context) error {
+		_, err := vpcAPI.SetACL(req, scw.WithContext(ctx))
+
+		return err
+	})
 	if err != nil {
 		return diag.FromErr(err)
 	}
@@ -219,11 +237,15 @@ func ResourceVPCACLDelete(ctx context.Context, d *schema.ResourceData, m any) di
 		return diag.FromErr(err)
 	}
 
-	_, err = vpcAPI.SetACL(&vpc.SetACLRequest{
-		VpcID:         locality.ExpandID(ID),
-		Region:        region,
-		DefaultPolicy: vpc.ActionAccept,
-	}, scw.WithContext(ctx))
+	err = transport.RetryOnStatus(ctx, transport.IAMPropagation, func(ctx context.Context) error {
+		_, err := vpcAPI.SetACL(&vpc.SetACLRequest{
+			VpcID:         locality.ExpandID(ID),
+			Region:        region,
+			DefaultPolicy: vpc.ActionAccept,
+		}, scw.WithContext(ctx))
+
+		return err
+	})
 	if err != nil {
 		return diag.FromErr(err)
 	}

@@ -2,6 +2,7 @@ package vpc
 
 import (
 	"context"
+	_ "embed"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -10,8 +11,12 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/datasource"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
+
+//go:embed descriptions/vpc_acl_data_source.md
+var aclDataSourceDescription string
 
 func DataSourceACL() *schema.Resource {
 	dsSchema := datasource.SchemaFromResourceSchema(ResourceACL().SchemaFunc())
@@ -26,6 +31,7 @@ func DataSourceACL() *schema.Resource {
 	}
 
 	return &schema.Resource{
+		Description: aclDataSourceDescription,
 		ReadContext: DataSourceACLRead,
 		Schema:      dsSchema,
 	}
@@ -42,11 +48,13 @@ func DataSourceACLRead(ctx context.Context, d *schema.ResourceData, m any) diag.
 	regionalID := datasource.NewRegionalID(d.Get("vpc_id"), region)
 	d.SetId(regionalID)
 
-	acl, err := vpcAPI.GetACL(&vpc.GetACLRequest{
-		VpcID:  vpcID,
-		Region: region,
-		IsIPv6: d.Get("is_ipv6").(bool),
-	}, scw.WithContext(ctx))
+	acl, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*vpc.GetACLResponse, error) {
+		return vpcAPI.GetACL(&vpc.GetACLRequest{
+			VpcID:  vpcID,
+			Region: region,
+			IsIPv6: d.Get("is_ipv6").(bool),
+		}, scw.WithContext(ctx))
+	})
 	if err != nil {
 		return diag.FromErr(err)
 	}

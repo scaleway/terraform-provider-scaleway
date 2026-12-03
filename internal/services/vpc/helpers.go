@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"time"
 
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -15,9 +14,8 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 )
-
-const defaultVPCPrivateNetworkRetryInterval = 30 * time.Second
 
 // vpcAPIWithRegion returns a new VPC API and the region for a Create request
 func vpcAPIWithRegion(d *schema.ResourceData, m any) (*vpc.API, scw.Region, error) {
@@ -100,6 +98,17 @@ func vpcPrivateNetworkUpgradeV1ZonalToRegionalID(element string) (string, error)
 	return fmt.Sprintf("%s/%s", fetchRegion.String(), id), nil
 }
 
+func vpcRouteExpandUpdatedNexthop(d *schema.ResourceData, key string, value string) *string {
+	switch {
+	case value != "":
+		return &value
+	case d.HasChange(key):
+		return types.ExpandUpdatedStringPtr(value)
+	default:
+		return nil
+	}
+}
+
 func vpcRouteExpandResourceID(id string) (string, error) {
 	parts := strings.Split(id, "/")
 	partCount := len(parts)
@@ -139,4 +148,38 @@ func diffSuppressFuncRouteResourceID(_, oldValue, newValue string, _ *schema.Res
 	}
 
 	return oldResourceID == newResourceID
+}
+
+// diffSuppressFuncACLPortHigh suppresses the diff when a 0-0 port range is returned by the API as 0-65535
+func diffSuppressFuncACLPortHigh(k, oldValue, newValue string, d *schema.ResourceData) bool {
+	if oldValue != "65535" || newValue != "0" {
+		return false
+	}
+
+	low, ok := d.Get(strings.TrimSuffix(k, "_high") + "_low").(int)
+
+	return ok && low == 0
+}
+
+func customDiffCheckFeatureNotDisabled(diff *schema.ResourceDiff, key string, errMsg string) error {
+	if diff.Id() == "" {
+		rawConfig := diff.GetRawConfig()
+		if rawConfig.IsNull() || !rawConfig.IsKnown() {
+			return nil
+		}
+
+		value := rawConfig.GetAttr(key)
+		if value.IsNull() || !value.IsKnown() || value.True() {
+			return nil
+		}
+
+		return errors.New(errMsg)
+	}
+
+	before, after := diff.GetChange(key)
+	if before != nil && before.(bool) && after != nil && !after.(bool) {
+		return errors.New(errMsg)
+	}
+
+	return nil
 }

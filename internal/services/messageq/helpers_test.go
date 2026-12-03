@@ -1,6 +1,7 @@
 package messageq_test
 
 import (
+	"context"
 	"fmt"
 	"testing"
 
@@ -11,21 +12,10 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/acctest"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/messageq"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
+	"github.com/stretchr/testify/assert"
 )
 
 const deploymentTestUserName = "my_initial_user"
-
-// skipUnlessDefaultProjectID skips when SCW_DEFAULT_PROJECT_ID is unset.
-// Framework Create resolves project_id via ExtractFrameworkProjectID and hard-fails
-// without a client default; the OpenTofu ACC job does not inject that secret
-// (unlike the Terraform job), same pattern as annotations' organization_id skip.
-func skipUnlessDefaultProjectID(t *testing.T, tt *acctest.TestTools) {
-	t.Helper()
-
-	if _, ok := tt.Meta.ScwClient().GetDefaultProjectID(); !ok {
-		t.Skip("No default project ID found, skipping test")
-	}
-}
 
 func fetchLatestVersion(tt *acctest.TestTools) string {
 	tt.T.Helper()
@@ -50,7 +40,7 @@ func fetchLatestVersion(tt *acctest.TestTools) string {
 	return ""
 }
 
-func fetchAvailableNodeType(tt *acctest.TestTools) string {
+func fetchEligibleNodeType(tt *acctest.TestTools) string {
 	tt.T.Helper()
 
 	api := messageq.NewAPI(tt.Meta)
@@ -62,15 +52,65 @@ func fetchAvailableNodeType(tt *acctest.TestTools) string {
 		tt.T.Fatalf("unable to fetch messageq node types: %s", err)
 	}
 
-	for _, nodeType := range nodeTypesResp.NodeTypes {
-		if nodeType.StockStatus == messageqSDK.NodeTypeStockStatusAvailable && !nodeType.Disabled {
-			return nodeType.Name
+	nodeType := selectNodeType(nodeTypesResp.NodeTypes)
+	if nodeType == "" {
+		tt.T.Fatalf("no enabled MessageQ node type in %s has stock status available or low_stock", scw.RegionFrPar)
+	}
+
+	return nodeType
+}
+
+func selectNodeType(nodeTypes []*messageqSDK.NodeType) string {
+	for _, stockStatus := range []messageqSDK.NodeTypeStockStatus{
+		messageqSDK.NodeTypeStockStatusAvailable,
+		messageqSDK.NodeTypeStockStatusLowStock,
+	} {
+		for _, nodeType := range nodeTypes {
+			if !nodeType.Disabled && nodeType.StockStatus == stockStatus {
+				return nodeType.Name
+			}
 		}
 	}
 
-	tt.T.Fatal("no available messageq node types found")
-
 	return ""
+}
+
+func TestSelectNodeType(t *testing.T) {
+	t.Parallel()
+
+	available := &messageqSDK.NodeType{Name: "available", StockStatus: messageqSDK.NodeTypeStockStatusAvailable}
+	lowStock := &messageqSDK.NodeType{Name: "low-stock", StockStatus: messageqSDK.NodeTypeStockStatusLowStock}
+	disabled := &messageqSDK.NodeType{Name: "disabled", StockStatus: messageqSDK.NodeTypeStockStatusAvailable, Disabled: true}
+	outOfStock := &messageqSDK.NodeType{Name: "out-of-stock", StockStatus: messageqSDK.NodeTypeStockStatusOutOfStock}
+
+	tests := []struct {
+		name      string
+		want      string
+		nodeTypes []*messageqSDK.NodeType
+	}{
+		{
+			name:      "prefer available",
+			want:      available.Name,
+			nodeTypes: []*messageqSDK.NodeType{lowStock, available},
+		},
+		{
+			name:      "fall back to low stock",
+			want:      lowStock.Name,
+			nodeTypes: []*messageqSDK.NodeType{outOfStock, disabled, lowStock},
+		},
+		{
+			name:      "no eligible node type",
+			want:      "",
+			nodeTypes: []*messageqSDK.NodeType{disabled, outOfStock},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, selectNodeType(tt.nodeTypes))
+		})
+	}
 }
 
 func isDeploymentPresent(tt *acctest.TestTools, n string) resource.TestCheckFunc {
@@ -85,11 +125,11 @@ func isDeploymentPresent(tt *acctest.TestTools, n string) resource.TestCheckFunc
 			return err
 		}
 
-		err = transport.RetryOn403(tt.T.Context(), func() error {
+		err = transport.RetryOnStatus(tt.T.Context(), transport.IAMPropagation, func(ctx context.Context) error {
 			_, err = api.GetDeployment(&messageqSDK.GetDeploymentRequest{
 				Region:       region,
 				DeploymentID: id,
-			}, scw.WithContext(tt.T.Context()))
+			}, scw.WithContext(ctx))
 
 			return err
 		})

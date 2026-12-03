@@ -37,6 +37,8 @@ func TestAccDataSourceAnnotationsKey_Basic(t *testing.T) {
 					resource.TestCheckResourceAttrPair("data.scaleway_annotations_key.main", "key_id", "scaleway_annotations_key.main", "id"),
 					resource.TestCheckResourceAttrPair("data.scaleway_annotations_key.main", "name", "scaleway_annotations_key.main", "name"),
 					resource.TestCheckResourceAttrPair("data.scaleway_annotations_key.main", "description", "scaleway_annotations_key.main", "description"),
+					resource.TestCheckResourceAttrPair("data.scaleway_annotations_key.main", "srn", "scaleway_annotations_key.main", "srn"),
+					resource.TestCheckResourceAttrWith("data.scaleway_annotations_key.main", "srn", acctest.CheckSRN("annotations", "keys")),
 				),
 			},
 		},

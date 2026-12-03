@@ -27,10 +27,22 @@ func TestAccActionCockpitGrafanaSyncDataSources_Basic(t *testing.T) {
 						name = "tf_tests_cockpit_grafana_sync_data_sources"
 					}
 
-					resource "scaleway_cockpit_grafana_user" "main" {
+					data "scaleway_cockpit_grafana" "main" {
 						project_id = scaleway_account_project.project.id
-						login      = "testsyncuser"
-						role       = "editor"
+					}
+				`,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrSet("data.scaleway_cockpit_grafana.main", "grafana_url"),
+				),
+			},
+			{
+				Config: `
+					resource "scaleway_account_project" "project" {
+						name = "tf_tests_cockpit_grafana_sync_data_sources"
+					}
+
+					data "scaleway_cockpit_grafana" "main" {
+						project_id = scaleway_account_project.project.id
 					}
 
 					resource "scaleway_cockpit_source" "metrics" {
@@ -46,7 +58,7 @@ func TestAccActionCockpitGrafanaSyncDataSources_Basic(t *testing.T) {
 							}
 						}
 
-						depends_on = [scaleway_cockpit_grafana_user.main]
+						depends_on = [data.scaleway_cockpit_grafana.main]
 					}
 
 					action "scaleway_cockpit_grafana_sync_data_sources" "main" {
@@ -62,10 +74,8 @@ func TestAccActionCockpitGrafanaSyncDataSources_Basic(t *testing.T) {
 						name = "tf_tests_cockpit_grafana_sync_data_sources"
 					}
 
-					resource "scaleway_cockpit_grafana_user" "main" {
+					data "scaleway_cockpit_grafana" "main" {
 						project_id = scaleway_account_project.project.id
-						login      = "testsyncuser"
-						role       = "editor"
 					}
 
 					resource "scaleway_cockpit_source" "metrics" {
@@ -81,7 +91,7 @@ func TestAccActionCockpitGrafanaSyncDataSources_Basic(t *testing.T) {
 							}
 						}
 
-						depends_on = [scaleway_cockpit_grafana_user.main]
+						depends_on = [data.scaleway_cockpit_grafana.main]
 					}
 
 					action "scaleway_cockpit_grafana_sync_data_sources" "main" {

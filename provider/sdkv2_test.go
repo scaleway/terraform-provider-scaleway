@@ -229,7 +229,6 @@ func TestSDKProvider_DataSourceExistForEachResource(t *testing.T) {
 		"scaleway_apple_silicon_server",
 		"scaleway_autoscaling_instance_template",
 		"scaleway_cockpit_alert_manager",
-		"scaleway_cockpit_grafana_user",
 		"scaleway_cockpit_token",
 		"scaleway_container_cron",
 		"scaleway_container_domain",
@@ -286,6 +285,24 @@ func TestSDKProvider_DataSourceExistForEachResource(t *testing.T) {
 	for name := range p.ResourcesMap {
 		if p.DataSourcesMap[name] == nil && !slices.Contains(exceptions, name) {
 			t.Errorf("DataSource does not exist for %s", name)
+		}
+	}
+}
+
+func TestSDKProvider_DataSourceDescriptionNotEmpty(t *testing.T) {
+	p := provider.SDKProvider(nil)()
+	for name, d := range p.DataSourcesMap {
+		if d.Description == "" {
+			t.Errorf("Description for data source %s is empty", name)
+		}
+	}
+}
+
+func TestSDKProvider_ResourceDescriptionNotEmpty(t *testing.T) {
+	p := provider.SDKProvider(nil)()
+	for name, r := range p.ResourcesMap {
+		if r.Description == "" {
+			t.Errorf("Description for resource %s is empty", name)
 		}
 	}
 }

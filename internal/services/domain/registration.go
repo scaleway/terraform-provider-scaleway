@@ -2,6 +2,8 @@ package domain
 
 import (
 	"context"
+	_ "embed"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -14,10 +16,16 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/identity"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
+
+//go:embed descriptions/domain_registration_resource.md
+var registrationResourceDescription string
 
 func ResourceRegistration() *schema.Resource {
 	return &schema.Resource{
+		Description:   registrationResourceDescription,
 		CreateContext: resourceRegistrationCreate,
 		ReadContext:   resourceRegistrationsRead,
 		UpdateContext: resourceRegistrationUpdate,
@@ -30,7 +38,7 @@ func ResourceRegistration() *schema.Resource {
 			Default: schema.DefaultTimeout(defaultDomainRegistrationTimeout),
 		},
 		Importer: &schema.ResourceImporter{
-			StateContext: schema.ImportStatePassthroughContext,
+			StateContext: resourceRegistrationImport,
 		},
 		SchemaVersion: 0,
 		SchemaFunc:    registrationSchema,
@@ -40,13 +48,55 @@ func ResourceRegistration() *schema.Resource {
 
 func registrationIdentity() *schema.ResourceIdentity {
 	return identity.WrapSchemaMap(map[string]*schema.Schema{
-		"project_id": identity.DefaultProjectIDAttribute(),
-		"task_id": {
+		// project_id is optional for import: the domain name is globally unique and the
+		// project is resolved from the API, so it does not need to be provided.
+		"project_id": {
 			Type:              schema.TypeString,
-			Description:       "The ID of the registration task",
+			Description:       "The ID of the project (UUID format)",
+			OptionalForImport: true,
+		},
+		"domain_name": {
+			Type:              schema.TypeString,
+			Description:       "The primary domain name of the registration",
 			RequiredForImport: true,
 		},
+		// task_id is kept in the identity schema for backward compatibility with
+		// states created before the domain_name identity. Existing states still
+		// decode their stored task_id, and legacy imports by task ID keep working.
+		"task_id": {
+			Type:              schema.TypeString,
+			Description:       "Legacy task ID of the registration, kept for backward compatibility",
+			OptionalForImport: true,
+		},
 	})
+}
+
+// resourceRegistrationImport supports importing by ID string (domain.tld, a.com,b.com
+// or a task ID, with an optional legacy projectID/ prefix) and by resource identity
+// (domain_name, or the legacy task_id).
+func resourceRegistrationImport(_ context.Context, d *schema.ResourceData, _ any) ([]*schema.ResourceData, error) {
+	if d.Id() != "" {
+		return []*schema.ResourceData{d}, nil
+	}
+
+	ident, err := d.Identity()
+	if err != nil {
+		return nil, fmt.Errorf("error getting identity: %w", err)
+	}
+
+	domainName, _ := ident.Get("domain_name").(string)
+	taskID, _ := ident.Get("task_id").(string)
+
+	switch {
+	case domainName != "":
+		d.SetId(domainName)
+	case taskID != "":
+		d.SetId(taskID)
+	default:
+		return nil, errors.New("import requires either domain_name or task_id in the resource identity")
+	}
+
+	return []*schema.ResourceData{d}, nil
 }
 
 func registrationSchema() map[string]*schema.Schema {
@@ -194,9 +244,10 @@ func registrationSchema() map[string]*schema.Schema {
 func contactSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"legal_form": {
-			Type:        schema.TypeString,
-			Required:    true,
-			Description: "Legal form of the contact (e.g., 'individual' or 'organization').",
+			Type:             schema.TypeString,
+			Required:         true,
+			ValidateDiagFunc: verify.ValidateEnum[domain.ContactLegalForm](),
+			Description:      "Legal form of the contact (individual, corporate, association, or other). Not the SIDN .nl legal form — use extension_nl.legal_form for that.",
 		},
 		"firstname": {
 			Type:             schema.TypeString,
@@ -297,9 +348,10 @@ func contactSchema() map[string]*schema.Schema {
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					"mode": {
-						Type:        schema.TypeString,
-						Optional:    true,
-						Description: "Mode of the French extension (e.g., 'individual', 'duns', 'association', etc.).",
+						Type:             schema.TypeString,
+						Optional:         true,
+						ValidateDiagFunc: verify.ValidateEnum[domain.ContactExtensionFRMode](),
+						Description:      "Mode of the French extension (e.g., 'individual', 'duns', 'association', etc.).",
 					},
 					"individual_info": {
 						Type:     schema.TypeList,
@@ -420,11 +472,23 @@ func contactSchema() map[string]*schema.Schema {
 			Type:     schema.TypeList,
 			Optional: true,
 			Computed: true,
-			Elem: &schema.Schema{
-				Type:        schema.TypeString,
-				Description: "Additional extension field specific to Dutch domains.",
+			MaxItems: 1,
+			Elem: &schema.Resource{
+				Schema: map[string]*schema.Schema{
+					"legal_form": {
+						Type:             schema.TypeString,
+						Optional:         true,
+						ValidateDiagFunc: verify.ValidateEnum[domain.ContactExtensionNLLegalForm](),
+						Description:      "SIDN legal form for .nl domains (e.g. limited_company, natural_person). Distinct from the contact-level legal_form.",
+					},
+					"legal_form_registration_number": {
+						Type:        schema.TypeString,
+						Optional:    true,
+						Description: "KvK (Chamber of Commerce) or other registry registration number for the SIDN legal form.",
+					},
+				},
 			},
-			Description: "Extension details specific to Dutch domain registrations.",
+			Description: "SIDN-specific details for Dutch (.nl) domain registrations.",
 		},
 	}
 }
@@ -461,12 +525,9 @@ func resourceRegistrationCreate(ctx context.Context, d *schema.ResourceData, m a
 		}
 	}
 
-	resp, err := registrarAPI.BuyDomains(buyDomainsRequest, scw.WithContext(ctx))
-	if err != nil {
-		return diag.FromErr(err)
-	}
-
-	err = waitForTaskCompletion(ctx, registrarAPI, resp.TaskID, 3600)
+	resp, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*domain.OrderResponse, error) {
+		return registrarAPI.BuyDomains(buyDomainsRequest, scw.WithContext(ctx))
+	})
 	if err != nil {
 		return diag.FromErr(err)
 	}
@@ -482,9 +543,13 @@ func resourceRegistrationCreate(ctx context.Context, d *schema.ResourceData, m a
 
 	if newDnssec {
 		for _, domainName := range domainNames {
-			_, err = registrarAPI.EnableDomainDNSSEC(&domain.RegistrarAPIEnableDomainDNSSECRequest{
-				Domain: domainName,
-			}, scw.WithContext(ctx))
+			err = transport.RetryOnStatus(ctx, transport.IAMPropagation, func(ctx context.Context) error {
+				_, err := registrarAPI.EnableDomainDNSSEC(&domain.RegistrarAPIEnableDomainDNSSECRequest{
+					Domain: domainName,
+				}, scw.WithContext(ctx))
+
+				return err
+			})
 			if err != nil {
 				return diag.FromErr(err)
 			}
@@ -496,13 +561,14 @@ func resourceRegistrationCreate(ctx context.Context, d *schema.ResourceData, m a
 		}
 	}
 
-	// Use API response project_id for ID consistency (API may return different project than requested)
 	apiProjectID := resp.ProjectID
 	if apiProjectID == "" {
 		apiProjectID = projectID
 	}
 
-	if err := setRegistrationIdentity(d, apiProjectID, resp.TaskID); err != nil {
+	_ = d.Set("task_id", resp.TaskID)
+
+	if err := setRegistrationIdentity(d, apiProjectID, domainNames); err != nil {
 		return diag.FromErr(err)
 	}
 
@@ -520,24 +586,40 @@ func resourceRegistrationsRead(ctx context.Context, d *schema.ResourceData, m an
 	}
 
 	projectID := d.Get("project_id").(string)
-	taskID := d.Get("task_id").(string)
 
-	if err := setRegistrationIdentity(d, projectID, taskID); err != nil {
+	var domainNames []string
+
+	for _, v := range d.Get("domain_names").([]any) {
+		if s, ok := v.(string); ok && s != "" {
+			domainNames = append(domainNames, s)
+		}
+	}
+
+	if err := setRegistrationIdentity(d, projectID, domainNames); err != nil {
 		return diag.FromErr(err)
 	}
 
 	return diags
 }
 
-// readRegistrationIntoState fetches the registration and sets state without calling setRegistrationIdentity.
-// Use this for data sources which do not have Identity schema.
+// readRegistrationIntoState fetches the registration state from the API and populates the schema.
 func readRegistrationIntoState(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {
 	registrarAPI := NewRegistrarDomainAPI(m)
 	id := d.Id()
 
 	domainNames, err := ExtractDomainsFromTaskID(ctx, id, registrarAPI)
 	if err != nil {
-		return diag.FromErr(err)
+		// Task purged from ListTasks — fall back to domain_names already in state.
+		rawNames := d.Get("domain_names").([]any)
+		for _, v := range rawNames {
+			if s, ok := v.(string); ok && s != "" {
+				domainNames = append(domainNames, s)
+			}
+		}
+
+		if len(domainNames) == 0 {
+			return diag.FromErr(err)
+		}
 	}
 
 	if len(domainNames) == 0 {
@@ -548,9 +630,11 @@ func readRegistrationIntoState(ctx context.Context, d *schema.ResourceData, m an
 
 	firstDomain := domainNames[0]
 
-	firstResp, err := registrarAPI.GetDomain(&domain.RegistrarAPIGetDomainRequest{
-		Domain: firstDomain,
-	}, scw.WithContext(ctx))
+	firstResp, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*domain.Domain, error) {
+		return registrarAPI.GetDomain(&domain.RegistrarAPIGetDomainRequest{
+			Domain: firstDomain,
+		}, scw.WithContext(ctx))
+	})
 	if err != nil {
 		if httperrors.Is404(err) {
 			d.SetId("")
@@ -581,28 +665,94 @@ func readRegistrationIntoState(ctx context.Context, d *schema.ResourceData, m an
 		computedDSRecord = []any{}
 	}
 
-	_ = d.Set("domain_names", domainNames)
-	_ = d.Set("owner_contact_id", computedOwnerContactID)
-	_ = d.Set("owner_contact", computedOwnerContact)
-	_ = d.Set("administrative_contact", computedAdministrativeContact)
-	_ = d.Set("technical_contact", computedTechnicalContact)
-	_ = d.Set("auto_renew", computedAutoRenew)
-	_ = d.Set("dnssec", computedDnssec)
-	_ = d.Set("ds_record", computedDSRecord)
-	parts := strings.Split(id, "/")
-
-	if len(parts) != 2 {
-		return diag.FromErr(fmt.Errorf("invalid ID format, expected 'projectID/taskID', got: %s", id))
+	err = d.Set("domain_names", domainNames)
+	if err != nil {
+		return diag.FromErr(err)
 	}
 
-	// Use API response as source of truth for project_id (API may return different project than requested)
+	err = d.Set("owner_contact_id", computedOwnerContactID)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	err = d.Set("owner_contact", computedOwnerContact)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	err = d.Set("administrative_contact", computedAdministrativeContact)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	err = d.Set("technical_contact", computedTechnicalContact)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	err = d.Set("auto_renew", computedAutoRenew)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	err = d.Set("dnssec", computedDnssec)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	err = d.Set("ds_record", computedDSRecord)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+	// project_id is resolved from the API response; the import ID no longer carries it.
+	// A legacy "projectID/..." prefix is still tolerated as a fallback.
 	projectID := firstResp.ProjectID
 	if projectID == "" {
-		projectID = parts[0]
+		if legacyProjectID, _, ok := strings.Cut(id, "/"); ok {
+			projectID = legacyProjectID
+		}
 	}
 
-	_ = d.Set("project_id", projectID)
-	_ = d.Set("task_id", parts[1])
+	err = d.Set("project_id", projectID)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	// When the ID segment is a task UUID (no dot), preserve it as task_id.
+	// In domain format, look up the task when task_id is missing so import by
+	// domain name converges with create (task_id set when the task still exists).
+	idSegment := id
+	if _, after, ok := strings.CutLast(id, "/"); ok {
+		idSegment = after
+	}
+
+	switch {
+	case idSegment != "" && !strings.Contains(idSegment, "."):
+		err = d.Set("task_id", idSegment)
+		if err != nil {
+			return diag.FromErr(err)
+		}
+	case d.Get("task_id").(string) == "":
+		// Do not filter by project_id: domain names are globally unique and a
+		// project filter would change the ListTasks query shape (breaks VCR and
+		// is unnecessary for this lookup).
+		task, findErr := FindTaskByDomain(ctx, registrarAPI, firstDomain, nil)
+		if findErr != nil {
+			return diag.FromErr(findErr)
+		}
+
+		if task.ID != "" {
+			err = d.Set("task_id", task.ID)
+			if err != nil {
+				return diag.FromErr(err)
+			}
+		}
+	}
+
+	// The stable resource ID stores all domain names comma-separated so multi-domain
+	// registrations survive refresh without losing any domain name. The project ID is
+	// no longer part of the ID since the domain name is globally unique.
+	d.SetId(strings.Join(domainNames, ","))
 
 	return nil
 }
@@ -613,7 +763,12 @@ func resourceRegistrationUpdate(ctx context.Context, d *schema.ResourceData, m a
 
 	domainNames, err := ExtractDomainsFromTaskID(ctx, id, registrarAPI)
 	if err != nil {
-		return diag.FromErr(err)
+		// Task purged from ListTasks — fall back to domain_names already in state
+		// (same path as Read/Delete for archived registration tasks).
+		domainNames = registrationDomainNamesFromState(d)
+		if len(domainNames) == 0 {
+			return diag.FromErr(err)
+		}
 	}
 
 	if len(domainNames) == 0 {
@@ -626,9 +781,11 @@ func resourceRegistrationUpdate(ctx context.Context, d *schema.ResourceData, m a
 		newAutoRenew := d.Get("auto_renew").(bool)
 
 		for _, domainName := range domainNames {
-			domainResp, err := registrarAPI.GetDomain(&domain.RegistrarAPIGetDomainRequest{
-				Domain: domainName,
-			}, scw.WithContext(ctx))
+			domainResp, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*domain.Domain, error) {
+				return registrarAPI.GetDomain(&domain.RegistrarAPIGetDomainRequest{
+					Domain: domainName,
+				}, scw.WithContext(ctx))
+			})
 			if err != nil {
 				return diag.FromErr(err)
 			}
@@ -636,9 +793,11 @@ func resourceRegistrationUpdate(ctx context.Context, d *schema.ResourceData, m a
 			if newAutoRenew {
 				if domainResp.AutoRenewStatus != domain.DomainFeatureStatusEnabled &&
 					domainResp.AutoRenewStatus != domain.DomainFeatureStatusEnabling {
-					_, err = registrarAPI.EnableDomainAutoRenew(&domain.RegistrarAPIEnableDomainAutoRenewRequest{
-						Domain: domainName,
-					}, scw.WithContext(ctx))
+					_, err = transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*domain.Domain, error) {
+						return registrarAPI.EnableDomainAutoRenew(&domain.RegistrarAPIEnableDomainAutoRenewRequest{
+							Domain: domainName,
+						}, scw.WithContext(ctx))
+					})
 					if err != nil {
 						return diag.FromErr(err)
 					}
@@ -646,9 +805,11 @@ func resourceRegistrationUpdate(ctx context.Context, d *schema.ResourceData, m a
 			} else {
 				if domainResp.AutoRenewStatus == domain.DomainFeatureStatusEnabled ||
 					domainResp.AutoRenewStatus == domain.DomainFeatureStatusEnabling {
-					_, err = registrarAPI.DisableDomainAutoRenew(&domain.RegistrarAPIDisableDomainAutoRenewRequest{
-						Domain: domainName,
-					}, scw.WithContext(ctx))
+					_, err = transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*domain.Domain, error) {
+						return registrarAPI.DisableDomainAutoRenew(&domain.RegistrarAPIDisableDomainAutoRenewRequest{
+							Domain: domainName,
+						}, scw.WithContext(ctx))
+					})
 					if err != nil {
 						return diag.FromErr(err)
 					}
@@ -666,25 +827,31 @@ func resourceRegistrationUpdate(ctx context.Context, d *schema.ResourceData, m a
 		newDnssec := d.Get("dnssec").(bool)
 
 		for _, domainName := range domainNames {
-			domainResp, err := registrarAPI.GetDomain(&domain.RegistrarAPIGetDomainRequest{
-				Domain: domainName,
-			}, scw.WithContext(ctx))
+			domainResp, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*domain.Domain, error) {
+				return registrarAPI.GetDomain(&domain.RegistrarAPIGetDomainRequest{
+					Domain: domainName,
+				}, scw.WithContext(ctx))
+			})
 			if err != nil {
 				return diag.FromErr(err)
 			}
 
 			if newDnssec {
-				_, err = registrarAPI.EnableDomainDNSSEC(&domain.RegistrarAPIEnableDomainDNSSECRequest{
-					Domain: domainName,
-				}, scw.WithContext(ctx))
+				_, err = transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*domain.Domain, error) {
+					return registrarAPI.EnableDomainDNSSEC(&domain.RegistrarAPIEnableDomainDNSSECRequest{
+						Domain: domainName,
+					}, scw.WithContext(ctx))
+				})
 				if err != nil {
 					return diag.FromErr(err)
 				}
 			} else if domainResp.Dnssec != nil &&
 				domainResp.Dnssec.Status == domain.DomainFeatureStatusEnabled {
-				_, err = registrarAPI.DisableDomainDNSSEC(&domain.RegistrarAPIDisableDomainDNSSECRequest{
-					Domain: domainName,
-				}, scw.WithContext(ctx))
+				_, err = transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*domain.Domain, error) {
+					return registrarAPI.DisableDomainDNSSEC(&domain.RegistrarAPIDisableDomainDNSSECRequest{
+						Domain: domainName,
+					}, scw.WithContext(ctx))
+				})
 				if err != nil {
 					return diag.FromErr(err)
 				}
@@ -714,17 +881,23 @@ func resourceRegistrationUpdate(ctx context.Context, d *schema.ResourceData, m a
 
 func resourceRegistrationDelete(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {
 	registrarAPI := NewRegistrarDomainAPI(m)
-	id := d.Id()
 
-	domainNames, err := ExtractDomainsFromTaskID(ctx, id, registrarAPI)
-	if err != nil {
-		return diag.FromErr(err)
+	domainNames := registrationDomainNamesFromState(d)
+	if len(domainNames) == 0 {
+		var err error
+
+		domainNames, err = ExtractDomainsFromTaskID(ctx, d.Id(), registrarAPI)
+		if err != nil {
+			return diag.FromErr(err)
+		}
 	}
 
 	for _, domainName := range domainNames {
-		domainResp, err := registrarAPI.GetDomain(&domain.RegistrarAPIGetDomainRequest{
-			Domain: domainName,
-		}, scw.WithContext(ctx))
+		domainResp, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*domain.Domain, error) {
+			return registrarAPI.GetDomain(&domain.RegistrarAPIGetDomainRequest{
+				Domain: domainName,
+			}, scw.WithContext(ctx))
+		})
 		if err != nil {
 			if httperrors.Is404(err) {
 				continue
@@ -735,9 +908,11 @@ func resourceRegistrationDelete(ctx context.Context, d *schema.ResourceData, m a
 
 		if domainResp.AutoRenewStatus == domain.DomainFeatureStatusEnabled ||
 			domainResp.AutoRenewStatus == domain.DomainFeatureStatusEnabling {
-			_, err = registrarAPI.DisableDomainAutoRenew(&domain.RegistrarAPIDisableDomainAutoRenewRequest{
-				Domain: domainName,
-			}, scw.WithContext(ctx))
+			_, err = transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*domain.Domain, error) {
+				return registrarAPI.DisableDomainAutoRenew(&domain.RegistrarAPIDisableDomainAutoRenewRequest{
+					Domain: domainName,
+				}, scw.WithContext(ctx))
+			})
 			if err != nil {
 				return diag.FromErr(err)
 			}
@@ -749,9 +924,49 @@ func resourceRegistrationDelete(ctx context.Context, d *schema.ResourceData, m a
 	return nil
 }
 
-func setRegistrationIdentity(d *schema.ResourceData, projectID, taskID string) error {
-	return identity.SetMultiPartIdentity(d, map[string]string{
-		"project_id": projectID,
-		"task_id":    taskID,
-	}, "project_id", "task_id")
+func registrationDomainNamesFromState(d *schema.ResourceData) []string {
+	rawNames := d.Get("domain_names").([]any)
+
+	var domainNames []string
+
+	for _, v := range rawNames {
+		if s, ok := v.(string); ok && s != "" {
+			domainNames = append(domainNames, s)
+		}
+	}
+
+	return domainNames
+}
+
+// setRegistrationIdentity sets the resource identity using the first domain name (stable, globally unique)
+// and stores all domain names comma-separated in d.SetId() so multi-domain registrations survive refresh.
+// The project ID is recorded in the identity but is not part of the resource ID.
+func setRegistrationIdentity(d *schema.ResourceData, projectID string, domainNames []string) error {
+	if len(domainNames) == 0 {
+		return errors.New("cannot set registration identity: no domain names provided")
+	}
+
+	ident, err := d.Identity()
+	if err != nil {
+		return err
+	}
+
+	if err := ident.Set("project_id", projectID); err != nil {
+		return err
+	}
+
+	if err := ident.Set("domain_name", domainNames[0]); err != nil {
+		return err
+	}
+
+	// Preserve the task ID in the identity for backward compatibility. It may be
+	// empty when the registration was imported by domain name and the task was
+	// already archived.
+	if err := ident.Set("task_id", d.Get("task_id").(string)); err != nil {
+		return err
+	}
+
+	d.SetId(strings.Join(domainNames, ","))
+
+	return nil
 }

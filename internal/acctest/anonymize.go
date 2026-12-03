@@ -1,11 +1,12 @@
 package acctest
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"os"
 	"strings"
 	"testing"
 
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/vcr"
 	"gopkg.in/yaml.v3"
 )
 
@@ -16,6 +17,7 @@ var SensitiveFields = map[string]any{
 	"secret":        "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
 	"token":         "xxxxxxxx-xxxx-xxxx-xxxxxxxxxxxxxxxx",
 	"password":      "xxxxxxxx",
+	"new_password":  "xxxxxxxx",
 	"authorization": "Bearer xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 	"email":         "tf_test@example.com",
 }
@@ -57,7 +59,7 @@ func AnonymizeCassetteForTest(t *testing.T, pkgFolder string) error {
 		}
 	}
 
-	path := BuildCassetteName(t.Name(), pkgFolder, ".cassette") + ".yaml"
+	path := vcr.BuildCassetteName(t.Name(), pkgFolder, ".cassette") + ".yaml"
 
 	return AnonymizeCassetteFile(path)
 }

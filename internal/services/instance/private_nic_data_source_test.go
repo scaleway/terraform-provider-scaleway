@@ -67,6 +67,7 @@ func TestAccDataSourcePrivateNIC_Basic(t *testing.T) {
 					}
 				`,
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("data.scaleway_instance_private_nic.find_by_nic_id", "srn", acctest.CheckSRN("instance", "private-network-interfaces")),
 					isPrivateNICPresent(tt, "scaleway_instance_private_nic.nic"),
 
 					resource.TestCheckResourceAttrPair("scaleway_instance_private_nic.nic", "id", "data.scaleway_instance_private_nic.find_by_nic_id", "id"),

@@ -2,6 +2,7 @@ package container
 
 import (
 	"context"
+	_ "embed"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
@@ -17,8 +18,12 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
 
+//go:embed descriptions/container_trigger_resource.md
+var triggerResourceDescription string
+
 func ResourceTrigger() *schema.Resource {
 	return &schema.Resource{
+		Description:   triggerResourceDescription,
 		CreateContext: ResourceContainerTriggerCreate,
 		ReadContext:   ResourceContainerTriggerRead,
 		UpdateContext: ResourceContainerTriggerUpdate,
@@ -191,6 +196,7 @@ func triggerSchema() map[string]*schema.Schema {
 					"credentials_file_content": {
 						Type:        schema.TypeString,
 						Required:    true,
+						Sensitive:   true,
 						Description: "The content of the NATS credentials file that will be used to authenticate with the NATS server and subscribe to the specified subject.",
 					},
 				},
@@ -230,6 +236,11 @@ func triggerSchema() map[string]*schema.Schema {
 					},
 				},
 			},
+		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the container trigger",
 		},
 		"region": regional.Schema(),
 	}
@@ -315,6 +326,7 @@ func ResourceContainerTriggerRead(ctx context.Context, d *schema.ResourceData, m
 	_ = d.Set("sqs", flattenTriggerSqs(d, trigger.SqsConfig))
 	_ = d.Set("nats", flattenTriggerNats(d, trigger.NatsConfig))
 	_ = d.Set("cron", flattenTriggerCron(trigger.CronConfig))
+	_ = d.Set("srn", trigger.Srn)
 
 	diags := diag.Diagnostics(nil)
 

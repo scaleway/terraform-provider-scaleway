@@ -114,9 +114,11 @@ func TestAccDataSourceIPAMIPs_RedisCluster(t *testing.T) {
 					  }
 					}
 					
+					data "scaleway_redis_cluster_versions" "latest" {}
+
 					resource "scaleway_redis_cluster" "redis01" {
 					  name         = "test_redis_endpoints"
-					  version      = "7.0.5"
+					  version      = data.scaleway_redis_cluster_versions.latest.versions[0].version
 					  node_type    = "RED1-XS"
 					  user_name    = "my_initial_user"
 					  password     = "thiZ_is_v&ry_s3cret"
@@ -140,9 +142,11 @@ func TestAccDataSourceIPAMIPs_RedisCluster(t *testing.T) {
 					  }
 					}
 					
+					data "scaleway_redis_cluster_versions" "latest" {}
+
 					resource "scaleway_redis_cluster" "redis01" {
 					  name         = "test_redis_endpoints"
-					  version      = "7.0.5"
+					  version      = data.scaleway_redis_cluster_versions.latest.versions[0].version
 					  node_type    = "RED1-XS"
 					  user_name    = "my_initial_user"
 					  password     = "thiZ_is_v&ry_s3cret"

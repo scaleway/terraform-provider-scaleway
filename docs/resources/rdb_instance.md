@@ -31,6 +31,36 @@ resource "scaleway_rdb_instance" "main" {
 ```
 
 ```terraform
+### Example Clone
+
+resource "scaleway_rdb_instance" "source" {
+  name           = "test-rdb-source"
+  node_type      = "DB-DEV-S"
+  engine         = "PostgreSQL-15"
+  is_ha_cluster  = false
+  disable_backup = true
+  user_name      = "my_initial_user"
+  password       = "thiZ_is_v&ry_s3cret"
+}
+
+resource "scaleway_rdb_instance" "clone" {
+  name       = "test-rdb-clone"
+  node_type  = "DB-DEV-M"
+  clone_from = scaleway_rdb_instance.source.id
+
+  # Align with source (or set explicitly) — volume_type defaults to lssd in the schema
+  volume_type = "lssd"
+
+  # Optional same-apply overrides:
+  # is_ha_cluster  = false
+  # disable_backup = true
+
+  # Keep the public endpoint provisioned by CloneInstance
+  public_exposition = true
+}
+```
+
+```terraform
 ### Example Engine Upgrade
 
 # Initial creation with PostgreSQL 14
@@ -60,6 +90,24 @@ output "upgradable_versions" {
 #   user_name      = "my_user"
 #   password       = "thiZ_is_v&ry_s3cret"
 # }
+```
+
+```terraform
+### Example with logs policy
+
+resource "scaleway_rdb_instance" "main" {
+  name          = "test-rdb"
+  node_type     = "DB-DEV-S"
+  engine        = "PostgreSQL-15"
+  is_ha_cluster = true
+  user_name     = "my_initial_user"
+  password      = "thiZ_is_v&ry_s3cret"
+
+  logs_policy {
+    max_age_retention    = 30
+    total_disk_retention = 100000000 # in bytes
+  }
+}
 ```
 
 ```terraform
@@ -106,7 +154,7 @@ resource "scaleway_rdb_instance" "main" {
     pn_id       = scaleway_vpc_private_network.pn.id
     enable_ipam = true
   }
-  load_balancer {}
+  public_exposition = true
 }
 ```
 
@@ -255,7 +303,21 @@ interruption.
 
 - `encryption_at_rest` - (Optional) Enable or disable encryption at rest for the Database Instance.
 
-- `snapshot_id` - (Optional) The ID of an existing snapshot to restore or create the Database Instance from. Conflicts with the `engine` parameter and backup settings.
+- `snapshot_id` - (Optional) The ID of an existing snapshot to restore or create the Database Instance from. Conflicts with the `engine` and `clone_from` parameters.
+
+- `clone_from` - (Optional) The ID of an existing Database Instance to clone. The clone includes all databases, users, and permissions, and is fully independent of its parent. You may keep the same `node_type` or upgrade to a larger one. Conflicts with the `engine` and `snapshot_id` parameters.
+
+~> **Important** Updates to `clone_from` will recreate the Database Instance.
+
+~> **Note** `CloneInstance` only accepts `name` and optional `node_type`. Everything else is inherited from the source. We do not `ConflictsWith` inherited attributes so you can still override some of them in the same apply.
+
+~> **Note** Same-apply overrides after clone: set `is_ha_cluster` or `disable_backup` explicitly to change HA/backups; `tags`, `settings`, `logs_policy`, and endpoints (`public_exposition` / `private_network`) are also applied during Create. If you omit `is_ha_cluster` / `disable_backup`, the source values are kept.
+
+~> **Note** Not applied during clone Create: `volume_type` (schema default `lssd` — set it to match a non-`lssd` source), `volume_size_in_gb`, and `project_id` (clone stays in the source project). Align these with the source or expect a follow-up plan/Update.
+
+~> **Note** When cloning from Local Storage (`lssd`) to a Block Storage node type, change the volume type on the source first. See [How to clone a Database Instance](https://www.scaleway.com/en/docs/managed-databases-for-postgresql-and-mysql/how-to/clone-a-database-instance/).
+
+~> **Note** Clone and snapshot restore initially provision a public endpoint. `public_exposition` controls whether it is kept; its default depends on the configured endpoints as described below.
 
 ### Backups
 
@@ -266,6 +328,13 @@ interruption.
 - `backup_schedule_retention` - (Optional) Backup schedule retention in days.
 
 - `backup_same_region` - (Optional) Boolean to store logical backups in the same region as the Database Instance.
+
+### Logs Policy
+
+- `logs_policy` - (Optional) Logs policy configuration for remote logs retention on the Database Instance. When not set, the API defaults apply and are returned as computed values.
+
+    - `max_age_retention` - (Optional) Max age (in days) of remote logs to keep on the Database Instance.
+    - `total_disk_retention` - (Optional) Max disk size (in bytes) of remote logs to keep on the Database Instance.
 
 ### Settings
 
@@ -294,8 +363,8 @@ interruption.
 ~> **Note** You can calculate your host IP using [cidrhost](https://developer.hashicorp.com/terraform/language/functions/cidrhost). Otherwise, let IPAM service
 handle the host IP on the network.
 
-- `load_balancer` - (Optional) List of Load Balancer endpoints of the Database Instance. A load-balancer endpoint will be set by default if no Private Network is.
-  This block must be defined if you want a public endpoint in addition to your private endpoint.
+- `load_balancer` - (Deprecated) List of Load Balancer endpoints of the Database Instance. Use `public_exposition` instead.
+- `public_exposition` - (Optional) Whether to expose the instance publicly. Defaults to `false` when a `private_network` block is configured and `true` otherwise, or when a `load_balancer` block is configured. Set it to `true` to expose an instance on both public and private networks. An explicit value takes precedence over `load_balancer`.
 
 ## Attributes Reference
 
@@ -306,8 +375,10 @@ In addition to all arguments above, the following attributes are exported:
 ~> **Important** Database Instances' IDs are [regional](../guides/regions_and_zones.md#resource-ids), which means they
 are of the form `{region}/{id}`, e.g. `fr-par/11111111-1111-1111-1111-111111111111`
 
-- `endpoint_ip` - (Deprecated) The IP of the Database Instance. Please use the private_network or the load_balancer attribute.
-- `endpoint_port` - (Deprecated) The port of the Database Instance. Please use the private_network or the load_balancer attribute.
+- `public_endpoint` - Map describing the public endpoint of the Database Instance. Empty when `public_exposition` is `false`.
+    - `hostname` - Hostname of the public endpoint, if any.
+    - `ip` - IP of the public endpoint.
+    - `port` - Port of the public endpoint (as a string).
 - `read_replicas` - List of read replicas of the Database Instance.
     - `ip` - IP of the replica.
     - `port` - Port of the replica.

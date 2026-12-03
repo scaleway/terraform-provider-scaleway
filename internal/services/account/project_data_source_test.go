@@ -42,6 +42,7 @@ func TestAccDataSourceProject_Basic(t *testing.T) {
 						project_id = scaleway_account_project.project.id
 					}`, orgID),
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("data.scaleway_account_project.by_name", "srn", acctest.CheckSRN("account", "projects")),
 					resource.TestCheckResourceAttrPair("data.scaleway_account_project.by_name", "id", "scaleway_account_project.project", "id"),
 					resource.TestCheckResourceAttrPair("data.scaleway_account_project.by_name", "name", "scaleway_account_project.project", "name"),
 					resource.TestCheckResourceAttrPair("data.scaleway_account_project.by_id", "id", "scaleway_account_project.project", "id"),

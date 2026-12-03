@@ -44,6 +44,7 @@ func TestAccInstanceTemplateResource_Basic(t *testing.T) {
 					}`, projectID),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					isTemplatePresent(tt, "scaleway_instance_template.main"),
+					resource.TestCheckResourceAttrWith("scaleway_instance_template.main", "srn", acctest.CheckSRN("instance", "templates")),
 					resource.TestCheckResourceAttr("scaleway_instance_template.main", "zone", "fr-par-1"),
 					resource.TestCheckResourceAttrSet("scaleway_instance_template.main", "name"),
 					resource.TestCheckResourceAttr("scaleway_instance_template.main", "server_type", "PRO2-M"),

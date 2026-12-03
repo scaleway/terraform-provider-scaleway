@@ -2,6 +2,7 @@ package secret
 
 import (
 	"context"
+	_ "embed"
 	"strconv"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -17,8 +18,12 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 )
 
+//go:embed descriptions/secret_version_resource.md
+var versionResourceDescription string
+
 func ResourceVersion() *schema.Resource {
 	return &schema.Resource{
+		Description:   versionResourceDescription,
 		CreateContext: ResourceVersionCreate,
 		ReadContext:   ResourceVersionRead,
 		UpdateContext: ResourceVersionUpdate,
@@ -150,7 +155,7 @@ func ResourceVersionCreate(ctx context.Context, d *schema.ResourceData, m any) d
 
 	var secretResponse *secret.SecretVersion
 
-	err = transport.RetryOn403(ctx, func() error {
+	err = transport.RetryOnStatus(ctx, transport.IAMPropagation, func(ctx context.Context) error {
 		var err error
 
 		secretResponse, err = api.CreateSecretVersion(secretCreateVersionRequest, scw.WithContext(ctx))
@@ -188,7 +193,7 @@ func ResourceVersionRead(ctx context.Context, d *schema.ResourceData, m any) dia
 	}
 
 	// Retry on 404 to handle eventual consistency issues
-	secretResponse, err := transport.RetryOn404(ctx, func(ctx context.Context) (*secret.SecretVersion, error) {
+	secretResponse, err := transport.RetryOnStatusValue(ctx, transport.NotFound, func(ctx context.Context) (*secret.SecretVersion, error) {
 		return api.GetSecretVersion(&secret.GetSecretVersionRequest{
 			Region:   region,
 			SecretID: id,
@@ -254,7 +259,7 @@ func ResourceVersionDelete(ctx context.Context, d *schema.ResourceData, m any) d
 		return diag.FromErr(err)
 	}
 
-	err = transport.RetryOn403(ctx, func() error {
+	err = transport.RetryOnStatus(ctx, transport.IAMPropagation, func(ctx context.Context) error {
 		return api.DeleteSecretVersion(&secret.DeleteSecretVersionRequest{
 			Region:   region,
 			SecretID: id,

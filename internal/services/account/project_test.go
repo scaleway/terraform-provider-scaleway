@@ -28,6 +28,7 @@ func TestAccProject_Basic(t *testing.T) {
 						}
 					`,
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("scaleway_account_project.main", "srn", acctest.CheckSRN("account", "projects")),
 					isProjectPresent(tt, "scaleway_account_project.main"),
 					resource.TestCheckResourceAttr("scaleway_account_project.main", "name", "tf_tests_project_basic"),
 					resource.TestCheckResourceAttr("scaleway_account_project.main", "description", "a description"),
@@ -47,9 +48,10 @@ func TestAccProject_Basic(t *testing.T) {
 				),
 			},
 			{
-				ResourceName:      "scaleway_account_project.main",
-				ImportState:       true,
-				ImportStateVerify: true,
+				ResourceName:            "scaleway_account_project.main",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"delete_with_resources"},
 			},
 		},
 	})
@@ -84,9 +86,10 @@ func TestAccProject_NoUpdate(t *testing.T) {
 				),
 			},
 			{
-				ResourceName:      "scaleway_account_project.main",
-				ImportState:       true,
-				ImportStateVerify: true,
+				ResourceName:            "scaleway_account_project.main",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"delete_with_resources"},
 			},
 		},
 	})

@@ -2,17 +2,23 @@ package cockpit
 
 import (
 	"context"
+	_ "embed"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	cockpit "github.com/scaleway/scaleway-sdk-go/api/cockpit/v1"
 	"github.com/scaleway/scaleway-sdk-go/scw"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 )
 
+//go:embed descriptions/cockpit_products_data_source.md
+var cockpitProductsDataSourceDescription string
+
 func DataSourceCockpitProducts() *schema.Resource {
 	return &schema.Resource{
+		Description: cockpitProductsDataSourceDescription,
 		ReadContext: dataSourceCockpitProductsRead,
 		Schema: map[string]*schema.Schema{
 			"region": regional.Schema(),
@@ -56,7 +62,7 @@ func dataSourceCockpitProductsRead(ctx context.Context, d *schema.ResourceData, 
 		return diag.FromErr(err)
 	}
 
-	resp, err := retryOn403Value(ctx, func() (*cockpit.ListProductsResponse, error) {
+	resp, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*cockpit.ListProductsResponse, error) {
 		return api.ListProducts(&cockpit.RegionalAPIListProductsRequest{
 			Region:  region,
 			OrderBy: cockpit.ListProductsRequestOrderByDisplayNameAsc,

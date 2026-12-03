@@ -2,6 +2,7 @@ package cockpit
 
 import (
 	"context"
+	_ "embed"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -10,11 +11,16 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
 
+//go:embed descriptions/cockpit_preconfigured_alert_data_source.md
+var cockpitPreconfiguredAlertDataSourceDescription string
+
 func DataSourceCockpitPreconfiguredAlert() *schema.Resource {
 	return &schema.Resource{
+		Description: cockpitPreconfiguredAlertDataSourceDescription,
 		ReadContext: dataSourceCockpitPreconfiguredAlertRead,
 		Schema: map[string]*schema.Schema{
 			"project_id": account.ProjectIDSchema(),
@@ -130,7 +136,7 @@ func dataSourceCockpitPreconfiguredAlertRead(ctx context.Context, d *schema.Reso
 		req.RuleStatus = new(cockpit.AlertStatus(ruleStatus.(string)))
 	}
 
-	response, err := retryOn403Value(ctx, func() (*cockpit.ListAlertsResponse, error) {
+	response, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*cockpit.ListAlertsResponse, error) {
 		return api.ListAlerts(req, scw.WithContext(ctx), scw.WithAllPages())
 	})
 	if err != nil {

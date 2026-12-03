@@ -12,6 +12,7 @@ import (
 	datalab "github.com/scaleway/scaleway-sdk-go/api/datalab/v1beta1"
 	"github.com/scaleway/scaleway-sdk-go/scw"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
+	scwtypes "github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 )
 
 var (
@@ -60,6 +61,7 @@ func (d *DatalabsDataSource) Metadata(_ context.Context, req datasource.Metadata
 func (d *DatalabsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Lists Scaleway Datalab instances.",
+		Description:         "Lists Scaleway Datalab instances.",
 		Attributes: map[string]schema.Attribute{
 			"project_id": schema.StringAttribute{
 				Optional:            true,
@@ -193,7 +195,7 @@ func (d *DatalabsDataSource) Read(ctx context.Context, req datasource.ReadReques
 	}
 
 	if !config.Tags.IsNull() && !config.Tags.IsUnknown() {
-		listReq.Tags = expandTags(ctx, config.Tags, &resp.Diagnostics)
+		listReq.Tags = scwtypes.ExpandStringList(ctx, config.Tags, &resp.Diagnostics)
 		if resp.Diagnostics.HasError() {
 			return
 		}

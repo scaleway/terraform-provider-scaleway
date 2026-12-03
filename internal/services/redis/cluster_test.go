@@ -48,6 +48,7 @@ func TestAccCluster_Basic(t *testing.T) {
 				}
 				`, latestRedisVersion),
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("scaleway_redis_cluster.main", "srn", acctest.CheckSRN("redis", "clusters")),
 					isClusterPresent(tt, "scaleway_redis_cluster.main"),
 					resource.TestCheckResourceAttr("scaleway_redis_cluster.main", "name", "test_redis_basic"),
 					resource.TestCheckResourceAttr("scaleway_redis_cluster.main", "version", latestRedisVersion),

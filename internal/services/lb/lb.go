@@ -2,6 +2,7 @@ package lb
 
 import (
 	"context"
+	_ "embed"
 	"fmt"
 	"net"
 	"strings"
@@ -25,12 +26,17 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
 
+//go:embed descriptions/lb_resource.md
+var lbResourceDescription string
+
 const (
-	DefaultWaitLBRetryInterval = 30 * time.Second
+	DefaultWaitLBRetryInterval          = 30 * time.Second
+	DefaultWaitLBIPReverseRetryInterval = 5 * time.Second
 )
 
 func ResourceLb() *schema.Resource {
 	return &schema.Resource{
+		Description:   lbResourceDescription,
 		CreateContext: resourceLbCreate,
 		ReadContext:   resourceLbRead,
 		UpdateContext: resourceLbUpdate,
@@ -248,7 +254,7 @@ func resourceLbCreate(ctx context.Context, d *schema.ResourceData, m any) diag.D
 
 	createReq := &lbSDK.ZonedAPICreateLBRequest{
 		Zone:                  zone,
-		IPIDs:                 types.ExpandSliceIDs(d.Get("ip_ids")),
+		IPIDs:                 locality.ExpandIDs(d.Get("ip_ids")),
 		IPID:                  types.ExpandStringPtr(locality.ExpandID(d.Get("ip_id"))), //nolint:staticcheck
 		ProjectID:             types.ExpandStringPtr(d.Get("project_id")),
 		Name:                  types.ExpandOrGenerateString(d.Get("name"), "lb"),

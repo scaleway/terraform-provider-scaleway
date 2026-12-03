@@ -52,6 +52,7 @@ func TestAccDomain_Basic(t *testing.T) {
 			`, defaultTestImage, testDNSZone),
 				Check: resource.ComposeTestCheckFunc(
 					isDomainPresent(tt, "scaleway_container_domain.app"),
+					resource.TestCheckResourceAttrWith("scaleway_container_domain.app", "srn", acctest.CheckSRN("containers", "domains")),
 				),
 			},
 		},

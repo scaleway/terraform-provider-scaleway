@@ -45,6 +45,7 @@ func TestAccFunctionCron_Basic(t *testing.T) {
 					testAccCheckFunctionCronExists(tt, "scaleway_function_cron.main"),
 					resource.TestCheckResourceAttr("scaleway_function_cron.main", "schedule", "0 0 * * *"),
 					resource.TestCheckResourceAttr("scaleway_function_cron.main", "name", "tf-tests-cron-basic"),
+					resource.TestCheckResourceAttrWith("scaleway_function_cron.main", "srn", acctest.CheckSRN("functions", "crons")),
 				),
 			},
 		},

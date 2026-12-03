@@ -1,5 +1,5 @@
 ---
-subcategory: "Domains and DNS"  
+subcategory: "Domains and DNS"
 page_title: "Scaleway: scaleway_domain_registration"
 ---
 
@@ -115,13 +115,13 @@ In addition to all arguments above, the following attributes are exported:
 - `status`: Status of the domain registration.
 - `dns_zones`: List of DNS zones associated with the domain.
 - `ds_record`: DNSSEC DS record configuration.
-- `task_id`: ID of the task that created the domain.
+- `task_id`: ID of the task that created the domain. This attribute may be empty when the registration was imported by domain name and the original task has already been archived.
 
 ## Contact Blocks
 
 Each contact block supports the following attributes:
 
-- `legal_form` (Required, String): Legal form of the contact.
+- `legal_form` (Required, String): Legal form of the contact (`individual`, `corporate`, `association`, or `other`). Not the SIDN `.nl` legal form — use `extension_nl.legal_form` for that.
 - `firstname` (Required, String): First name.
 - `lastname` (Required, String): Last name.
 - `company_name` (Optional, String): Company name.
@@ -133,13 +133,32 @@ Each contact block supports the following attributes:
 - `country` (Required, String): Country code (ISO format).
 - `vat_identification_code` (Required, String): VAT identification code.
 - `company_identification_code` (Required, String): Company identification code.
+- `extension_fr` (Optional, List Max: 1): AFNIC-specific details for French (`.fr`) domains (`mode`, and optional nested infos).
+- `extension_eu` (Optional, List Max: 1): EU-specific details (`european_citizenship`).
+- `extension_nl` (Optional, List Max: 1): SIDN-specific details for Dutch (`.nl`) domains:
+    - `legal_form` (Optional, String): SIDN legal form (e.g. `limited_company`, `natural_person`).
+    - `legal_form_registration_number` (Optional, String): KvK (Chamber of Commerce) or other registry registration number.
 
 ## Import
 
-To import an existing domain registration, use:
+To import an existing domain registration, use the domain name:
 
 ```bash
-terraform import scaleway_domain_registration.test <project_id>/<task_id>
+terraform import scaleway_domain_registration.test DOMAIN_NAME
 ```
 
-You can use the [scaleway_domain_registration](../data-sources/domain_registration.md) data source to look up the `task_id` and `project_id` by domain name.
+For a multi-domain registration, list every domain name separated by commas. The order matters: use the same order as the `domain_names` argument in your configuration to avoid a plan diff after import.
+
+```bash
+terraform import scaleway_domain_registration.test DOMAIN1,DOMAIN2
+```
+
+Importing by task ID is also supported, as long as the registration task still exists:
+
+```bash
+terraform import scaleway_domain_registration.test TASK_ID
+```
+
+The `project_id` is resolved automatically from the API and does not need to be provided in the import ID. A legacy `<project_id>/<domain_name>` or `<project_id>/<task_id>` format is still accepted for backward compatibility.
+
+You can use the [scaleway_domain_registration](../data-sources/domain_registration.md) data source to look up the `task_id` by domain name. Registration tasks are archived after some time; once archived, import by domain name instead.

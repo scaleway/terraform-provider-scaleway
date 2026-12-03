@@ -46,6 +46,7 @@ func TestAccAnnotationsValueResource_Basic(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_annotations_value.main", "description", "Test annotation value"),
 					resource.TestCheckResourceAttrSet("scaleway_annotations_value.main", "id"),
 					resource.TestCheckResourceAttrSet("scaleway_annotations_value.main", "key_id"),
+					resource.TestCheckResourceAttrWith("scaleway_annotations_value.main", "srn", acctest.CheckSRN("annotations", "values")),
 				),
 			},
 			{

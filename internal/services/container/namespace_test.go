@@ -31,6 +31,7 @@ func TestAccNamespace_Basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					isNamespacePresent(tt, "scaleway_container_namespace.main"),
 					acctest.CheckResourceAttrUUID("scaleway_container_namespace.main", "id"),
+					resource.TestCheckResourceAttrWith("scaleway_container_namespace.main", "srn", acctest.CheckSRN("containers", "namespaces")),
 				),
 			},
 			{

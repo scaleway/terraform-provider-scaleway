@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	ipamAPI "github.com/scaleway/scaleway-sdk-go/api/ipam/v1"
@@ -20,10 +21,12 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/dsf"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/httperrors"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/identity"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/ipam"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
@@ -45,10 +48,13 @@ func ResourceInstance() *schema.Resource {
 			Delete:  schema.DefaultTimeout(defaultInstanceTimeout),
 			Default: schema.DefaultTimeout(defaultInstanceTimeout),
 		},
-		Importer:         identity.DefaultRegionalImporter(),
-		SchemaVersion:    0,
-		SchemaFunc:       instanceSchema,
-		CustomizeDiff:    cdf.LocalityCheck("private_network.#.pn_id"),
+		Importer:      identity.DefaultRegionalImporter(),
+		SchemaVersion: 0,
+		SchemaFunc:    instanceSchema,
+		CustomizeDiff: customdiff.All(
+			cdf.LocalityCheck("clone_from", "private_network.#.pn_id"),
+			customizeDiffCloneFromInherited,
+			customizeDiffPublicExposition),
 		Identity:         identity.DefaultRegional(),
 		ResourceBehavior: schema.ResourceBehavior{MutableIdentity: true},
 	}
@@ -76,28 +82,44 @@ func instanceSchema() map[string]*schema.Schema {
 			DiffSuppressFunc: dsf.IgnoreCase,
 			ConflictsWith: []string{
 				"snapshot_id",
+				"clone_from",
 			},
 		},
 		"snapshot_id": {
 			Type:        schema.TypeString,
 			Optional:    true,
 			ForceNew:    true,
-			Description: "ID of an existing snapshot to create a new instance from. This allows restoring a database instance to the state captured in the specified snapshot. Conflicts with the `engine` attribute.",
+			Description: "ID of an existing snapshot to create a new instance from. This allows restoring a database instance to the state captured in the specified snapshot. Conflicts with the `engine` and `clone_from` attributes.",
 			ConflictsWith: []string{
 				"engine",
+				"clone_from",
+			},
+		},
+		"clone_from": {
+			Type:             schema.TypeString,
+			Optional:         true,
+			ForceNew:         true,
+			Description:      "ID of an existing Database Instance to clone. The clone includes all databases, users, and permissions. Conflicts with the `engine` and `snapshot_id` attributes.",
+			ValidateDiagFunc: verify.IsUUIDorUUIDWithLocality(),
+			DiffSuppressFunc: dsf.Locality,
+			ConflictsWith: []string{
+				"engine",
+				"snapshot_id",
 			},
 		},
 		"is_ha_cluster": {
-			Type:        schema.TypeBool,
-			Optional:    true,
-			Default:     false,
-			Description: "Enable or disable high availability for the database instance",
+			Type:             schema.TypeBool,
+			Optional:         true,
+			Computed:         true,
+			Description:      "Enable or disable high availability for the database instance",
+			DiffSuppressFunc: diffSuppressCloneInheritedBool("is_ha_cluster"),
 		},
 		"disable_backup": {
-			Type:        schema.TypeBool,
-			Optional:    true,
-			Default:     false,
-			Description: "Disable automated backup for the database instance",
+			Type:             schema.TypeBool,
+			Optional:         true,
+			Computed:         true,
+			Description:      "Disable automated backup for the database instance",
+			DiffSuppressFunc: diffSuppressCloneInheritedBool("disable_backup"),
 		},
 		"backup_schedule_frequency": {
 			Type:        schema.TypeInt,
@@ -244,19 +266,6 @@ func instanceSchema() map[string]*schema.Schema {
 				},
 			},
 		},
-		// Computed
-		"endpoint_ip": {
-			Type:        schema.TypeString,
-			Computed:    true,
-			Description: "Endpoint IP of the database instance",
-			Deprecated:  "Please use the private_network or the load_balancer attribute",
-		},
-		"endpoint_port": {
-			Type:        schema.TypeInt,
-			Computed:    true,
-			Description: "Endpoint port of the database instance",
-			Deprecated:  "Please use the private_network or the load_balancer attribute",
-		},
 		"read_replicas": {
 			Type:        schema.TypeList,
 			Computed:    true,
@@ -293,6 +302,7 @@ func instanceSchema() map[string]*schema.Schema {
 			MaxItems:         1,
 			Description:      "Load balancer of the database instance",
 			DiffSuppressFunc: LoadBalancerDiffSuppressFunc,
+			Deprecated:       "Use the public_exposition argument to enable the public endpoint and the public_endpoint attribute to read it",
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					// Computed
@@ -329,11 +339,10 @@ func instanceSchema() map[string]*schema.Schema {
 			Type:        schema.TypeList,
 			Optional:    true,
 			Computed:    true,
-			Description: "Logs policy configuration",
+			Description: "Logs policy configuration for remote logs retention on the Database Instance",
 			MaxItems:    1,
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
-					// Computed
 					"max_age_retention": {
 						Type:        schema.TypeInt,
 						Optional:    true,
@@ -344,7 +353,7 @@ func instanceSchema() map[string]*schema.Schema {
 						Type:        schema.TypeInt,
 						Optional:    true,
 						Computed:    true,
-						Description: "The max disk size of remote logs to keep on the Database Instance.",
+						Description: "The max disk size (in bytes) of remote logs to keep on the Database Instance",
 					},
 				},
 			},
@@ -447,11 +456,61 @@ func instanceSchema() map[string]*schema.Schema {
 				},
 			},
 		},
+		"public_exposition": {
+			Type:        schema.TypeBool,
+			Optional:    true,
+			Computed:    true,
+			Description: "Whether to expose the instance publicly. Defaults to false when a private_network block is configured and true otherwise, or when a load_balancer block is configured.",
+		},
+		"public_endpoint": {
+			Type:        schema.TypeMap,
+			Computed:    true,
+			Description: "Public endpoint of the database instance (hostname, ip and port), set when public_exposition is enabled",
+			Elem:        &schema.Schema{Type: schema.TypeString},
+		},
 		// Common
 		"region":          regional.Schema(),
 		"organization_id": account.OrganizationIDSchema(),
 		"project_id":      account.ProjectIDSchema(),
 	}
+}
+
+func customizeDiffPublicExposition(_ context.Context, d *schema.ResourceDiff, _ any) error {
+	config := d.GetRawConfig()
+	if config.IsNull() || !config.IsKnown() {
+		return nil
+	}
+
+	publicExposition := config.GetAttr("public_exposition")
+	if !publicExposition.IsKnown() {
+		return d.SetNewComputed("public_exposition")
+	}
+
+	privateNetwork := config.GetAttr("private_network")
+
+	if !publicExposition.IsNull() {
+		if publicExposition.False() && privateNetwork.IsKnown() && (privateNetwork.IsNull() || privateNetwork.LengthInt() == 0) {
+			return errors.New("public_exposition cannot be set to false without a private_network block: the database instance will be unreachable")
+		}
+
+		return nil
+	}
+
+	// Not configured: infer the default from the endpoint blocks.
+	loadBalancer := config.GetAttr("load_balancer")
+	if !loadBalancer.IsKnown() {
+		return d.SetNewComputed("public_exposition")
+	}
+
+	if !loadBalancer.IsNull() && loadBalancer.LengthInt() > 0 {
+		return d.SetNew("public_exposition", true)
+	}
+
+	if !privateNetwork.IsKnown() {
+		return d.SetNewComputed("public_exposition")
+	}
+
+	return d.SetNew("public_exposition", privateNetwork.IsNull() || privateNetwork.LengthInt() == 0)
 }
 
 //gocyclo:ignore
@@ -463,7 +522,79 @@ func ResourceRdbInstanceCreate(ctx context.Context, d *schema.ResourceData, m an
 
 	var id string
 
-	if regionalSnapshotID, ok := d.GetOk("snapshot_id"); ok {
+	if cloneFrom, ok := d.GetOk("clone_from"); ok {
+		cloneReq := &rdb.CloneInstanceRequest{
+			Region:     region,
+			InstanceID: locality.ExpandID(cloneFrom),
+			Name:       types.ExpandOrGenerateString(d.Get("name"), "rdb"),
+			NodeType:   types.ExpandStringPtr(d.Get("node_type")),
+		}
+
+		res, err := rdbAPI.CloneInstance(cloneReq, scw.WithContext(ctx))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+
+		// Set ID early so a later endpoint failure does not leave a billed instance out of state.
+		if err := identity.SetRegionalIdentity(d, region, res.ID); err != nil {
+			return diag.FromErr(err)
+		}
+
+		id = res.ID
+
+		instance, err := waitForRDBInstance(ctx, rdbAPI, region, res.ID, d.Timeout(schema.TimeoutCreate))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+
+		// CloneInstance inherits HA from the source. Apply an explicit is_ha_cluster only.
+		if wantHA := types.GetBool(d, "is_ha_cluster"); wantHA != nil && wantHA.(bool) != instance.IsHaCluster {
+			_, err = rdbAPI.UpgradeInstance(&rdb.UpgradeInstanceRequest{
+				Region:     region,
+				InstanceID: res.ID,
+				EnableHa:   types.ExpandBoolPtr(wantHA), //nolint:staticcheck // deprecated but still valid, will update in https://github.com/scaleway/terraform-provider-scaleway/issues/4272
+			}, scw.WithContext(ctx))
+			if err != nil {
+				return diag.FromErr(err)
+			}
+
+			instance, err = waitForRDBInstance(ctx, rdbAPI, region, res.ID, d.Timeout(schema.TimeoutCreate))
+			if err != nil {
+				return diag.FromErr(err)
+			}
+		}
+
+		cloneUpdate := &rdb.UpdateInstanceRequest{
+			Region:     region,
+			InstanceID: res.ID,
+		}
+		cloneMustUpdate := false
+
+		if rawTag, tagExist := d.GetOk("tags"); tagExist {
+			cloneUpdate.Tags = new(types.ExpandStrings(rawTag))
+			cloneMustUpdate = true
+		}
+
+		// CloneInstance inherits the backup schedule. Apply an explicit disable_backup only.
+		if wantDisable := types.GetBool(d, "disable_backup"); wantDisable != nil {
+			disabled := wantDisable.(bool)
+			if instance.BackupSchedule == nil || instance.BackupSchedule.Disabled != disabled {
+				cloneUpdate.IsBackupScheduleDisabled = &disabled
+				cloneMustUpdate = true
+			}
+		}
+
+		if cloneMustUpdate {
+			_, err = rdbAPI.UpdateInstance(cloneUpdate, scw.WithContext(ctx))
+			if err != nil {
+				return diag.FromErr(err)
+			}
+		}
+
+		if diags := configureEndpointsAfterInheritedLB(ctx, rdbAPI, region, res.ID, d); diags.HasError() {
+			return diags
+		}
+	} else if regionalSnapshotID, ok := d.GetOk("snapshot_id"); ok {
 		_, snapshotID, err := regional.ParseID(regionalSnapshotID.(string))
 		if err != nil {
 			return diag.FromErr(err)
@@ -494,55 +625,12 @@ func ResourceRdbInstanceCreate(ctx context.Context, d *schema.ResourceData, m an
 			return diag.FromErr(err)
 		}
 
-		rawTag, tagExist := d.GetOk("tags")
-		if tagExist {
-			updateReq := &rdb.UpdateInstanceRequest{
-				Region:     region,
-				InstanceID: res.ID,
-			}
-			updateReq.Tags = new(types.ExpandStrings(rawTag))
-
-			_, err = rdbAPI.UpdateInstance(updateReq, scw.WithContext(ctx))
-			if err != nil {
-				return diag.FromErr(err)
-			}
+		if err := applyInstanceTagsFromConfig(ctx, rdbAPI, region, res.ID, d); err != nil {
+			return diag.FromErr(err)
 		}
 
-		// CreateInstanceFromSnapshot always provisions a default load-balancer endpoint and has no
-		// InitEndpoints field. Keep the inherited LB when load_balancer is set; never create a second one.
-		_, wantPrivateNetwork := d.GetOk("private_network")
-		_, wantLoadBalancer := d.GetOk("load_balancer")
-
-		if wantLoadBalancer {
-			// Instance already has a public LB from the snapshot restore: only attach PN if requested.
-			if wantPrivateNetwork {
-				if _, err := waitForRDBInstance(ctx, rdbAPI, region, res.ID, d.Timeout(schema.TimeoutCreate)); err != nil {
-					return diag.FromErr(err)
-				}
-
-				if diags := createPrivateNetworkEndpoints(ctx, rdbAPI, region, res.ID, d); diags.HasError() {
-					return diags
-				}
-
-				if _, err := waitForRDBInstance(ctx, rdbAPI, region, res.ID, d.Timeout(schema.TimeoutCreate)); err != nil {
-					return diag.FromErr(err)
-				}
-			}
-		} else {
-			// Preserve historical order (PN then remove inherited LB) for existing cassettes.
-			if diags := createPrivateNetworkEndpoints(ctx, rdbAPI, region, res.ID, d); diags.HasError() {
-				return diags
-			}
-
-			if diags := deleteLoadBalancerEndpoints(ctx, rdbAPI, region, res.ID, d.Timeout(schema.TimeoutCreate)); diags.HasError() {
-				return diags
-			}
-
-			if wantPrivateNetwork {
-				if _, err := waitForRDBInstance(ctx, rdbAPI, region, res.ID, d.Timeout(schema.TimeoutCreate)); err != nil {
-					return diag.FromErr(err)
-				}
-			}
+		if diags := configureEndpointsAfterInheritedLB(ctx, rdbAPI, region, res.ID, d); diags.HasError() {
+			return diags
 		}
 	} else {
 		var password string
@@ -616,8 +704,25 @@ func ResourceRdbInstanceCreate(ctx context.Context, d *schema.ResourceData, m an
 		InstanceID: id,
 	}
 	// Configure Schedule Backup
-	// BackupScheduleFrequency and BackupScheduleRetention can only configure after instance creation
-	if !d.Get("disable_backup").(bool) {
+	// BackupScheduleFrequency and BackupScheduleRetention can only configure after instance creation.
+	// For clones, an omitted disable_backup inherits the source schedule (handled above / via diff suppress).
+	_, isClone := d.GetOk("clone_from")
+	if isClone {
+		if wantDisable := types.GetBool(d, "disable_backup"); wantDisable != nil && !wantDisable.(bool) {
+			updateReq.BackupSameRegion = types.ExpandBoolPtr(d.Get("backup_same_region"))
+			updateReq.IsBackupScheduleDisabled = new(false)
+
+			if backupScheduleFrequency, okFrequency := d.GetOk("backup_schedule_frequency"); okFrequency {
+				updateReq.BackupScheduleFrequency = new(uint32(backupScheduleFrequency.(int)))
+			}
+
+			if backupScheduleRetention, okRetention := d.GetOk("backup_schedule_retention"); okRetention {
+				updateReq.BackupScheduleRetention = new(uint32(backupScheduleRetention.(int)))
+			}
+
+			mustUpdate = true
+		}
+	} else if !d.Get("disable_backup").(bool) {
 		updateReq.BackupSameRegion = types.ExpandBoolPtr(d.Get("backup_same_region"))
 		updateReq.IsBackupScheduleDisabled = new(d.Get("disable_backup").(bool))
 
@@ -667,6 +772,64 @@ func ResourceRdbInstanceCreate(ctx context.Context, d *schema.ResourceData, m an
 	}
 
 	return ResourceRdbInstanceRead(ctx, d, m)
+}
+
+func applyInstanceTagsFromConfig(ctx context.Context, rdbAPI *rdb.API, region scw.Region, instanceID string, d *schema.ResourceData) error {
+	rawTag, tagExist := d.GetOk("tags")
+	if !tagExist {
+		return nil
+	}
+
+	_, err := rdbAPI.UpdateInstance(&rdb.UpdateInstanceRequest{
+		Region:     region,
+		InstanceID: instanceID,
+		Tags:       new(types.ExpandStrings(rawTag)),
+	}, scw.WithContext(ctx))
+
+	return err
+}
+
+// configureEndpointsAfterInheritedLB configures PN/LB after APIs that always provision a default
+// load-balancer endpoint and have no InitEndpoints (CloneInstance, CreateInstanceFromSnapshot).
+// Keep the inherited LB when public exposition is enabled; otherwise create PN then remove the LB
+// (order preserved for existing snapshot cassettes).
+func configureEndpointsAfterInheritedLB(ctx context.Context, rdbAPI *rdb.API, region scw.Region, instanceID string, d *schema.ResourceData) diag.Diagnostics {
+	_, wantPrivateNetwork := d.GetOk("private_network")
+	if d.Get("public_exposition").(bool) {
+		if !wantPrivateNetwork {
+			return nil
+		}
+
+		if _, err := waitForRDBInstance(ctx, rdbAPI, region, instanceID, d.Timeout(schema.TimeoutCreate)); err != nil {
+			return diag.FromErr(err)
+		}
+
+		if diags := createPrivateNetworkEndpoints(ctx, rdbAPI, region, instanceID, d); diags.HasError() {
+			return diags
+		}
+
+		if _, err := waitForRDBInstance(ctx, rdbAPI, region, instanceID, d.Timeout(schema.TimeoutCreate)); err != nil {
+			return diag.FromErr(err)
+		}
+
+		return nil
+	}
+
+	if diags := createPrivateNetworkEndpoints(ctx, rdbAPI, region, instanceID, d); diags.HasError() {
+		return diags
+	}
+
+	if diags := deleteLoadBalancerEndpoints(ctx, rdbAPI, region, instanceID, d.Timeout(schema.TimeoutCreate)); diags.HasError() {
+		return diags
+	}
+
+	if wantPrivateNetwork {
+		if _, err := waitForRDBInstance(ctx, rdbAPI, region, instanceID, d.Timeout(schema.TimeoutCreate)); err != nil {
+			return diag.FromErr(err)
+		}
+	}
+
+	return nil
 }
 
 // createPrivateNetworkEndpoints creates private network endpoints for an instance
@@ -755,8 +918,9 @@ func collectEndpointSpecs(d *schema.ResourceData) ([]*rdb.EndpointSpec, diag.Dia
 		endpoints = append(endpoints, privateEndpoints...)
 	}
 
-	// Add load balancer endpoint
-	if _, lbExists := d.GetOk("load_balancer"); lbExists {
+	// Add load balancer endpoint. Without any private network endpoint, the API
+	// provisions a load balancer by default, so only send it explicitly alongside one.
+	if d.Get("public_exposition").(bool) && len(endpoints) > 0 {
 		endpoints = append(endpoints, expandLoadBalancer())
 	}
 
@@ -773,32 +937,6 @@ func setInstanceState(ctx context.Context, d *schema.ResourceData, m any, rdbAPI
 	_ = d.Set("backup_schedule_retention", int(res.BackupSchedule.Retention))
 	_ = d.Set("backup_same_region", res.BackupSameRegion)
 	_ = d.Set("tags", types.FlattenSliceString(res.Tags))
-
-	var loadBalancerEndpoint *rdb.Endpoint
-
-	for _, endpoint := range res.Endpoints {
-		if endpoint.LoadBalancer != nil {
-			loadBalancerEndpoint = endpoint
-
-			break
-		}
-	}
-
-	if loadBalancerEndpoint != nil {
-		switch {
-		case loadBalancerEndpoint.IP != nil:
-			_ = d.Set("endpoint_ip", types.FlattenIPPtr(loadBalancerEndpoint.IP))
-		case loadBalancerEndpoint.Hostname != nil:
-			_ = d.Set("endpoint_ip", loadBalancerEndpoint.Hostname)
-		default:
-			_ = d.Set("endpoint_ip", "")
-		}
-
-		_ = d.Set("endpoint_port", int(loadBalancerEndpoint.Port))
-	} else {
-		_ = d.Set("endpoint_ip", "")
-		_ = d.Set("endpoint_port", 0)
-	}
 
 	if res.Volume != nil {
 		_ = d.Set("volume_type", res.Volume.Type)
@@ -880,9 +1018,10 @@ func setInstanceState(ctx context.Context, d *schema.ResourceData, m any, rdbAPI
 	privateIPs := []map[string]any(nil)
 	authorized := true
 
-	if pnI, pnExist := flattenPrivateNetwork(res.Endpoints); pnExist {
-		_ = d.Set("private_network", pnI)
+	pnI, pnExist := flattenPrivateNetwork(res.Endpoints)
+	_ = d.Set("private_network", pnI)
 
+	if pnExist {
 		// Read private IP if possible
 		for _, endpoint := range res.Endpoints {
 			if endpoint.PrivateNetwork == nil || endpoint.PrivateNetwork.ProvisioningMode != rdb.EndpointPrivateNetworkDetailsProvisioningModeIpam {
@@ -929,9 +1068,10 @@ func setInstanceState(ctx context.Context, d *schema.ResourceData, m any, rdbAPI
 		_ = d.Set("private_ip", privateIPs)
 	}
 
-	if lbI, lbExists := flattenLoadBalancer(res.Endpoints); lbExists {
-		_ = d.Set("load_balancer", lbI)
-	}
+	lbI, lbExists := flattenLoadBalancer(res.Endpoints)
+	_ = d.Set("load_balancer", lbI)
+	_ = d.Set("public_endpoint", flattenPublicEndpoint(res.Endpoints))
+	_ = d.Set("public_exposition", lbExists)
 
 	return diags
 }
@@ -1208,9 +1348,10 @@ func ResourceRdbInstanceUpdate(ctx context.Context, d *schema.ResourceData, m an
 					tflog.Warn(ctx, fmt.Sprintf("Failed to delete old instance %s: %v", oldInstanceID, err))
 				} else {
 					_, err = rdbAPI.WaitForInstance(&rdb.WaitForInstanceRequest{
-						Region:     region,
-						InstanceID: oldInstanceID,
-						Timeout:    new(d.Timeout(schema.TimeoutUpdate)),
+						Region:        region,
+						InstanceID:    oldInstanceID,
+						Timeout:       new(d.Timeout(schema.TimeoutUpdate)),
+						RetryInterval: transport.DefaultWaitRetryInterval,
 					}, scw.WithContext(ctx))
 					if err != nil && !httperrors.Is404(err) {
 						tflog.Warn(ctx, fmt.Sprintf("Error waiting for old instance %s deletion: %v", oldInstanceID, err))
@@ -1382,31 +1523,21 @@ func ResourceRdbInstanceUpdate(ctx context.Context, d *schema.ResourceData, m an
 		}
 	}
 
-	if d.HasChanges("load_balancer") {
+	if d.HasChanges("public_exposition", "load_balancer") {
 		// retrieve state
 		res, err := waitForRDBInstance(ctx, rdbAPI, region, ID, d.Timeout(schema.TimeoutUpdate))
 		if err != nil {
 			return diag.FromErr(err)
 		}
-		// delete old endpoint
-		for _, e := range res.Endpoints {
-			if e.LoadBalancer != nil {
-				err := rdbAPI.DeleteEndpoint(&rdb.DeleteEndpointRequest{
-					EndpointID: e.ID,
-					Region:     region,
-				}, scw.WithContext(ctx))
-				if err != nil {
-					return diag.FromErr(err)
-				}
+
+		_, lbExists := flattenLoadBalancer(res.Endpoints)
+		wantPublic := d.Get("public_exposition").(bool)
+
+		if !wantPublic && lbExists {
+			if diags := deleteLoadBalancerEndpoints(ctx, rdbAPI, region, ID, d.Timeout(schema.TimeoutUpdate)); diags.HasError() {
+				return diags
 			}
-		}
-		// retrieve state
-		_, err = waitForRDBInstance(ctx, rdbAPI, region, ID, d.Timeout(schema.TimeoutUpdate))
-		if err != nil {
-			return diag.FromErr(err)
-		}
-		// set new endpoint
-		if _, lbExists := d.GetOk("load_balancer"); lbExists {
+		} else if wantPublic && !lbExists {
 			_, err := rdbAPI.CreateEndpoint(&rdb.CreateEndpointRequest{
 				Region:       region,
 				InstanceID:   ID,

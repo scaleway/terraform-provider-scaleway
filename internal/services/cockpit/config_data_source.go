@@ -2,16 +2,22 @@ package cockpit
 
 import (
 	"context"
+	_ "embed"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	cockpit "github.com/scaleway/scaleway-sdk-go/api/cockpit/v1"
 	"github.com/scaleway/scaleway-sdk-go/scw"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
 )
+
+//go:embed descriptions/cockpit_config_data_source.md
+var cockpitConfigDataSourceDescription string
 
 func DataSourceCockpitConfig() *schema.Resource {
 	return &schema.Resource{
+		Description: cockpitConfigDataSourceDescription,
 		ReadContext: dataSourceCockpitConfigRead,
 		Schema: map[string]*schema.Schema{
 			"region":                    regional.Schema(),
@@ -57,7 +63,7 @@ func dataSourceCockpitConfigRead(ctx context.Context, d *schema.ResourceData, m 
 		return diag.FromErr(err)
 	}
 
-	resp, err := retryOn403Value(ctx, func() (*cockpit.GetConfigResponse, error) {
+	resp, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*cockpit.GetConfigResponse, error) {
 		return api.GetConfig(&cockpit.RegionalAPIGetConfigRequest{
 			Region: region,
 		}, scw.WithContext(ctx))

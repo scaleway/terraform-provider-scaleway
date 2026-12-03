@@ -2,6 +2,7 @@ package cockpit
 
 import (
 	"context"
+	_ "embed"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -9,8 +10,12 @@ import (
 	"github.com/scaleway/scaleway-sdk-go/scw"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/datasource"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 )
+
+//go:embed descriptions/cockpit_exporter_data_source.md
+var cockpitExporterDataSourceDescription string
 
 func DataSourceCockpitExporter() *schema.Resource {
 	dsSchema := datasource.SchemaFromResourceSchema(exporterSchema())
@@ -26,6 +31,7 @@ func DataSourceCockpitExporter() *schema.Resource {
 	datasource.AddOptionalFieldsToSchema(dsSchema, "region")
 
 	return &schema.Resource{
+		Description: cockpitExporterDataSourceDescription,
 		ReadContext: dataSourceCockpitExporterRead,
 		Schema:      dsSchema,
 	}
@@ -45,7 +51,7 @@ func fetchExporterByID(ctx context.Context, d *schema.ResourceData, meta any) di
 		return diag.FromErr(err)
 	}
 
-	res, err := retryOn403Value(ctx, func() (*cockpit.Exporter, error) {
+	res, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*cockpit.Exporter, error) {
 		return api.GetExporter(&cockpit.RegionalAPIGetExporterRequest{
 			Region:     region,
 			ExporterID: id,
@@ -76,7 +82,7 @@ func fetchExporterByFilters(ctx context.Context, d *schema.ResourceData, m any) 
 		ProjectID: projectID,
 	}
 
-	res, err := retryOn403Value(ctx, func() (*cockpit.ListExportersResponse, error) {
+	res, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*cockpit.ListExportersResponse, error) {
 		return api.ListExporters(req, scw.WithContext(ctx), scw.WithAllPages())
 	})
 	if err != nil {
@@ -113,9 +119,10 @@ func flattenExporterWithProjectID(ctx context.Context, d *schema.ResourceData, a
 	_ = d.Set("region", region.String())
 	_ = d.Set("created_at", types.FlattenTime(exp.CreatedAt))
 	_ = d.Set("updated_at", types.FlattenTime(exp.UpdatedAt))
+	_ = d.Set("srn", exp.Srn)
 	_ = d.Set("exported_products", types.FlattenSliceString(exp.ExportedProducts))
 
-	ds, err := retryOn403Value(ctx, func() (*cockpit.DataSource, error) {
+	ds, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*cockpit.DataSource, error) {
 		return api.GetDataSource(&cockpit.RegionalAPIGetDataSourceRequest{
 			Region:       region,
 			DataSourceID: exp.DatasourceID,

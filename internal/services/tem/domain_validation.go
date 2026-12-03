@@ -2,6 +2,7 @@ package tem
 
 import (
 	"context"
+	_ "embed"
 	"errors"
 	"strings"
 	"time"
@@ -17,8 +18,12 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 )
 
+//go:embed descriptions/tem_domain_validation_resource.md
+var domainValidationResourceDescription string
+
 func ResourceDomainValidation() *schema.Resource {
 	return &schema.Resource{
+		Description:   domainValidationResourceDescription,
 		CreateContext: ResourceDomainValidationCreate,
 		ReadContext:   ResourceDomainValidationRead,
 		DeleteContext: ResourceDomainValidationDelete,
@@ -176,10 +181,10 @@ func ResourceDomainValidationDelete(_ context.Context, d *schema.ResourceData, _
 }
 
 func extractAfterSlash(s string) string {
-	lastIndex := strings.LastIndex(s, "/")
-	if lastIndex == -1 {
+	_, after, ok := strings.CutLast(s, "/")
+	if !ok {
 		return s
 	}
 
-	return s[lastIndex+1:]
+	return after
 }

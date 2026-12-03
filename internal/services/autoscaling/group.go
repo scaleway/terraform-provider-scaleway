@@ -22,6 +22,7 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/httperrors"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
 	scwtypes "github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
@@ -53,6 +54,7 @@ type autoScalingGroupResourceModel struct {
 	ProjectID                 types.String `tfsdk:"project_id"`
 	UpdatedAt                 types.String `tfsdk:"updated_at"`
 	CreatedAt                 types.String `tfsdk:"created_at"`
+	SRN                       types.String `tfsdk:"srn"`
 }
 
 func (r *AutoScalingGroupResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -62,6 +64,7 @@ func (r *AutoScalingGroupResource) Metadata(_ context.Context, req resource.Meta
 func (r *AutoScalingGroupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a Scaleway AutoScaling Group.",
+		Description:         "Manages a Scaleway AutoScaling Group.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -112,6 +115,10 @@ func (r *AutoScalingGroupResource) Schema(_ context.Context, _ resource.SchemaRe
 			"updated_at": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "The last update timestamp of the AutoScaling Group.",
+			},
+			"srn": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: "The Scaleway Resource Name (SRN) of the AutoScaling Group.",
 			},
 			"project_id": schema.StringAttribute{
 				Optional:            true,
@@ -425,6 +432,8 @@ func flattenGroup(ctx context.Context, group *autoscaling.Group, zone scw.Zone, 
 		model.UpdatedAt = types.StringNull()
 	}
 
+	model.SRN = types.StringValue(group.Srn)
+
 	return model
 }
 
@@ -559,8 +568,9 @@ func (r *AutoScalingGroupResource) Delete(ctx context.Context, req resource.Dele
 	}
 
 	_, err = r.api.WaitForGroup(&autoscaling.WaitForGroupRequest{
-		Zone:    zone,
-		GroupID: id,
+		Zone:          zone,
+		GroupID:       id,
+		RetryInterval: transport.DefaultWaitRetryInterval,
 	}, scw.WithContext(ctx))
 	if err != nil {
 		if httperrors.Is404(err) {

@@ -2,6 +2,7 @@ package cockpit
 
 import (
 	"context"
+	_ "embed"
 	"errors"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -14,11 +15,16 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 )
 
+//go:embed descriptions/cockpit_exporter_resource.md
+var cockpitExporterResourceDescription string
+
 func ResourceCockpitExporter() *schema.Resource {
 	return &schema.Resource{
+		Description:   cockpitExporterResourceDescription,
 		CreateContext: ResourceCockpitExporterCreate,
 		ReadContext:   ResourceCockpitExporterRead,
 		UpdateContext: ResourceCockpitExporterUpdate,
@@ -185,6 +191,11 @@ func exporterSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "Date and time of the last update of the data export (RFC 3339 format)",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the data export",
+		},
 		"project_id": account.ProjectIDSchema(),
 		"region":     regional.Schema(),
 	}
@@ -238,7 +249,7 @@ func ResourceCockpitExporterCreate(ctx context.Context, d *schema.ResourceData, 
 		req.OtlpDestination = dest
 	}
 
-	res, err := retryOn403Value(ctx, func() (*cockpit.Exporter, error) {
+	res, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*cockpit.Exporter, error) {
 		return api.CreateExporter(req, scw.WithContext(ctx))
 	})
 	if err != nil {
@@ -263,7 +274,7 @@ func ResourceCockpitExporterRead(ctx context.Context, d *schema.ResourceData, me
 		return diag.FromErr(err)
 	}
 
-	res, err := retryOn403Value(ctx, func() (*cockpit.Exporter, error) {
+	res, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*cockpit.Exporter, error) {
 		return api.GetExporter(&cockpit.RegionalAPIGetExporterRequest{
 			Region:     region,
 			ExporterID: id,
@@ -290,9 +301,10 @@ func ResourceCockpitExporterRead(ctx context.Context, d *schema.ResourceData, me
 	_ = d.Set("region", string(region))
 	_ = d.Set("created_at", types.FlattenTime(res.CreatedAt))
 	_ = d.Set("updated_at", types.FlattenTime(res.UpdatedAt))
+	_ = d.Set("srn", res.Srn)
 	_ = d.Set("exported_products", types.FlattenSliceString(res.ExportedProducts))
 
-	ds, err := retryOn403Value(ctx, func() (*cockpit.DataSource, error) {
+	ds, err := transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*cockpit.DataSource, error) {
 		return api.GetDataSource(&cockpit.RegionalAPIGetDataSourceRequest{
 			Region:       region,
 			DataSourceID: res.DatasourceID,
@@ -388,7 +400,7 @@ func ResourceCockpitExporterUpdate(ctx context.Context, d *schema.ResourceData, 
 	}
 
 	if d.HasChangesExcept("datasource_id", "status", "created_at", "updated_at", "project_id", "region") {
-		_, err = retryOn403Value(ctx, func() (*cockpit.Exporter, error) {
+		_, err = transport.RetryOnStatusValue(ctx, transport.IAMPropagation, func(ctx context.Context) (*cockpit.Exporter, error) {
 			return api.UpdateExporter(req, scw.WithContext(ctx))
 		})
 		if err != nil {
@@ -415,7 +427,7 @@ func ResourceCockpitExporterDelete(ctx context.Context, d *schema.ResourceData, 
 		return diag.FromErr(err)
 	}
 
-	err = retryOn403(ctx, func() error {
+	err = transport.RetryOnStatus(ctx, transport.IAMPropagation, func(ctx context.Context) error {
 		return api.DeleteExporter(&cockpit.RegionalAPIDeleteExporterRequest{
 			Region:     region,
 			ExporterID: id,

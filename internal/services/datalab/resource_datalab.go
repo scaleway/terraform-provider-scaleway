@@ -23,6 +23,8 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
+	scwtypes "github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 )
 
 var (
@@ -112,6 +114,7 @@ func (r *DatalabResource) Metadata(_ context.Context, req resource.MetadataReque
 func (r *DatalabResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a Scaleway Datalab instance.",
+		Description:         "Manages a Scaleway Datalab instance.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -374,7 +377,7 @@ func (r *DatalabResource) Create(ctx context.Context, req resource.CreateRequest
 		HasNotebook:      data.HasNotebook.ValueBool(),
 	}
 
-	createReq.Tags = expandTags(ctx, data.Tags, &resp.Diagnostics)
+	createReq.Tags = scwtypes.ExpandStringList(ctx, data.Tags, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -428,8 +431,9 @@ func (r *DatalabResource) Create(ctx context.Context, req resource.CreateRequest
 	}
 
 	dl, err = r.api.WaitForDatalab(&datalab.WaitForDatalabRequest{
-		Region:    region,
-		DatalabID: dl.ID,
+		Region:        region,
+		DatalabID:     dl.ID,
+		RetryInterval: transport.DefaultWaitRetryInterval,
 	}, scw.WithContext(ctx))
 	if err != nil {
 		resp.Diagnostics.AddError("Failed waiting for Datalab", err.Error())
@@ -471,18 +475,21 @@ func (r *DatalabResource) Read(ctx context.Context, req resource.ReadRequest, re
 		return
 	}
 
-	var resourceID string
+	var (
+		id     string
+		region scw.Region
+		err    error
+	)
+
 	if identityAvailable {
-		resourceID = identity.ID.ValueString()
+		region, id = framework.ResolveRegionalIdentity(identity)
 	} else {
-		resourceID = state.ID.ValueString()
-	}
+		region, id, err = regional.ParseID(state.ID.ValueString())
+		if err != nil {
+			resp.Diagnostics.AddError("Failed to parse Datalab ID", err.Error())
 
-	region, id, err := regional.ParseID(resourceID)
-	if err != nil {
-		resp.Diagnostics.AddError("Failed to parse Datalab ID", err.Error())
-
-		return
+			return
+		}
 	}
 
 	dl, err := r.api.GetDatalab(&datalab.GetDatalabRequest{
@@ -547,7 +554,7 @@ func (r *DatalabResource) Update(ctx context.Context, req resource.UpdateRequest
 	}
 
 	if !plan.Tags.Equal(state.Tags) {
-		updateReq.Tags = expandTags(ctx, plan.Tags, &resp.Diagnostics)
+		updateReq.Tags = scwtypes.ExpandStringList(ctx, plan.Tags, &resp.Diagnostics)
 		if resp.Diagnostics.HasError() {
 			return
 		}
@@ -595,8 +602,9 @@ func (r *DatalabResource) Update(ctx context.Context, req resource.UpdateRequest
 	}
 
 	dl, err = r.api.WaitForDatalab(&datalab.WaitForDatalabRequest{
-		Region:    region,
-		DatalabID: dl.ID,
+		Region:        region,
+		DatalabID:     dl.ID,
+		RetryInterval: transport.DefaultWaitRetryInterval,
 	}, scw.WithContext(ctx))
 	if err != nil {
 		resp.Diagnostics.AddError("Failed waiting for Datalab update", err.Error())
@@ -649,8 +657,9 @@ func (r *DatalabResource) Delete(ctx context.Context, req resource.DeleteRequest
 	}
 
 	dl, err := r.api.WaitForDatalab(&datalab.WaitForDatalabRequest{
-		Region:    region,
-		DatalabID: id,
+		Region:        region,
+		DatalabID:     id,
+		RetryInterval: transport.DefaultWaitRetryInterval,
 	}, scw.WithContext(ctx))
 	if err != nil {
 		if httperrors.Is404(err) {
@@ -776,17 +785,6 @@ func flattenVolume(vol *datalab.Volume, diags *diag.Diagnostics) types.Object {
 	diags.Append(d...)
 
 	return obj
-}
-
-func expandTags(ctx context.Context, tags types.List, diags *diag.Diagnostics) []string {
-	if tags.IsNull() || tags.IsUnknown() {
-		return nil
-	}
-
-	var result []string
-	diags.Append(tags.ElementsAs(ctx, &result, false)...)
-
-	return result
 }
 
 func flattenStringList(ctx context.Context, items []string) (types.List, diag.Diagnostics) {

@@ -33,6 +33,7 @@ func TestAccFunctionNamespace_Basic(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_function_namespace.main", "tags.#", "2"),
 					resource.TestCheckResourceAttr("scaleway_function_namespace.main", "tags.0", "tag1"),
 					resource.TestCheckResourceAttr("scaleway_function_namespace.main", "tags.1", "tag2"),
+					resource.TestCheckResourceAttrWith("scaleway_function_namespace.main", "srn", acctest.CheckSRN("functions", "namespaces")),
 				),
 			},
 			{

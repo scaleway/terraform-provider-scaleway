@@ -41,6 +41,7 @@ func TestAccCockpitSource_Basic_metrics(t *testing.T) {
 				`,
 				Check: resource.ComposeTestCheckFunc(
 					isSourcePresent(tt, "scaleway_cockpit_source.main"),
+					resource.TestCheckResourceAttrWith("scaleway_cockpit_source.main", "srn", acctest.CheckSRN("cockpit", "data-sources")),
 					resource.TestCheckResourceAttr("scaleway_cockpit_source.main", "name", "my-source"),
 					resource.TestCheckResourceAttr("scaleway_cockpit_source.main", "type", "metrics"),
 					resource.TestCheckResourceAttr("scaleway_cockpit_source.main", "region", "fr-par"),
@@ -139,6 +140,17 @@ func TestAccCockpitSource_retention_days(t *testing.T) {
 	})
 }
 
+func TestCockpitSourceRetentionDaysBounds(t *testing.T) {
+	validate := cockpit.ResourceCockpitSource().SchemaMap()["retention_days"].ValidateFunc
+
+	for days, wantErr := range map[int]bool{0: true, 1: false, 1825: false, 1826: true} {
+		_, errs := validate(days, "retention_days")
+		if (len(errs) > 0) != wantErr {
+			t.Errorf("retention_days = %d: got %v, want error %t", days, errs, wantErr)
+		}
+	}
+}
+
 func TestAccCockpitSource_Update(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
@@ -219,7 +231,7 @@ func isSourcePresent(tt *acctest.TestTools, n string) resource.TestCheckFunc {
 			return err
 		}
 
-		err = transport.RetryOn403(context.Background(), func() error {
+		err = transport.RetryOnStatus(tt.T.Context(), transport.IAMPropagation, func(ctx context.Context) error {
 			_, err := api.GetDataSource(&cockpitSDK.RegionalAPIGetDataSourceRequest{
 				Region:       region,
 				DataSourceID: ID,

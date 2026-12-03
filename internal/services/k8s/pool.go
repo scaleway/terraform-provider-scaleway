@@ -4,12 +4,14 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
+	"io"
 	"strings"
 	"time"
 
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/scaleway/scaleway-sdk-go/api/instance/v1"
 	"github.com/scaleway/scaleway-sdk-go/api/k8s/v1"
 	"github.com/scaleway/scaleway-sdk-go/scw"
@@ -21,6 +23,7 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/ipam"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
@@ -42,7 +45,35 @@ func ResourcePool() *schema.Resource {
 		DeleteContext: ResourceK8SPoolDelete,
 		CustomizeDiff: ResourceK8SPoolCustomDiff,
 		Importer: &schema.ResourceImporter{
-			StateContext: schema.ImportStatePassthroughContext,
+			StateContext: func(ctx context.Context, d *schema.ResourceData, m any) ([]*schema.ResourceData, error) {
+				// user_data is create-only and the pool's Read only fetches it when it
+				// is already non-empty in state. A passthrough import leaves it empty,
+				// so an imported pool with user data would never record it and a spurious
+				// replacement would be planned. Fetch it explicitly during import.
+				k8sAPI, region, poolID, err := NewAPIWithRegionAndID(m, d.Id())
+				if err != nil {
+					return nil, err
+				}
+
+				pool, err := k8sAPI.GetPool(&k8s.GetPoolRequest{
+					Region: region,
+					PoolID: poolID,
+				}, scw.WithContext(ctx))
+				if err != nil {
+					return nil, err
+				}
+
+				userData, err := fetchPoolUserData(ctx, k8sAPI, pool)
+				if err != nil {
+					return nil, err
+				}
+
+				if err := d.Set("user_data", userData); err != nil {
+					return nil, err
+				}
+
+				return []*schema.ResourceData{d}, nil
+			},
 		},
 		Timeouts: &schema.ResourceTimeout{
 			Create:  schema.DefaultTimeout(defaultK8SPoolTimeout),
@@ -151,10 +182,11 @@ func poolSchema() map[string]*schema.Schema {
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					"max_unavailable": {
-						Type:        schema.TypeInt,
-						Optional:    true,
-						Default:     1,
-						Description: "The maximum number of nodes that can be not ready at the same time",
+						Type:         schema.TypeInt,
+						Optional:     true,
+						Default:      1,
+						ValidateFunc: validation.IntAtLeast(1),
+						Description:  "The maximum number of nodes that can be not ready at the same time",
 					},
 					"max_surge": {
 						Type:        schema.TypeInt,
@@ -242,6 +274,23 @@ func poolSchema() map[string]*schema.Schema {
 					},
 				},
 			},
+		},
+		"user_data": {
+			Type:        schema.TypeMap,
+			Optional:    true,
+			ForceNew:    true,
+			Description: "User data applied and reconciled with the pool, as a map of key to content",
+			Elem: &schema.Schema{
+				Type: schema.TypeString,
+			},
+		},
+		"private_network_id": {
+			Type:             schema.TypeString,
+			ValidateDiagFunc: verify.IsUUIDorUUIDWithLocality(),
+			Optional:         true,
+			Computed:         true,
+			ForceNew:         true,
+			Description:      "ID of the private network in which the nodes are attached. Should be a member of the same VPC as the cluster.",
 		},
 		"zone":   zonal.Schema(),
 		"region": regional.Schema(),
@@ -438,6 +487,17 @@ func ResourceK8SPoolCreate(ctx context.Context, d *schema.ResourceData, m any) d
 		req.StartupTaints = expandCoreV1Taints(startupTaints)
 	}
 
+	if rawUserData, ok := d.GetOk("user_data"); ok {
+		req.UserData = make(map[string][]byte)
+		for key, value := range rawUserData.(map[string]any) {
+			req.UserData[key] = []byte(value.(string))
+		}
+	}
+
+	if privateNetworkID, ok := d.GetOk("private_network_id"); ok {
+		req.PrivateNetworkID = types.ExpandStringPtr(locality.ExpandID(privateNetworkID))
+	}
+
 	// Validate pool configuration
 	diags := validateRootVolumeSpecs(ctx, m.(*meta.Meta).ScwClient(), req)
 	if diags.HasError() {
@@ -523,6 +583,7 @@ func ResourceK8SPoolRead(ctx context.Context, d *schema.ResourceData, m any) dia
 	}
 
 	diags := setPoolState(ctx, d, m, pool, k8sAPI, nodes)
+	diags = append(diags, setPoolUserData(ctx, d, k8sAPI, pool, false)...)
 
 	err = identity.SetRegionalIdentity(d, pool.Region, pool.ID)
 	if err != nil {
@@ -567,6 +628,10 @@ func setPoolState(ctx context.Context, d *schema.ResourceData, m any, pool *k8s.
 
 	if pool.PlacementGroupID != nil {
 		_ = d.Set("placement_group_id", zonal.NewID(pool.Zone, *pool.PlacementGroupID).String())
+	}
+
+	if pool.PrivateNetworkID != nil {
+		_ = d.Set("private_network_id", regional.NewID(pool.Region, *pool.PrivateNetworkID).String())
 	}
 
 	_ = d.Set("labels", flattenLabels(pool.Labels))
@@ -632,6 +697,60 @@ func setPoolState(ctx context.Context, d *schema.ResourceData, m any, pool *k8s.
 	_ = d.Set("nodes", nodes)
 
 	return diags
+}
+
+// fetchPoolUserData fetches the pool's user data from the API: it lists the user data
+// keys and then reads the content of each one.
+func fetchPoolUserData(ctx context.Context, k8sAPI *k8s.API, pool *k8s.Pool) (map[string]any, error) {
+	listResp, err := k8sAPI.ListUserData(&k8s.ListUserDataRequest{
+		Region: pool.Region,
+		PoolID: pool.ID,
+	}, scw.WithContext(ctx))
+	if err != nil {
+		return nil, err
+	}
+
+	userData := make(map[string]any, len(listResp.UserData))
+	for _, summary := range listResp.UserData {
+		file, err := k8sAPI.GetUserData(&k8s.GetUserDataRequest{
+			Region: pool.Region,
+			PoolID: pool.ID,
+			Key:    summary.Key,
+		}, scw.WithContext(ctx))
+		if err != nil {
+			return nil, err
+		}
+
+		content, err := io.ReadAll(file.Content)
+		if err != nil {
+			return nil, err
+		}
+
+		userData[summary.Key] = string(content)
+	}
+
+	return userData, nil
+}
+
+// setPoolUserData reads the pool's user data from the API and stores it in state.
+// Unless alwaysFetch is true, it only performs the fetch when the pool is known to
+// have user data (i.e. user_data is non-empty in state or config), so pools without
+// user data do not trigger extra API calls. This enables drift detection: because
+// user_data is ForceNew and the API exposes no update endpoint, any change detected
+// here forces a pool replacement. The data source passes alwaysFetch, as it must
+// always expose the pool's user data.
+func setPoolUserData(ctx context.Context, d *schema.ResourceData, k8sAPI *k8s.API, pool *k8s.Pool, alwaysFetch bool) diag.Diagnostics {
+	existing, _ := d.Get("user_data").(map[string]any)
+	if !alwaysFetch && len(existing) == 0 {
+		return nil
+	}
+
+	userData, err := fetchPoolUserData(ctx, k8sAPI, pool)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	return diag.FromErr(d.Set("user_data", userData))
 }
 
 func ResourceK8SPoolUpdate(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {
@@ -802,8 +921,9 @@ func ResourceK8SPoolDelete(ctx context.Context, d *schema.ResourceData, m any) d
 	}
 
 	_, err = k8sAPI.WaitForPool(&k8s.WaitForPoolRequest{
-		PoolID: poolID,
-		Region: region,
+		PoolID:        poolID,
+		Region:        region,
+		RetryInterval: transport.DefaultWaitRetryInterval,
 	}, scw.WithContext(ctx))
 	if err != nil {
 		if !httperrors.Is404(err) {

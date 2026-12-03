@@ -2,6 +2,7 @@ package iot
 
 import (
 	"context"
+	_ "embed"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -18,6 +19,9 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
 
+//go:embed descriptions/iot_device_resource.md
+var deviceResourceDescription string
+
 const (
 	iotPolicySuffix = ".policy"
 	iotTopicsSuffix = ".topics"
@@ -25,6 +29,7 @@ const (
 
 func ResourceDevice() *schema.Resource {
 	return &schema.Resource{
+		Description:   deviceResourceDescription,
 		CreateContext: ResourceIotDeviceCreate,
 		ReadContext:   ResourceIotDeviceRead,
 		UpdateContext: ResourceIotDeviceUpdate,
@@ -224,7 +229,7 @@ func ResourceIotDeviceCreate(ctx context.Context, d *schema.ResourceData, m any)
 			}
 
 			if topics, ok := d.GetOk(fqfnS + iotTopicsSuffix); ok {
-				mfSet.Topics = new(types.ExpandStringsOrEmpty(topics))
+				mfSet.Topics = new(types.ExpandStrings(topics))
 			}
 
 			mf.Publish = &mfSet
@@ -239,7 +244,7 @@ func ResourceIotDeviceCreate(ctx context.Context, d *schema.ResourceData, m any)
 			}
 
 			if topics, ok := d.GetOk(fqfnP + iotTopicsSuffix); ok {
-				mfSet.Topics = new(types.ExpandStringsOrEmpty(topics))
+				mfSet.Topics = new(types.ExpandStrings(topics))
 			}
 
 			mf.Subscribe = &mfSet
@@ -431,7 +436,7 @@ func ResourceIotDeviceUpdate(ctx context.Context, d *schema.ResourceData, m any)
 				d.Get(fqfnS + iotPolicySuffix).(string))
 
 			mfSet.Topics = new(
-				types.ExpandStringsOrEmpty(d.Get(fqfnS + iotTopicsSuffix)))
+				types.ExpandStrings(d.Get(fqfnS + iotTopicsSuffix)))
 		}
 
 		if d.HasChange(fqfn + ".subscribe") {
@@ -443,7 +448,7 @@ func ResourceIotDeviceUpdate(ctx context.Context, d *schema.ResourceData, m any)
 				d.Get(fqfnP + iotPolicySuffix).(string))
 
 			mfSet.Topics = new(
-				types.ExpandStringsOrEmpty(d.Get(fqfnP + iotTopicsSuffix)))
+				types.ExpandStrings(d.Get(fqfnP + iotTopicsSuffix)))
 		}
 	}
 

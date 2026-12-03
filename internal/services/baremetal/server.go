@@ -2,9 +2,9 @@ package baremetal
 
 import (
 	"context"
-	"encoding/json"
+	_ "embed"
+	"encoding/json/v2"
 	"fmt"
-	"strings"
 
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -24,12 +24,17 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/ipam"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
 
+//go:embed descriptions/baremetal_server_resource.md
+var serverResourceDescription string
+
 func ResourceServer() *schema.Resource {
 	return &schema.Resource{
+		Description:   serverResourceDescription,
 		CreateContext: ResourceServerCreate,
 		ReadContext:   ResourceServerRead,
 		UpdateContext: ResourceServerUpdate,
@@ -232,7 +237,7 @@ If this behaviour is wanted, please set 'reinstall_on_ssh_key_changes' argument 
 		"options": {
 			Type:        schema.TypeSet,
 			Optional:    true,
-			Description: "The options to enable on server",
+			Description: "The options to enable on server. Retrieving them using the scaleway_baremetal_option datasource is highly recommended.",
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					"id": {
@@ -262,7 +267,7 @@ If this behaviour is wanted, please set 'reinstall_on_ssh_key_changes' argument 
 			Type:        schema.TypeSet,
 			Optional:    true,
 			Set:         privateNetworkSetHash,
-			Description: "The private networks to attach to the server",
+			Description: "The private networks to attach to the server. Requires an option with the private_network attribute to be enabled.",
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					"id": {
@@ -447,10 +452,7 @@ func ResourceServerCreate(ctx context.Context, d *schema.ResourceData, m any) di
 		if file != "" {
 			todecode, _ := file.(string)
 
-			decoder := json.NewDecoder(strings.NewReader(todecode))
-			decoder.DisallowUnknownFields()
-
-			err = decoder.Decode(&partitioningSchema)
+			err = json.Unmarshal([]byte(todecode), &partitioningSchema, json.RejectUnknownMembers(true))
 			if err != nil {
 				return diag.FromErr(err)
 			}
@@ -689,8 +691,9 @@ func ResourceServerUpdate(ctx context.Context, d *schema.ResourceData, m any) di
 		}
 
 		_, err := api.WaitForServer(&baremetal.WaitForServerRequest{
-			Zone:     zonedID.Zone,
-			ServerID: ServerID.ID,
+			Zone:          zonedID.Zone,
+			ServerID:      ServerID.ID,
+			RetryInterval: transport.DefaultWaitRetryInterval,
 		})
 		if err != nil {
 			return diag.FromErr(err)
@@ -889,6 +892,27 @@ func ResourceServerDelete(ctx context.Context, d *schema.ResourceData, m any) di
 	api, zonedID, err := NewAPIWithZoneAndID(m, d.Id())
 	if err != nil {
 		return diag.FromErr(err)
+	}
+
+	server, err := api.GetServer(&baremetal.GetServerRequest{
+		Zone:     zonedID.Zone,
+		ServerID: zonedID.ID,
+	})
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	if server.Protected {
+		return diag.Diagnostics{
+			{
+				Severity: diag.Error,
+				Summary:  fmt.Sprintf("Cannot delete protected baremetal server %q", server.Name),
+				Detail: "This server has `protected = true`, so its deletion is denied by the Scaleway API. " +
+					"To delete it, set `protected = false` in your configuration and run `terraform apply` " +
+					"to unprotect the server, then run `terraform destroy`.",
+				AttributePath: cty.GetAttrPath("protected"),
+			},
+		}
 	}
 
 	err = detachAllPrivateNetworkFromServer(ctx, d, m, zonedID.ID)

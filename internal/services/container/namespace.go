@@ -2,6 +2,7 @@ package container
 
 import (
 	"context"
+	_ "embed"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -15,8 +16,12 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 )
 
+//go:embed descriptions/container_namespace_resource.md
+var namespaceResourceDescription string
+
 func ResourceNamespace() *schema.Resource {
 	return &schema.Resource{
+		Description:   namespaceResourceDescription,
 		CreateContext: ResourceContainerNamespaceCreate,
 		ReadContext:   ResourceContainerNamespaceRead,
 		UpdateContext: ResourceContainerNamespaceUpdate,
@@ -100,6 +105,11 @@ func namespaceSchema() map[string]*schema.Schema {
 			Description: "Destroy registry on deletion",
 			Deprecated:  "A registry is no longer created alongside the namespace, it has to be handled separately.",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the container namespace",
+		},
 		"region":          regional.Schema(),
 		"organization_id": account.OrganizationIDSchema(),
 		"project_id":      account.ProjectIDSchema(),
@@ -166,6 +176,7 @@ func ResourceContainerNamespaceRead(ctx context.Context, d *schema.ResourceData,
 	_ = d.Set("secret_environment_variables", ns.SecretEnvironmentVariables)
 	_ = d.Set("tags", types.FlattenSliceString(ns.Tags))
 	_ = d.Set("region", ns.Region)
+	_ = d.Set("srn", ns.Srn)
 
 	return nil
 }

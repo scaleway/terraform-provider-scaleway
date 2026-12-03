@@ -37,6 +37,7 @@ func TestAccCockpitAlertManager_CreateWithSingleContact(t *testing.T) {
 						{"email": "initial@example.com"},
 					}),
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("scaleway_cockpit_alert_manager.alert_manager", "srn", acctest.CheckSRN("cockpit", "alert-manager")),
 					resource.TestCheckResourceAttrSet("scaleway_cockpit_alert_manager.alert_manager", "project_id"),
 					resource.TestCheckResourceAttr("scaleway_cockpit_alert_manager.alert_manager", "contact_points.0.email", "initial@example.com"),
 					resource.TestCheckResourceAttrSet("scaleway_cockpit_alert_manager.alert_manager", "region"),
@@ -81,8 +82,8 @@ func TestAccCockpitAlertManager_CreateWithMultipleContacts(t *testing.T) {
 					}),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet("scaleway_cockpit_alert_manager.alert_manager", "project_id"),
-					resource.TestCheckResourceAttrSet("scaleway_cockpit_alert_manager.alert_manager", "contact_points.0.email"),
-					resource.TestCheckResourceAttrSet("scaleway_cockpit_alert_manager.alert_manager", "contact_points.1.email"),
+					resource.TestCheckResourceAttr("scaleway_cockpit_alert_manager.alert_manager", "contact_points.0.email", "initial1@example.com"),
+					resource.TestCheckResourceAttr("scaleway_cockpit_alert_manager.alert_manager", "contact_points.1.email", "initial2@example.com"),
 					resource.TestCheckResourceAttrSet("scaleway_cockpit_alert_manager.alert_manager", "region"),
 					resource.TestCheckResourceAttrSet("scaleway_cockpit_alert_manager.alert_manager", "alert_manager_url"),
 					testAccCheckCockpitContactPointExists(tt, "scaleway_cockpit_alert_manager.alert_manager"),
@@ -96,8 +97,8 @@ func TestAccCockpitAlertManager_CreateWithMultipleContacts(t *testing.T) {
 						{"email": "updated2@example.com"},
 					}),
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttrSet("scaleway_cockpit_alert_manager.alert_manager", "contact_points.0.email"),
-					resource.TestCheckResourceAttrSet("scaleway_cockpit_alert_manager.alert_manager", "contact_points.1.email"),
+					resource.TestCheckResourceAttr("scaleway_cockpit_alert_manager.alert_manager", "contact_points.0.email", "updated1@example.com"),
+					resource.TestCheckResourceAttr("scaleway_cockpit_alert_manager.alert_manager", "contact_points.1.email", "updated2@example.com"),
 					resource.TestCheckResourceAttrSet("scaleway_cockpit_alert_manager.alert_manager", "region"),
 					resource.TestCheckResourceAttrSet("scaleway_cockpit_alert_manager.alert_manager", "alert_manager_url"),
 					testAccCheckCockpitContactPointExists(tt, "scaleway_cockpit_alert_manager.alert_manager"),
@@ -279,7 +280,7 @@ func testAccCheckCockpitContactPointExists(tt *acctest.TestTools, resourceName s
 
 		var contactPoints *cockpit.ListContactPointsResponse
 
-		err := transport.RetryOn403(context.Background(), func() error {
+		err := transport.RetryOnStatus(tt.T.Context(), transport.IAMPropagation, func(ctx context.Context) error {
 			var err error
 
 			contactPoints, err = api.ListContactPoints(&cockpit.RegionalAPIListContactPointsRequest{
@@ -548,7 +549,7 @@ func testAccCheckPreconfiguredAlertsCount(tt *acctest.TestTools, resourceName st
 
 		var alerts *cockpit.ListAlertsResponse
 
-		err = transport.RetryOn403(context.Background(), func() error {
+		err = transport.RetryOnStatus(tt.T.Context(), transport.IAMPropagation, func(ctx context.Context) error {
 			var err error
 
 			alerts, err = api.ListAlerts(&cockpit.RegionalAPIListAlertsRequest{
@@ -597,7 +598,7 @@ func testAccCheckManagedAlertsEnabled(tt *acctest.TestTools, resourceName string
 
 		var alertManager *cockpit.AlertManager
 
-		err := transport.RetryOn403(context.Background(), func() error {
+		err := transport.RetryOnStatus(tt.T.Context(), transport.IAMPropagation, func(ctx context.Context) error {
 			var err error
 
 			alertManager, err = api.GetAlertManager(&cockpit.RegionalAPIGetAlertManagerRequest{
