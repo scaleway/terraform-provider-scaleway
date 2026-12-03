@@ -696,16 +696,6 @@ func ResourceRdbInstanceCreate(ctx context.Context, d *schema.ResourceData, m an
 		}
 
 		id = res.ID
-
-		if len(endpoints) == 0 && !d.Get("public_exposition").(bool) {
-			if diags := deleteLoadBalancerEndpoints(ctx, rdbAPI, region, id, d.Timeout(schema.TimeoutCreate)); diags.HasError() {
-				return diags
-			}
-
-			if _, err := waitForRDBInstance(ctx, rdbAPI, region, id, d.Timeout(schema.TimeoutCreate)); err != nil {
-				return diag.FromErr(err)
-			}
-		}
 	}
 
 	mustUpdate := false
