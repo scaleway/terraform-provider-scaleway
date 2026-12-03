@@ -366,7 +366,7 @@ func TestAccObjectBucketACL_Remove(t *testing.T) {
 					`, testBucketName, objectTestsMainRegion),
 				Check: resource.ComposeTestCheckFunc(
 					objectchecks.CheckBucketExists(tt, "scaleway_object_bucket.main", true),
-					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "bucket", testBucketName),
+					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "bucket", objectTestsMainRegion+"/"+testBucketName),
 					resource.TestCheckResourceAttr("scaleway_object_bucket.main", "acl", "authenticated-read"),
 					resource.TestCheckResourceAttr("scaleway_object_bucket_acl.main", "acl", "public-read"),
 					testAccObjectBucketACLCheck(tt, "scaleway_object_bucket.main", "public-read"),
