@@ -457,7 +457,7 @@ func (r *BucketACLResource) Read(ctx context.Context, req resource.ReadRequest, 
 		return
 	}
 
-	_, bucketName, found, diags := r.findBucketACL(ctx, &state, false)
+	region, bucketName, found, diags := r.findBucketACL(ctx, &state, false)
 	resp.Diagnostics.Append(diags...)
 
 	if resp.Diagnostics.HasError() {
@@ -470,7 +470,9 @@ func (r *BucketACLResource) Read(ctx context.Context, req resource.ReadRequest, 
 		return
 	}
 
-	state.Bucket = types.StringValue(bucketName)
+	// The bucket attribute keeps the value from the configuration during create
+	// and update; reads normalize it to a regional ID.
+	state.Bucket = types.StringValue(regional.NewIDString(scw.Region(region), bucketName))
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }

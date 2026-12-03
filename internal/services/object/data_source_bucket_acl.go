@@ -223,7 +223,7 @@ func (d *BucketACLDataSource) Read(ctx context.Context, req datasource.ReadReque
 	}
 
 	config.ID = types.StringValue(regional.NewIDString(region, bucket))
-	config.Bucket = types.StringValue(bucket)
+	config.Bucket = types.StringValue(regional.NewIDString(region, bucket))
 	config.Region = types.StringValue(region.String())
 	config.AccessControlPolicy = accessControlPolicy
 
