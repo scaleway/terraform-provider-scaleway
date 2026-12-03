@@ -297,6 +297,7 @@ func (p *ScalewayProvider) Resources(_ context.Context) []func() resource.Resour
 		messageq.NewUserResource,
 		vpc.NewObjectStoragePrivateAccessResource,
 		object.NewBucketPolicyResource,
+		object.NewBucketPolicyStatementResource,
 		partner.NewPartnerOrganizationResource,
 		webhosting.NewWebhostingResource,
 	}
