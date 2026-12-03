@@ -56,7 +56,7 @@ resource "scaleway_rdb_instance" "clone" {
   # disable_backup = true
 
   # Keep the public endpoint provisioned by CloneInstance
-  load_balancer {}
+  public_exposition = true
 }
 ```
 
@@ -154,7 +154,7 @@ resource "scaleway_rdb_instance" "main" {
     pn_id       = scaleway_vpc_private_network.pn.id
     enable_ipam = true
   }
-  load_balancer {}
+  public_exposition = true
 }
 ```
 
@@ -311,13 +311,13 @@ interruption.
 
 ~> **Note** `CloneInstance` only accepts `name` and optional `node_type`. Everything else is inherited from the source. We do not `ConflictsWith` inherited attributes so you can still override some of them in the same apply.
 
-~> **Note** Same-apply overrides after clone: set `is_ha_cluster` or `disable_backup` explicitly to change HA/backups; `tags`, `settings`, `logs_policy`, and endpoints (`load_balancer` / `private_network`) are also applied during Create. If you omit `is_ha_cluster` / `disable_backup`, the source values are kept.
+~> **Note** Same-apply overrides after clone: set `is_ha_cluster` or `disable_backup` explicitly to change HA/backups; `tags`, `settings`, `logs_policy`, and endpoints (`public_exposition` / `private_network`) are also applied during Create. If you omit `is_ha_cluster` / `disable_backup`, the source values are kept.
 
 ~> **Note** Not applied during clone Create: `volume_type` (schema default `lssd` — set it to match a non-`lssd` source), `volume_size_in_gb`, and `project_id` (clone stays in the source project). Align these with the source or expect a follow-up plan/Update.
 
 ~> **Note** When cloning from Local Storage (`lssd`) to a Block Storage node type, change the volume type on the source first. See [How to clone a Database Instance](https://www.scaleway.com/en/docs/managed-databases-for-postgresql-and-mysql/how-to/clone-a-database-instance/).
 
-~> **Note** `CloneInstance` always provisions a public load-balancer endpoint. Keep it with an empty `load_balancer {}` block, or omit the block to remove it (same behaviour as `snapshot_id`).
+~> **Note** Clone and snapshot restore initially provision a public endpoint. `public_exposition` controls whether it is kept; its default depends on the configured endpoints as described below.
 
 ### Backups
 
@@ -363,8 +363,8 @@ interruption.
 ~> **Note** You can calculate your host IP using [cidrhost](https://developer.hashicorp.com/terraform/language/functions/cidrhost). Otherwise, let IPAM service
 handle the host IP on the network.
 
-- `load_balancer` - (Optional) List of Load Balancer endpoints of the Database Instance. A load-balancer endpoint will be set by default if no Private Network is.
-  This block must be defined if you want a public endpoint in addition to your private endpoint.
+- `load_balancer` - (Deprecated) List of Load Balancer endpoints of the Database Instance. Use `public_exposition` instead.
+- `public_exposition` - (Optional) Whether to expose the instance publicly. Defaults to `false` when a `private_network` block is configured and `true` otherwise, or when a `load_balancer` block is configured. Set it to `true` to expose an instance on both public and private networks. An explicit value takes precedence over `load_balancer`.
 
 ## Attributes Reference
 
@@ -375,8 +375,10 @@ In addition to all arguments above, the following attributes are exported:
 ~> **Important** Database Instances' IDs are [regional](../guides/regions_and_zones.md#resource-ids), which means they
 are of the form `{region}/{id}`, e.g. `fr-par/11111111-1111-1111-1111-111111111111`
 
-- `endpoint_ip` - (Deprecated) The IP of the Database Instance. Please use the private_network or the load_balancer attribute.
-- `endpoint_port` - (Deprecated) The port of the Database Instance. Please use the private_network or the load_balancer attribute.
+- `public_endpoint` - Map describing the public endpoint of the Database Instance. Empty when `public_exposition` is `false`.
+    - `hostname` - Hostname of the public endpoint, if any.
+    - `ip` - IP of the public endpoint.
+    - `port` - Port of the public endpoint (as a string).
 - `read_replicas` - List of read replicas of the Database Instance.
     - `ip` - IP of the replica.
     - `port` - Port of the replica.
