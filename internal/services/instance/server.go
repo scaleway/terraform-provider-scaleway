@@ -1799,7 +1799,7 @@ func setServerVolumesState(d *schema.ResourceData, api *instancehelpers.BlockAnd
 	}
 
 	for _, serverVolume := range sortVolumeServer(serverVolumes) {
-		if serverVolume != nil && serverVolume == rootVolumeServer {
+		if serverVolume == nil || serverVolume == rootVolumeServer {
 			continue
 		}
 
