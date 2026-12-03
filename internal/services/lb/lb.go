@@ -30,7 +30,8 @@ import (
 var lbResourceDescription string
 
 const (
-	DefaultWaitLBRetryInterval = 30 * time.Second
+	DefaultWaitLBRetryInterval          = 30 * time.Second
+	DefaultWaitLBIPReverseRetryInterval = 5 * time.Second
 )
 
 func ResourceLb() *schema.Resource {
