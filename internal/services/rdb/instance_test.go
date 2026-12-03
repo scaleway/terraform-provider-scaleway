@@ -101,6 +101,33 @@ func TestAccInstance_Basic(t *testing.T) {
 	})
 }
 
+func TestAccInstance_PublicExpositionFalseWithoutPrivateNetwork(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: `
+					resource scaleway_rdb_instance main {
+						name              = "test-rdb-public-exposition-no-pn"
+						node_type         = "db-dev-s"
+						engine            = "PostgreSQL-16"
+						is_ha_cluster     = false
+						disable_backup    = true
+						user_name         = "my_initial_user"
+						password          = "thiZ_is_v&ry_s3cret"
+						public_exposition = false
+					}
+				`,
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`public_exposition cannot be set to false without a private_network block`),
+			},
+		},
+	})
+}
+
 func TestAccInstance_Clone(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()

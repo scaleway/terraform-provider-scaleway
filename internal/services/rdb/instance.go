@@ -486,8 +486,13 @@ func customizeDiffPublicExposition(_ context.Context, d *schema.ResourceDiff, _ 
 		return d.SetNewComputed("public_exposition")
 	}
 
-	// Explicitly configured: let the user value flow through the plan.
+	privateNetwork := config.GetAttr("private_network")
+
 	if !publicExposition.IsNull() {
+		if publicExposition.False() && privateNetwork.IsKnown() && (privateNetwork.IsNull() || privateNetwork.LengthInt() == 0) {
+			return errors.New("public_exposition cannot be set to false without a private_network block: the database instance will be unreachable")
+		}
+
 		return nil
 	}
 
@@ -501,7 +506,6 @@ func customizeDiffPublicExposition(_ context.Context, d *schema.ResourceDiff, _ 
 		return d.SetNew("public_exposition", true)
 	}
 
-	privateNetwork := config.GetAttr("private_network")
 	if !privateNetwork.IsKnown() {
 		return d.SetNewComputed("public_exposition")
 	}
