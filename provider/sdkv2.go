@@ -17,7 +17,6 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/applesilicon"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/audittrail"
-	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/autoscaling"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/az"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/baremetal"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/billing"
@@ -156,9 +155,6 @@ func SDKProvider(config *Config) plugin.ProviderFunc {
 				"scaleway_account_ssh_key":                                    iam.ResourceSSKKey(),
 				"scaleway_apple_silicon_server":                               applesilicon.ResourceServer(),
 				"scaleway_apple_silicon_runner":                               applesilicon.ResourceRunner(),
-				"scaleway_autoscaling_instance_group":                         autoscaling.ResourceInstanceGroup(),
-				"scaleway_autoscaling_instance_policy":                        autoscaling.ResourceInstancePolicy(),
-				"scaleway_autoscaling_instance_template":                      autoscaling.ResourceInstanceTemplate(),
 				"scaleway_baremetal_server":                                   baremetal.ResourceServer(),
 				"scaleway_cockpit_source":                                     cockpit.ResourceCockpitSource(),
 				"scaleway_cockpit_token":                                      cockpit.ResourceToken(),
@@ -297,8 +293,6 @@ func SDKProvider(config *Config) plugin.ProviderFunc {
 				"scaleway_account_ssh_key":                                    iam.DataSourceSSHKey(),
 				"scaleway_apple_silicon_os":                                   applesilicon.DataSourceOS(),
 				"scaleway_audit_trail_event":                                  audittrail.DataSourceEvent(),
-				"scaleway_autoscaling_instance_policy":                        autoscaling.DataSourceInstancePolicy(),
-				"scaleway_autoscaling_instance_group":                         autoscaling.DataSourceInstanceGroup(),
 				"scaleway_availability_zones":                                 az.DataSourceAvailabilityZones(),
 				"scaleway_baremetal_offer":                                    baremetal.DataSourceOffer(),
 				"scaleway_baremetal_partition_schema":                         baremetal.DataPartitionSchema(),
