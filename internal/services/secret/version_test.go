@@ -326,6 +326,36 @@ func TestAccSecretVersion_DataError(t *testing.T) {
 	})
 }
 
+func TestAccSecretVersion_DataEmpty(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	const (
+		secretName        = "secretVersionNameDataEmpty"
+		secretDescription = "secret description"
+	)
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             secrettestfuncs.CheckSecretDestroy(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`
+				resource "scaleway_secret" "main" {
+				  name        = "%[1]s"
+				  description = "%[2]s"
+				}
+
+				resource "scaleway_secret_version" "v1" {
+				  secret_id = scaleway_secret.main.id
+				  data      = ""
+				}
+				`, secretName, secretDescription),
+				ExpectError: regexp.MustCompile(`expected "data" to not be an empty string`),
+			},
+		},
+	})
+}
+
 func TestAccSecretVersion_TypeInvalidBase64(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
