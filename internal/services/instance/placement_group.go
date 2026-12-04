@@ -36,7 +36,35 @@ func ResourcePlacementGroup() *schema.Resource {
 		SchemaVersion: 0,
 		SchemaFunc:    placementGroupSchema,
 		Identity:      identity.DefaultZonal(),
+		CustomizeDiff: func(_ context.Context, diff *schema.ResourceDiff, _ any) error {
+			rawActualType, rawPlannedType := diff.GetChange("policy_type")
+			rawActualMode, rawPlannedMode := diff.GetChange("policy_mode")
+
+			actualMode, plannedMode := instanceV1.PlacementGroupPolicyMode(rawActualMode.(string)), instanceV1.PlacementGroupPolicyMode(rawPlannedMode.(string))
+			actualType, plannedType := instance.PlacementGroupPolicyType(rawActualType.(string)), instance.PlacementGroupPolicyType(rawPlannedType.(string))
+
+			if effectiveType(actualType, actualMode) == effectiveType(plannedType, plannedMode) {
+				// panic(fmt.Sprint("equivalent", actualType, actualMode, plannedType, plannedMode))
+				_ = diff.Clear("policy_type")
+				_ = diff.Clear("policy_mode")
+				return nil
+			}
+			// panic(fmt.Sprint("diff", actualType, actualMode, plannedType, plannedMode))
+
+			return nil
+		},
 	}
+}
+
+func effectiveType(typ_ instance.PlacementGroupPolicyType, mode instanceV1.PlacementGroupPolicyMode) instance.PlacementGroupPolicyType {
+	if mode == instanceV1.PlacementGroupPolicyModeEnforced {
+		if typ_ == instance.PlacementGroupPolicyTypeMaxAvailability || typ_ == instance.PlacementGroupPolicyTypeMaxAvailabilityEnforced {
+			return instance.PlacementGroupPolicyTypeMaxAvailabilityEnforced
+		}
+		panic("low_latency_enforced isn't supported")
+	}
+
+	return typ_
 }
 
 func placementGroupSchema() map[string]*schema.Schema {
@@ -50,7 +78,7 @@ func placementGroupSchema() map[string]*schema.Schema {
 		"policy_type": {
 			Type:             schema.TypeString,
 			Optional:         true,
-			Default:          instance.PlacementGroupPolicyTypeMaxAvailability.String(),
+			Computed:         true,
 			Description:      "The operating mode is selected by a policy_type",
 			ValidateDiagFunc: verify.ValidateEnum[instance.PlacementGroupPolicyType](),
 		},
@@ -103,21 +131,21 @@ func ResourceInstancePlacementGroupCreate(ctx context.Context, d *schema.Resourc
 		return diag.FromErr(err)
 	}
 
-	if policyMode, ok := d.GetOk("policy_mode"); ok {
-		instanceAPIV1, _, err := newAPIWithZone(d, m)
-		if err != nil {
-			return diag.FromErr(err)
-		}
+	// if policyMode, ok := d.GetOk("policy_mode"); ok {
+	// 	instanceAPIV1, _, err := newAPIWithZone(d, m)
+	// 	if err != nil {
+	// 		return diag.FromErr(err)
+	// 	}
 
-		_, err = instanceAPIV1.UpdatePlacementGroup(&instanceV1.UpdatePlacementGroupRequest{
-			Zone:             zone,
-			PlacementGroupID: pg.ID,
-			PolicyMode:       new(instanceV1.PlacementGroupPolicyMode(policyMode.(string))),
-		}, scw.WithContext(ctx))
-		if err != nil {
-			return diag.FromErr(err)
-		}
-	}
+	// 	_, err = instanceAPIV1.UpdatePlacementGroup(&instanceV1.UpdatePlacementGroupRequest{
+	// 		Zone:             zone,
+	// 		PlacementGroupID: pg.ID,
+	// 		PolicyMode:       new(instanceV1.PlacementGroupPolicyMode(policyMode.(string))),
+	// 	}, scw.WithContext(ctx))
+	// 	if err != nil {
+	// 		return diag.FromErr(err)
+	// 	}
+	// }
 
 	err = identity.SetZonalIdentity(d, pg.Zone, pg.ID)
 	if err != nil {
@@ -196,21 +224,21 @@ func ResourceInstancePlacementGroupUpdate(ctx context.Context, d *schema.Resourc
 		hasChanged = true
 	}
 
-	if d.HasChange("policy_mode") {
-		instanceAPIV1, _, _, err := NewAPIWithZoneAndID(m, d.Id())
-		if err != nil {
-			return diag.FromErr(err)
-		}
+	// if d.HasChange("policy_mode") {
+	// 	instanceAPIV1, _, _, err := NewAPIWithZoneAndID(m, d.Id())
+	// 	if err != nil {
+	// 		return diag.FromErr(err)
+	// 	}
 
-		_, err = instanceAPIV1.UpdatePlacementGroup(&instanceV1.UpdatePlacementGroupRequest{
-			Zone:             zone,
-			PlacementGroupID: ID,
-			PolicyMode:       new(instanceV1.PlacementGroupPolicyMode(d.Get("policy_mode").(string))),
-		}, scw.WithContext(ctx))
-		if err != nil {
-			return diag.FromErr(err)
-		}
-	}
+	// 	_, err = instanceAPIV1.UpdatePlacementGroup(&instanceV1.UpdatePlacementGroupRequest{
+	// 		Zone:             zone,
+	// 		PlacementGroupID: ID,
+	// 		PolicyMode:       new(instanceV1.PlacementGroupPolicyMode(d.Get("policy_mode").(string))),
+	// 	}, scw.WithContext(ctx))
+	// 	if err != nil {
+	// 		return diag.FromErr(err)
+	// 	}
+	// }
 
 	if d.HasChange("policy_type") {
 		req.PolicyType = instance.PlacementGroupPolicyType(d.Get("policy_type").(string))
