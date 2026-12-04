@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -702,8 +703,13 @@ func marshalBucketPolicyStatement(statement map[string]any) (string, error) {
 	return structure.NormalizeJsonString(string(raw))
 }
 
-// Returns a boolean, `true` is both statements are equivalent,
-// i.e. their JSON data is deeply equal
+// Returns a boolean, `true` if both statements are semantically equivalent.
+//
+// The API normalizes some fields: it may return a string instead of a
+// single-element array, and it does not preserve the order of Action and
+// Resource lists. Normalize these fields before comparing so that a statement
+// written by Terraform and the same statement read back from the API do not
+// produce a perpetual diff.
 func bucketPolicyStatementsEquivalent(oldStatement, newStatement string) bool {
 	var oldJSON, newJSON any
 
@@ -715,7 +721,73 @@ func bucketPolicyStatementsEquivalent(oldStatement, newStatement string) bool {
 		return false
 	}
 
-	return reflect.DeepEqual(oldJSON, newJSON)
+	return reflect.DeepEqual(
+		normalizeBucketPolicyStatement(oldJSON),
+		normalizeBucketPolicyStatement(newJSON),
+	)
+}
+
+func normalizeBucketPolicyStatement(value any) any {
+	statement, ok := value.(map[string]any)
+	if !ok {
+		return value
+	}
+
+	normalized := make(map[string]any, len(statement))
+
+	for key, field := range statement {
+		switch key {
+		case "Action", "NotAction", "Resource", "NotResource":
+			normalized[key] = normalizeStringList(field)
+		case "Principal", "NotPrincipal":
+			normalized[key] = normalizePrincipal(field)
+		default:
+			normalized[key] = field
+		}
+	}
+
+	return normalized
+}
+
+func normalizePrincipal(value any) any {
+	principal, ok := value.(map[string]any)
+	if !ok {
+		return value
+	}
+
+	normalized := make(map[string]any, len(principal))
+
+	for key, field := range principal {
+		normalized[key] = normalizeStringList(field)
+	}
+
+	return normalized
+}
+
+// normalizeStringList turns a string or a list of strings into a sorted list.
+// Non-string values are returned unchanged.
+func normalizeStringList(value any) any {
+	switch typed := value.(type) {
+	case string:
+		return []string{typed}
+	case []any:
+		values := make([]string, 0, len(typed))
+
+		for _, item := range typed {
+			stringItem, ok := item.(string)
+			if !ok {
+				return value
+			}
+
+			values = append(values, stringItem)
+		}
+
+		slices.Sort(values)
+
+		return values
+	default:
+		return value
+	}
 }
 
 // parseBucketPolicyStatementID parses a `{region}/{bucket}/{sid}` identifier.
