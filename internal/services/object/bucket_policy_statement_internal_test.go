@@ -136,6 +136,14 @@ func TestBucketPolicyStatementsEquivalent(t *testing.T) {
 		`{"Sid":"app1_ro","Effect":"Allow","Action":["s3:GetObject"]}`,
 		"{\n  \"Action\": [\"s3:GetObject\"],\n  \"Effect\": \"Allow\",\n  \"Sid\": \"app1_ro\"\n}",
 	))
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"app1_ro","Effect":"Allow","Action":["s3:ListBucket","s3:GetObject"],"Resource":["bucket","bucket/*"]}`,
+		`{"Sid":"app1_ro","Effect":"Allow","Action":["s3:GetObject","s3:ListBucket"],"Resource":["bucket/*","bucket"]}`,
+	))
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"app1_ro","Effect":"Allow","Action":["s3:PutObject"],"Resource":["bucket/*"],"Principal":{"SCW":["application_id:app1"]}}`,
+		`{"Sid":"app1_ro","Effect":"Allow","Action":"s3:PutObject","Resource":"bucket/*","Principal":{"SCW":"application_id:app1"}}`,
+	))
 	assert.False(t, bucketPolicyStatementsEquivalent(
 		`{"Sid":"app1_ro","Effect":"Allow"}`,
 		`{"Sid":"app1_ro","Effect":"Deny"}`,
