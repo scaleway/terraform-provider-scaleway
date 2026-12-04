@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"encoding/json/v2"
 	"fmt"
+	"time"
 
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -350,6 +351,32 @@ If this behaviour is wanted, please set 'reinstall_on_ssh_key_changes' argument 
 			Description:  "Configuration data to pass to cloud-init such as a YAML cloud config data or a user-data script",
 			ValidateFunc: validation.StringLenBetween(0, 127998),
 		},
+		"commitment_period": {
+			Type:             schema.TypeString,
+			Optional:         true,
+			Computed:         true,
+			ValidateDiagFunc: verify.ValidateEnum[baremetal.CommitmentPeriod](),
+			Description:      "The commitment period for the server (e.g. `one_month`, `six_months`, `one_year`, `two_years`, `three_year`). Requires a monthly offer.",
+		},
+		"auto_renewable_commitment": {
+			Type:     schema.TypeBool,
+			Optional: true,
+			Default:  true,
+			Description: "If false, disables auto-renewal: the commitment ends at `commitment_end_date` instead of being renewed. " +
+				"No deletion is planned by Terraform — the server and its attached private networks stay active until `commitment_end_date`. " +
+				"Termination at the end of the commitment period is then handled by the Scaleway API. " +
+				"Set it back to `true` before `commitment_end_date` to re-enable auto-renewal.",
+		},
+		"commitment_end_date": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The date and time when the current server commitment ends.",
+		},
+		"termination_scheduled": {
+			Type:        schema.TypeBool,
+			Computed:    true,
+			Description: "Whether termination has already been scheduled for the end of the commitment period.",
+		},
 	}
 }
 
@@ -414,11 +441,16 @@ func ResourceServerCreate(ctx context.Context, d *schema.ResourceData, m any) di
 		Protected:   d.Get("protected").(bool),
 	}
 
+	if commitment, ok := d.GetOk("commitment_period"); ok {
+		//TODO: should we check if monthly offer or we assume it's API jobs to check
+		req.CommitmentPeriod = baremetal.CommitmentPeriod(commitment.(string))
+	}
+
 	if cloudInit, ok := d.GetOk("cloud_init"); ok {
 		req.UserData = new([]byte(cloudInit.(string)))
 	}
 
-	if file, ok := d.GetOk("partitioning"); ok || !d.Get("install_config_afterward").(bool) {
+	if !d.Get("install_config_afterward").(bool) {
 		if diags := validateInstallConfig(ctx, d, m); len(diags) > 0 {
 			return diags
 		}
@@ -449,10 +481,8 @@ func ResourceServerCreate(ctx context.Context, d *schema.ResourceData, m any) di
 
 		partitioningSchema := baremetal.Schema{}
 
-		if file != "" {
-			todecode, _ := file.(string)
-
-			err = json.Unmarshal([]byte(todecode), &partitioningSchema, json.RejectUnknownMembers(true))
+		if file, ok := d.Get("partitioning").(string); ok && file != "" {
+			err = json.Unmarshal([]byte(file), &partitioningSchema, json.RejectUnknownMembers(true))
 			if err != nil {
 				return diag.FromErr(err)
 			}
@@ -519,6 +549,35 @@ func ResourceServerCreate(ctx context.Context, d *schema.ResourceData, m any) di
 			return diag.FromErr(err)
 		}
 	}
+	if !d.Get("auto_renewable_commitment").(bool) {
+		createdServer, err := api.GetServer(&baremetal.GetServerRequest{
+			Zone:     server.Zone,
+			ServerID: server.ID,
+		}, scw.WithContext(ctx))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+
+		if !hasActiveCommitment(createdServer) {
+			return diag.Diagnostics{
+				{
+					Severity:      diag.Error,
+					Summary:       "Cannot set `auto_renewable_commitment = false` on an uncommitted server",
+					Detail:        "This server is billed hourly or has no active commitment end date. Remove `auto_renewable_commitment = false` for hourly servers.",
+					AttributePath: cty.GetAttrPath("auto_renewable_commitment"),
+				},
+			}
+		}
+
+		_, err = api.UpdateServerCommitment(&baremetal.UpdateServerCommitmentRequest{
+			AutoRenewal: d.Get("auto_renewable_commitment").(bool),
+			ServerID:    server.ID,
+			Zone:        zone,
+		}, scw.WithContext(ctx))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+	}
 
 	return ResourceServerRead(ctx, d, m)
 }
@@ -580,6 +639,15 @@ func ResourceServerRead(ctx context.Context, d *schema.ResourceData, m any) diag
 	_ = d.Set("ipv4", flattenIPv4s(server.IPs))
 	_ = d.Set("ipv6", flattenIPv6s(server.IPs))
 	_ = d.Set("protected", server.Protected)
+	if server.Commitment != nil {
+		_ = d.Set("commitment_period", server.Commitment.Period)
+		_ = d.Set("commitment_end_date", types.FlattenTime(server.Commitment.EndAt))
+		_ = d.Set("auto_renewable_commitment", server.Commitment.AutoRenewal)
+	}
+
+	if server.ScheduledDeletion {
+		_ = d.Set("termination_scheduled", server.ScheduledDeletion)
+	}
 
 	var cloudInit string
 	if server.UserData != nil {
@@ -802,6 +870,38 @@ func ResourceServerUpdate(ctx context.Context, d *schema.ResourceData, m any) di
 		}
 	}
 
+	if d.HasChange("commitment_period") {
+		_, err := api.UpgradeServerCommitment(&baremetal.UpgradeServerCommitmentRequest{
+			Zone:     zone,
+			ServerID: server.ID,
+			Period:   baremetal.CommitmentPeriod(d.Get("commitment_period").(string)),
+		}, scw.WithContext(ctx))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+	}
+
+	if d.HasChange("auto_renewable_commitment") {
+		if !hasActiveCommitment(server) {
+			return diag.Diagnostics{
+				{
+					Severity:      diag.Error,
+					Summary:       "Cannot update `auto_renewable_commitment` on an uncommitted server",
+					Detail:        "This server is billed hourly or its commitment period has already ended.",
+					AttributePath: cty.GetAttrPath("auto_renewable_commitment"),
+				},
+			}
+		}
+
+		_, err = api.UpdateServerCommitment(&baremetal.UpdateServerCommitmentRequest{
+			ServerID:    zonedID.ID,
+			AutoRenewal: d.Get("auto_renewable_commitment").(bool),
+		}, scw.WithContext(ctx))
+		if err != nil && !httperrors.Is404(err) {
+			return diag.FromErr(err)
+		}
+	}
+
 	var password string
 	if _, ok := d.GetOk("password_wo_version"); ok {
 		password = d.GetRawConfig().GetAttr("password_wo").AsString()
@@ -827,19 +927,16 @@ func ResourceServerUpdate(ctx context.Context, d *schema.ResourceData, m any) di
 		ServicePassword: types.ExpandStringPtr(servicePassword),
 	}
 
-	if file, ok := d.GetOk("partitioning"); ok {
+	if file, ok := d.GetOk("partitioning"); ok && file.(string) != "" {
 		partitioningSchema := baremetal.Schema{}
+		todecode, _ := file.(string)
 
-		if file != "" {
-			todecode, _ := file.(string)
-
-			err = json.Unmarshal([]byte(todecode), &partitioningSchema)
-			if err != nil {
-				return diag.FromErr(err)
-			}
-
-			installReq.PartitioningSchema = &partitioningSchema
+		err = json.Unmarshal([]byte(todecode), &partitioningSchema, json.RejectUnknownMembers(true))
+		if err != nil {
+			return diag.FromErr(err)
 		}
+
+		installReq.PartitioningSchema = &partitioningSchema
 	}
 
 	if d.HasChange("os") {
@@ -860,7 +957,7 @@ func ResourceServerUpdate(ctx context.Context, d *schema.ResourceData, m any) di
 
 	var diags diag.Diagnostics
 
-	if d.HasChanges("ssh_key_ids", "user", "password", "password_wo_version", "service_password", "service_password_wo_version", "partition", "reinstall_on_config_changes") {
+	if d.HasChanges("ssh_key_ids", "user", "password", "password_wo_version", "service_password", "service_password_wo_version", "partitioning", "reinstall_on_config_changes") {
 		if !d.Get("reinstall_on_config_changes").(bool) && !d.HasChange("os") {
 			diags = append(diags, diag.Diagnostic{
 				Severity: diag.Warning,
@@ -899,6 +996,10 @@ func ResourceServerDelete(ctx context.Context, d *schema.ResourceData, m any) di
 		ServerID: zonedID.ID,
 	})
 	if err != nil {
+		if httperrors.Is404(err) {
+			return nil
+		}
+
 		return diag.FromErr(err)
 	}
 
@@ -911,6 +1012,34 @@ func ResourceServerDelete(ctx context.Context, d *schema.ResourceData, m any) di
 					"To delete it, set `protected = false` in your configuration and run `terraform apply` " +
 					"to unprotect the server, then run `terraform destroy`.",
 				AttributePath: cty.GetAttrPath("protected"),
+			},
+		}
+	}
+
+	if hasActiveCommitment(server) {
+		if server.Commitment.AutoRenewal {
+			server, err = api.DeleteServer(&baremetal.DeleteServerRequest{
+				Zone:     zonedID.Zone,
+				ServerID: zonedID.ID,
+			}, scw.WithContext(ctx))
+			if err != nil && !httperrors.Is404(err) {
+				return diag.FromErr(err)
+			}
+		}
+
+		_ = d.Set("auto_renewable_commitment", server.Commitment.AutoRenewal)
+		_ = d.Set("termination_scheduled", server.ScheduledDeletion)
+		_ = d.Set("commitment_end_date", types.FlattenTime(server.Commitment.EndAt))
+
+		return diag.Diagnostics{
+			{
+				Severity: diag.Error,
+				Summary:  fmt.Sprintf("Baremetal server %q is committed until %s — termination scheduled", server.Name, server.Commitment.EndAt.Format(time.RFC3339)),
+				Detail: "Termination has been scheduled on the Scaleway API for your server. " +
+					"Attached resources were not detached so the server remains usable until that date. " +
+					"To remove attached resources (such as a VPC or private network) earlier, remove them from your " +
+					"Terraform configuration and run `terraform apply`.",
+				AttributePath: cty.GetAttrPath("commitment_end_date"),
 			},
 		}
 	}
