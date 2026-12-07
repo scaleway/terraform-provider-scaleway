@@ -894,6 +894,27 @@ func ResourceServerDelete(ctx context.Context, d *schema.ResourceData, m any) di
 		return diag.FromErr(err)
 	}
 
+	server, err := api.GetServer(&baremetal.GetServerRequest{
+		Zone:     zonedID.Zone,
+		ServerID: zonedID.ID,
+	})
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	if server.Protected {
+		return diag.Diagnostics{
+			{
+				Severity: diag.Error,
+				Summary:  fmt.Sprintf("Cannot delete protected baremetal server %q", server.Name),
+				Detail: "This server has `protected = true`, so its deletion is denied by the Scaleway API. " +
+					"To delete it, set `protected = false` in your configuration and run `terraform apply` " +
+					"to unprotect the server, then run `terraform destroy`.",
+				AttributePath: cty.GetAttrPath("protected"),
+			},
+		}
+	}
+
 	err = detachAllPrivateNetworkFromServer(ctx, d, m, zonedID.ID)
 	if err != nil {
 		return diag.FromErr(err)
