@@ -1,1 +1,1 @@
-Object Storage private access lets resources attached to selected Private Networks reach Scaleway Object Storage over the private network, without using the public Internet.
+Object Storage private access lets resources attached to selected Private Networks reach Scaleway Object Storage over the private network, without using the public Internet. Access is regional: only buckets located in the same region as the VPC are reachable through private access.
