@@ -186,7 +186,7 @@ func TestLocalitySetPlanModifier_PlanModifySet(t *testing.T) {
 				PlanValue: tc.planValue,
 			}
 
-			m.PlanModifySet(context.Background(), req, resp)
+			m.PlanModifySet(t.Context(), req, resp)
 
 			if resp.Diagnostics.HasError() {
 				t.Errorf("unexpected diagnostics: %v", resp.Diagnostics)
