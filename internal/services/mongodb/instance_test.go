@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"testing"
 	"time"
 
@@ -444,6 +445,9 @@ func TestAccMongoDBInstance_UpdatePrivateNetwork(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					isMongoDBInstancePresent(tt, "scaleway_mongodb_instance.main"),
 					resource.TestCheckNoResourceAttr("scaleway_mongodb_instance.main", "private_network.#"),
+					// Removing the private_network leaves no endpoint: public_exposition defaults to true
+					// and a public endpoint is provisioned so the instance stays reachable.
+					resource.TestCheckResourceAttr("scaleway_mongodb_instance.main", "public_exposition", "true"),
 				),
 			},
 		},
@@ -566,6 +570,37 @@ func isMongoDBInstancePresent(tt *acctest.TestTools, n string) resource.TestChec
 
 		return nil
 	}
+}
+
+// TestAccMongoDBInstance_PublicExpositionFalseWithoutPrivateNetwork covers the guard that rejects an
+// unreachable configuration: a MongoDB instance needs at least one endpoint, so public_exposition =
+// false without a private_network block is refused at plan time. This test is plan-only (no cassette,
+// runs under mocks).
+func TestAccMongoDBInstance_PublicExpositionFalseWithoutPrivateNetwork(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             IsInstanceDestroyed(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: `
+					resource scaleway_mongodb_instance main {
+						name              = "test-mongodb-public-exposition-no-pn"
+						version           = "7.0.12"
+						node_type         = "MGDB-PLAY2-NANO"
+						node_number       = 1
+						user_name         = "my_initial_user"
+						password          = "thiZ_is_v&ry_s3cret"
+						public_exposition = false
+					}
+				`,
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`public_exposition cannot be set to false without a private_network block`),
+			},
+		},
+	})
 }
 
 func IsInstanceDestroyed(tt *acctest.TestTools) resource.TestCheckFunc {
