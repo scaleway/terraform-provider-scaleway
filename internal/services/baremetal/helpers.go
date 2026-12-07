@@ -327,5 +327,5 @@ func hasActiveCommitment(server *baremetal.Server) bool {
 	return server != nil &&
 		server.Commitment != nil &&
 		server.Commitment.EndAt != nil &&
-		time.Now().UTC().Before(*server.Commitment.EndAt) && server.ScheduledDeletion == false
+		time.Now().UTC().Before(*server.Commitment.EndAt) && !server.ScheduledDeletion
 }

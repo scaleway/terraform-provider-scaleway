@@ -442,7 +442,7 @@ func ResourceServerCreate(ctx context.Context, d *schema.ResourceData, m any) di
 	}
 
 	if commitment, ok := d.GetOk("commitment_period"); ok {
-		//TODO: should we check if monthly offer or we assume it's API jobs to check
+		// TODO: should we check if monthly offer or we assume it's API jobs to check
 		req.CommitmentPeriod = baremetal.CommitmentPeriod(commitment.(string))
 	}
 
@@ -549,6 +549,7 @@ func ResourceServerCreate(ctx context.Context, d *schema.ResourceData, m any) di
 			return diag.FromErr(err)
 		}
 	}
+
 	if !d.Get("auto_renewable_commitment").(bool) {
 		createdServer, err := api.GetServer(&baremetal.GetServerRequest{
 			Zone:     server.Zone,
@@ -638,6 +639,7 @@ func ResourceServerRead(ctx context.Context, d *schema.ResourceData, m any) diag
 	_ = d.Set("ips", flattenIPs(server.IPs))
 	_ = d.Set("ipv4", flattenIPv4s(server.IPs))
 	_ = d.Set("ipv6", flattenIPv6s(server.IPs))
+
 	_ = d.Set("protected", server.Protected)
 	if server.Commitment != nil {
 		_ = d.Set("commitment_period", server.Commitment.Period)

@@ -78,6 +78,7 @@ func dataSourceOptionRead(ctx context.Context, d *schema.ResourceData, m any) di
 				match = option
 			}
 		}
+
 		if match == nil {
 			return diag.FromErr(fmt.Errorf("no option found with the name %s", d.Get("name")))
 		}
