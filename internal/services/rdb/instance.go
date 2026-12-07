@@ -54,7 +54,7 @@ func ResourceInstance() *schema.Resource {
 		CustomizeDiff: customdiff.All(
 			cdf.LocalityCheck("clone_from", "private_network.#.pn_id"),
 			customizeDiffCloneFromInherited,
-		),
+			customizeDiffPublicExposition),
 		Identity:         identity.DefaultRegional(),
 		ResourceBehavior: schema.ResourceBehavior{MutableIdentity: true},
 	}
@@ -266,19 +266,6 @@ func instanceSchema() map[string]*schema.Schema {
 				},
 			},
 		},
-		// Computed
-		"endpoint_ip": {
-			Type:        schema.TypeString,
-			Computed:    true,
-			Description: "Endpoint IP of the database instance",
-			Deprecated:  "Please use the private_network or the load_balancer attribute",
-		},
-		"endpoint_port": {
-			Type:        schema.TypeInt,
-			Computed:    true,
-			Description: "Endpoint port of the database instance",
-			Deprecated:  "Please use the private_network or the load_balancer attribute",
-		},
 		"read_replicas": {
 			Type:        schema.TypeList,
 			Computed:    true,
@@ -315,6 +302,7 @@ func instanceSchema() map[string]*schema.Schema {
 			MaxItems:         1,
 			Description:      "Load balancer of the database instance",
 			DiffSuppressFunc: LoadBalancerDiffSuppressFunc,
+			Deprecated:       "Use the public_exposition argument to enable the public endpoint and the public_endpoint attribute to read it",
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					// Computed
@@ -468,11 +456,61 @@ func instanceSchema() map[string]*schema.Schema {
 				},
 			},
 		},
+		"public_exposition": {
+			Type:        schema.TypeBool,
+			Optional:    true,
+			Computed:    true,
+			Description: "Whether to expose the instance publicly. Defaults to false when a private_network block is configured and true otherwise, or when a load_balancer block is configured.",
+		},
+		"public_endpoint": {
+			Type:        schema.TypeMap,
+			Computed:    true,
+			Description: "Public endpoint of the database instance (hostname, ip and port), set when public_exposition is enabled",
+			Elem:        &schema.Schema{Type: schema.TypeString},
+		},
 		// Common
 		"region":          regional.Schema(),
 		"organization_id": account.OrganizationIDSchema(),
 		"project_id":      account.ProjectIDSchema(),
 	}
+}
+
+func customizeDiffPublicExposition(_ context.Context, d *schema.ResourceDiff, _ any) error {
+	config := d.GetRawConfig()
+	if config.IsNull() || !config.IsKnown() {
+		return nil
+	}
+
+	publicExposition := config.GetAttr("public_exposition")
+	if !publicExposition.IsKnown() {
+		return d.SetNewComputed("public_exposition")
+	}
+
+	privateNetwork := config.GetAttr("private_network")
+
+	if !publicExposition.IsNull() {
+		if publicExposition.False() && privateNetwork.IsKnown() && (privateNetwork.IsNull() || privateNetwork.LengthInt() == 0) {
+			return errors.New("public_exposition cannot be set to false without a private_network block: the database instance will be unreachable")
+		}
+
+		return nil
+	}
+
+	// Not configured: infer the default from the endpoint blocks.
+	loadBalancer := config.GetAttr("load_balancer")
+	if !loadBalancer.IsKnown() {
+		return d.SetNewComputed("public_exposition")
+	}
+
+	if !loadBalancer.IsNull() && loadBalancer.LengthInt() > 0 {
+		return d.SetNew("public_exposition", true)
+	}
+
+	if !privateNetwork.IsKnown() {
+		return d.SetNewComputed("public_exposition")
+	}
+
+	return d.SetNew("public_exposition", privateNetwork.IsNull() || privateNetwork.LengthInt() == 0)
 }
 
 //gocyclo:ignore
@@ -753,13 +791,11 @@ func applyInstanceTagsFromConfig(ctx context.Context, rdbAPI *rdb.API, region sc
 
 // configureEndpointsAfterInheritedLB configures PN/LB after APIs that always provision a default
 // load-balancer endpoint and have no InitEndpoints (CloneInstance, CreateInstanceFromSnapshot).
-// Keep the inherited LB when load_balancer is set; otherwise create PN then remove the LB
+// Keep the inherited LB when public exposition is enabled; otherwise create PN then remove the LB
 // (order preserved for existing snapshot cassettes).
 func configureEndpointsAfterInheritedLB(ctx context.Context, rdbAPI *rdb.API, region scw.Region, instanceID string, d *schema.ResourceData) diag.Diagnostics {
 	_, wantPrivateNetwork := d.GetOk("private_network")
-	_, wantLoadBalancer := d.GetOk("load_balancer")
-
-	if wantLoadBalancer {
+	if d.Get("public_exposition").(bool) {
 		if !wantPrivateNetwork {
 			return nil
 		}
@@ -882,8 +918,9 @@ func collectEndpointSpecs(d *schema.ResourceData) ([]*rdb.EndpointSpec, diag.Dia
 		endpoints = append(endpoints, privateEndpoints...)
 	}
 
-	// Add load balancer endpoint
-	if _, lbExists := d.GetOk("load_balancer"); lbExists {
+	// Add load balancer endpoint. Without any private network endpoint, the API
+	// provisions a load balancer by default, so only send it explicitly alongside one.
+	if d.Get("public_exposition").(bool) && len(endpoints) > 0 {
 		endpoints = append(endpoints, expandLoadBalancer())
 	}
 
@@ -900,32 +937,6 @@ func setInstanceState(ctx context.Context, d *schema.ResourceData, m any, rdbAPI
 	_ = d.Set("backup_schedule_retention", int(res.BackupSchedule.Retention))
 	_ = d.Set("backup_same_region", res.BackupSameRegion)
 	_ = d.Set("tags", types.FlattenSliceString(res.Tags))
-
-	var loadBalancerEndpoint *rdb.Endpoint
-
-	for _, endpoint := range res.Endpoints {
-		if endpoint.LoadBalancer != nil {
-			loadBalancerEndpoint = endpoint
-
-			break
-		}
-	}
-
-	if loadBalancerEndpoint != nil {
-		switch {
-		case loadBalancerEndpoint.IP != nil:
-			_ = d.Set("endpoint_ip", types.FlattenIPPtr(loadBalancerEndpoint.IP))
-		case loadBalancerEndpoint.Hostname != nil:
-			_ = d.Set("endpoint_ip", loadBalancerEndpoint.Hostname)
-		default:
-			_ = d.Set("endpoint_ip", "")
-		}
-
-		_ = d.Set("endpoint_port", int(loadBalancerEndpoint.Port))
-	} else {
-		_ = d.Set("endpoint_ip", "")
-		_ = d.Set("endpoint_port", 0)
-	}
 
 	if res.Volume != nil {
 		_ = d.Set("volume_type", res.Volume.Type)
@@ -1007,9 +1018,10 @@ func setInstanceState(ctx context.Context, d *schema.ResourceData, m any, rdbAPI
 	privateIPs := []map[string]any(nil)
 	authorized := true
 
-	if pnI, pnExist := flattenPrivateNetwork(res.Endpoints); pnExist {
-		_ = d.Set("private_network", pnI)
+	pnI, pnExist := flattenPrivateNetwork(res.Endpoints)
+	_ = d.Set("private_network", pnI)
 
+	if pnExist {
 		// Read private IP if possible
 		for _, endpoint := range res.Endpoints {
 			if endpoint.PrivateNetwork == nil || endpoint.PrivateNetwork.ProvisioningMode != rdb.EndpointPrivateNetworkDetailsProvisioningModeIpam {
@@ -1056,9 +1068,10 @@ func setInstanceState(ctx context.Context, d *schema.ResourceData, m any, rdbAPI
 		_ = d.Set("private_ip", privateIPs)
 	}
 
-	if lbI, lbExists := flattenLoadBalancer(res.Endpoints); lbExists {
-		_ = d.Set("load_balancer", lbI)
-	}
+	lbI, lbExists := flattenLoadBalancer(res.Endpoints)
+	_ = d.Set("load_balancer", lbI)
+	_ = d.Set("public_endpoint", flattenPublicEndpoint(res.Endpoints))
+	_ = d.Set("public_exposition", lbExists)
 
 	return diags
 }
@@ -1510,31 +1523,21 @@ func ResourceRdbInstanceUpdate(ctx context.Context, d *schema.ResourceData, m an
 		}
 	}
 
-	if d.HasChanges("load_balancer") {
+	if d.HasChanges("public_exposition", "load_balancer") {
 		// retrieve state
 		res, err := waitForRDBInstance(ctx, rdbAPI, region, ID, d.Timeout(schema.TimeoutUpdate))
 		if err != nil {
 			return diag.FromErr(err)
 		}
-		// delete old endpoint
-		for _, e := range res.Endpoints {
-			if e.LoadBalancer != nil {
-				err := rdbAPI.DeleteEndpoint(&rdb.DeleteEndpointRequest{
-					EndpointID: e.ID,
-					Region:     region,
-				}, scw.WithContext(ctx))
-				if err != nil {
-					return diag.FromErr(err)
-				}
+
+		_, lbExists := flattenLoadBalancer(res.Endpoints)
+		wantPublic := d.Get("public_exposition").(bool)
+
+		if !wantPublic && lbExists {
+			if diags := deleteLoadBalancerEndpoints(ctx, rdbAPI, region, ID, d.Timeout(schema.TimeoutUpdate)); diags.HasError() {
+				return diags
 			}
-		}
-		// retrieve state
-		_, err = waitForRDBInstance(ctx, rdbAPI, region, ID, d.Timeout(schema.TimeoutUpdate))
-		if err != nil {
-			return diag.FromErr(err)
-		}
-		// set new endpoint
-		if _, lbExists := d.GetOk("load_balancer"); lbExists {
+		} else if wantPublic && !lbExists {
 			_, err := rdbAPI.CreateEndpoint(&rdb.CreateEndpointRequest{
 				Region:       region,
 				InstanceID:   ID,
