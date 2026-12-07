@@ -15,8 +15,8 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
-	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/instance"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/ipam"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 )
 
@@ -49,23 +49,11 @@ func NewAPIWithZoneAndID(m any, id string) (*vpcgw.API, scw.Zone, string, error)
 }
 
 func retryUpdateGatewayReverseDNS(ctx context.Context, api *vpcgw.API, req *vpcgw.UpdateIPRequest, timeout time.Duration) error {
-	timeoutChannel := time.After(timeout)
+	return transport.RetryOnReverseDNSError(ctx, timeout, defaultRetry, func(ctx context.Context) error {
+		_, err := api.UpdateIP(req, scw.WithContext(ctx))
 
-	for {
-		select {
-		case <-time.After(defaultRetry):
-			_, err := api.UpdateIP(req, scw.WithContext(ctx))
-			if err != nil && instance.IsIPReverseDNSResolveError(err) {
-				continue
-			}
-
-			return err
-		case <-timeoutChannel:
-			_, err := api.UpdateIP(req, scw.WithContext(ctx))
-
-			return err
-		}
-	}
+		return err
+	})
 }
 
 func flattenIPNetList(ipNets []scw.IPNet) ([]string, error) {

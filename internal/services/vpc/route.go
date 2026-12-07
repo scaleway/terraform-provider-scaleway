@@ -230,23 +230,16 @@ func ResourceRouteUpdate(ctx context.Context, d *schema.ResourceData, m any) dia
 		hasChanged = true
 	}
 
-	if d.HasChange("nexthop_resource_id") {
+	// The API validates the nexthop as a whole (private network + resource must be sent together)
+	if d.HasChanges("nexthop_resource_id", "nexthop_private_network_id", "nexthop_vpc_connector_id") {
 		resourceID, err := vpcRouteExpandResourceID(d.Get("nexthop_resource_id").(string))
 		if err != nil {
 			return diag.FromErr(err)
 		}
 
-		updateRequest.NexthopResourceID = types.ExpandUpdatedStringPtr(resourceID)
-		hasChanged = true
-	}
-
-	if d.HasChange("nexthop_private_network_id") {
-		updateRequest.NexthopPrivateNetworkID = types.ExpandUpdatedStringPtr(locality.ExpandID(d.Get("nexthop_private_network_id")))
-		hasChanged = true
-	}
-
-	if d.HasChange("nexthop_vpc_connector_id") {
-		updateRequest.NexthopVpcConnectorID = types.ExpandUpdatedStringPtr(locality.ExpandID(d.Get("nexthop_vpc_connector_id")))
+		updateRequest.NexthopResourceID = vpcRouteExpandUpdatedNexthop(d, "nexthop_resource_id", resourceID)
+		updateRequest.NexthopPrivateNetworkID = vpcRouteExpandUpdatedNexthop(d, "nexthop_private_network_id", locality.ExpandID(d.Get("nexthop_private_network_id")))
+		updateRequest.NexthopVpcConnectorID = vpcRouteExpandUpdatedNexthop(d, "nexthop_vpc_connector_id", locality.ExpandID(d.Get("nexthop_vpc_connector_id")))
 		hasChanged = true
 	}
 
