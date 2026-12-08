@@ -239,9 +239,20 @@ func objectBody(d *schema.ResourceData) (io.Reader, error) {
 	return bytes.NewReader([]byte{}), nil
 }
 
-// objectBodyChanged reports whether an update must upload the content again: its source or its hash changed.
+// objectBodyChanged reports whether an update must upload the content again:
+// its source or its hash changed.
 func objectBodyChanged(d *schema.ResourceData) bool {
-	return d.HasChanges("file", "hash", "content", "content_base64")
+	if d.HasChange("hash") {
+		return true
+	}
+
+	if !d.HasChanges("file", "content", "content_base64") {
+		return false
+	}
+
+	// Don't return "true" if the following fields were emptied rather than
+	// provided with new values
+	return d.Get("file") != "" || d.Get("content") != "" || d.Get("content_base64") != ""
 }
 
 func EncryptCustomerKey(encryptionKeyStr string) (string, *string, error) {

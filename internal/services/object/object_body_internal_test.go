@@ -108,9 +108,11 @@ func TestObjectBodyChanged(t *testing.T) {
 		key, value string
 		changed    bool
 	}{
-		"content_base64": {"content_base64", base64.StdEncoding.EncodeToString([]byte("new")), true},
-		"hash":           {"hash", "new-hash", true},
-		"content_type":   {"content_type", "application/json", false},
+		"content_base64":         {"content_base64", base64.StdEncoding.EncodeToString([]byte("new")), true},
+		"content_base64_removed": {"content_base64", "", false},
+		"content_removed":        {"content", "", false},
+		"hash":                   {"hash", "new-hash", true},
+		"content_type":           {"content_type", "application/json", false},
 	} {
 		config := maps.Clone(old)
 
