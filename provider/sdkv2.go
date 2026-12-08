@@ -15,7 +15,7 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
-	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/annotations"
+	annotations_defaults "github.com/scaleway/terraform-provider-scaleway/v2/internal/services/annotations/defaults"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/applesilicon"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/audittrail"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/az"
@@ -436,7 +436,7 @@ func SDKProvider(config *Config) plugin.ProviderFunc {
 		// No-op for resources without a Computed "srn" attribute or when
 		// no default annotations are configured.
 		for name, r := range p.ResourcesMap {
-			p.ResourcesMap[name] = annotations.WithDefaultBindings(r)
+			p.ResourcesMap[name] = annotations_defaults.WithDefaultBindings(r)
 		}
 
 		p.ConfigureContextFunc = func(ctx context.Context, data *schema.ResourceData) (any, diag.Diagnostics) {

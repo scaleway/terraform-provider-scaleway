@@ -22,6 +22,7 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/annotations"
+	annotations_defaults "github.com/scaleway/terraform-provider-scaleway/v2/internal/services/annotations/defaults"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/applesilicon"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/autoscaling"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/baremetal"
@@ -337,7 +338,7 @@ func (p *ScalewayProvider) Resources(_ context.Context) []func() resource.Resour
 	resources = append(resources, plain...)
 
 	for _, factory := range wrapped {
-		resources = append(resources, annotations.WithDefaultBindingsFramework(factory))
+		resources = append(resources, annotations_defaults.WithDefaultBindingsFramework(factory))
 	}
 
 	return resources

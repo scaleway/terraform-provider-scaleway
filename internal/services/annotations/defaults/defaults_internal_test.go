@@ -1,4 +1,4 @@
-package annotations
+package annotations_defaults
 
 import (
 	"encoding/json"
