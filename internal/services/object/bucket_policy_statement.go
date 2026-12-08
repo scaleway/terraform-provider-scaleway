@@ -25,6 +25,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/structure"
 	"github.com/scaleway/scaleway-sdk-go/scw"
+	"github.com/scaleway/scaleway-sdk-go/validation"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
@@ -792,6 +793,7 @@ func normalizeStringList(value any) any {
 
 // parseBucketPolicyStatementID parses a `{region}/{bucket}/{sid}` identifier.
 // The optional project ID is appended after an `@`, as for other Object Storage resources.
+// A project ID is a UUID; any other `@` suffix is considered part of the Sid.
 func parseBucketPolicyStatementID(id string) (bucketPolicyStatementTarget, error) {
 	if strings.TrimSpace(id) == "" {
 		return bucketPolicyStatementTarget{}, errors.New("id is empty")
@@ -800,8 +802,12 @@ func parseBucketPolicyStatementID(id string) (bucketPolicyStatementTarget, error
 	projectID := ""
 
 	if index := strings.LastIndex(id, "@"); index >= 0 {
-		projectID = id[index+1:]
-		id = id[:index]
+		suffix := id[index+1:]
+		if validation.IsUUID(suffix) {
+			projectID = suffix
+			id = id[:index]
+		}
+		// else "@suffix" is part of the statement id
 	}
 
 	parts := strings.SplitN(id, "/", 3)

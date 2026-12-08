@@ -43,6 +43,21 @@ func TestParseBucketPolicyStatementID(t *testing.T) {
 			expectedSid:    "team/app1_ro",
 		},
 		{
+			name:           "Sid containing an at sign",
+			id:             "fr-par/my-bucket/foo@bar",
+			expectedRegion: scw.RegionFrPar,
+			expectedBucket: "my-bucket",
+			expectedSid:    "foo@bar",
+		},
+		{
+			name:              "Sid containing an at sign with project",
+			id:                "fr-par/my-bucket/foo@bar@11111111-1111-1111-1111-111111111111",
+			expectedRegion:    scw.RegionFrPar,
+			expectedBucket:    "my-bucket",
+			expectedSid:       "foo@bar",
+			expectedProjectID: "11111111-1111-1111-1111-111111111111",
+		},
+		{
 			name:        "missing Sid",
 			id:          "fr-par/my-bucket",
 			expectError: true,

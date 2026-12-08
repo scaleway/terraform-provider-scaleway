@@ -117,6 +117,125 @@ func TestAccObjectBucketPolicyStatement_Basic(t *testing.T) {
 	})
 }
 
+func TestAccObjectBucketPolicyStatement_SidWithAt(t *testing.T) {
+	// The Sid contains an `@`, which is also used to append an optional project
+	// ID to resource IDs. This test ensures such a Sid is not misparsed.
+	bucketName := "tf-tests-scw-obps-sid-at"
+	actions := []string{"s3:GetObject"}
+	updatedActions := []string{"s3:GetObject", "s3:GetObjectTagging"}
+
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	resource.ParallelTest(t, resource.TestCase{
+		ErrorCheck:               object.ErrorCheck(t, EndpointsID),
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             objectchecks.IsBucketDestroyed(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: bucketPolicyStatementSidWithAtConfig(bucketName, actions),
+				Check: resource.ComposeTestCheckFunc(
+					objectchecks.CheckBucketExists(tt, "scaleway_object_bucket.bucket", true),
+					resource.TestCheckResourceAttr(
+						"scaleway_object_bucket_policy_statement.at",
+						"id",
+						objectTestsMainRegion+"/"+bucketName+"/foo@bar",
+					),
+					testAccCheckBucketPolicyStatementSids(
+						tt,
+						"scaleway_object_bucket.bucket",
+						"AdminAccess",
+						"foo@bar",
+					),
+					testAccCheckBucketPolicyStatementActions(
+						tt,
+						"scaleway_object_bucket.bucket",
+						"foo@bar",
+						actions...,
+					),
+				),
+			},
+			{
+				Config: bucketPolicyStatementSidWithAtConfig(bucketName, updatedActions),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckBucketPolicyStatementSids(
+						tt,
+						"scaleway_object_bucket.bucket",
+						"AdminAccess",
+						"foo@bar",
+					),
+					testAccCheckBucketPolicyStatementActions(
+						tt,
+						"scaleway_object_bucket.bucket",
+						"foo@bar",
+						updatedActions...,
+					),
+				),
+			},
+			{
+				ResourceName:            "scaleway_object_bucket_policy_statement.at",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"statement"},
+			},
+		},
+	})
+}
+
+const bucketPolicyStatementSidWithAtConfigTemplate = `
+resource "scaleway_object_bucket" "bucket" {
+  name   = %[1]q
+  region = %[2]q
+}
+
+resource "scaleway_object_bucket_policy_statement" "admin" {
+  bucket = scaleway_object_bucket.bucket.id
+  region = %[2]q
+
+  statement = jsonencode({
+    Sid       = "AdminAccess"
+    Effect    = "Allow"
+    Principal = { SCW = "*" }
+    Action    = ["s3:*"]
+    Resource = [
+      scaleway_object_bucket.bucket.name,
+      "${scaleway_object_bucket.bucket.name}/*",
+    ]
+  })
+}
+
+resource "scaleway_object_bucket_policy_statement" "at" {
+  bucket = scaleway_object_bucket.bucket.id
+  region = %[2]q
+
+  depends_on = [scaleway_object_bucket_policy_statement.admin]
+
+  statement = jsonencode({
+    Sid       = "foo@bar"
+    Effect    = "Allow"
+    Principal = { SCW = "*" }
+    Action    = %[3]s
+    Resource = [
+      "${scaleway_object_bucket.bucket.name}/*",
+    ]
+  })
+}
+`
+
+func bucketPolicyStatementSidWithAtConfig(bucketName string, actions []string) string {
+	encodedActions, err := json.Marshal(actions)
+	if err != nil {
+		panic(err)
+	}
+
+	return fmt.Sprintf(
+		bucketPolicyStatementSidWithAtConfigTemplate,
+		bucketName,
+		objectTestsMainRegion,
+		string(encodedActions),
+	)
+}
+
 const bucketPolicyStatementConfigTemplate = `
 resource "scaleway_object_bucket" "bucket" {
   name   = %[1]q
@@ -317,19 +436,24 @@ func testAccCheckBucketPolicyStatementActions(
 			return fmt.Errorf("bucket policy statement %q not found", sid)
 		}
 
-		rawActions, ok := statement["Action"].([]any)
-		if !ok {
-			return fmt.Errorf("bucket policy statement %q has no Action list", sid)
-		}
+		var actualActions []string
 
-		actualActions := make([]string, 0, len(rawActions))
-		for _, rawAction := range rawActions {
-			action, ok := rawAction.(string)
-			if !ok {
-				return fmt.Errorf("bucket policy statement %q contains a non-string action", sid)
+		switch rawActions := statement["Action"].(type) {
+		case string:
+			actualActions = []string{rawActions}
+		case []any:
+			actualActions = make([]string, 0, len(rawActions))
+
+			for _, rawAction := range rawActions {
+				action, ok := rawAction.(string)
+				if !ok {
+					return fmt.Errorf("bucket policy statement %q contains a non-string action", sid)
+				}
+
+				actualActions = append(actualActions, action)
 			}
-
-			actualActions = append(actualActions, action)
+		default:
+			return fmt.Errorf("bucket policy statement %q has no Action list", sid)
 		}
 
 		slices.Sort(actualActions)
