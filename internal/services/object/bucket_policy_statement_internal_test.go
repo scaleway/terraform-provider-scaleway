@@ -144,6 +144,28 @@ func TestPolicyDocumentPreservesExistingFields(t *testing.T) {
 	assert.Len(t, parsed.Statements, 2)
 }
 
+func TestExistingStatementMatches(t *testing.T) {
+	t.Parallel()
+
+	existing := map[string]any{
+		"Sid":       "app1_ro",
+		"Effect":    "Allow",
+		"Action":    []any{"s3:GetObject", "s3:ListBucket"},
+		"Resource":  []any{"bucket", "bucket/*"},
+		"Principal": map[string]any{"SCW": "application_id:app1"},
+	}
+
+	assert.True(t, existingStatementMatches(
+		existing,
+		`{"Sid":"app1_ro","Effect":"Allow","Action":["s3:ListBucket","s3:GetObject"],"Resource":["bucket","bucket/*"],"Principal":{"SCW":["application_id:app1"]}}`,
+	))
+	assert.False(t, existingStatementMatches(
+		existing,
+		`{"Sid":"app1_ro","Effect":"Deny","Action":["s3:ListBucket","s3:GetObject"],"Resource":["bucket","bucket/*"],"Principal":{"SCW":["application_id:app1"]}}`,
+	))
+	assert.False(t, existingStatementMatches(existing, `not-json`))
+}
+
 func TestBucketPolicyStatementsEquivalent(t *testing.T) {
 	t.Parallel()
 

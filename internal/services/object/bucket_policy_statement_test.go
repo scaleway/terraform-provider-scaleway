@@ -182,6 +182,168 @@ func TestAccObjectBucketPolicyStatement_SidWithAt(t *testing.T) {
 	})
 }
 
+func TestAccObjectBucketPolicyStatement_CreateIdempotent(t *testing.T) {
+	// The bucket policy is seeded before applying the configuration, as if a
+	// previous apply had been interrupted after writing the policy but before
+	// persisting the Terraform state. Creating the same statements again must
+	// succeed as a no-op.
+	bucketName := "tf-tests-scw-obps-idempotent"
+	readActions := []string{"s3:ListBucket", "s3:GetObject"}
+
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	resource.ParallelTest(t, resource.TestCase{
+		ErrorCheck:               object.ErrorCheck(t, EndpointsID),
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             objectchecks.IsBucketDestroyed(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: bucketPolicyStatementBucketOnlyConfig(bucketName),
+			},
+			{
+				PreConfig: func() {
+					seedBucketPolicy(t, tt, bucketName)
+				},
+				Config: bucketPolicyStatementIdempotentConfig(bucketName, readActions),
+				Check: resource.ComposeTestCheckFunc(
+					objectchecks.CheckBucketExists(tt, "scaleway_object_bucket.bucket", true),
+					resource.TestCheckResourceAttr(
+						"scaleway_object_bucket_policy_statement.read",
+						"id",
+						objectTestsMainRegion+"/"+bucketName+"/ReadAccess",
+					),
+					testAccCheckBucketPolicyStatementSids(
+						tt,
+						"scaleway_object_bucket.bucket",
+						"AdminAccess",
+						"ReadAccess",
+					),
+					testAccCheckBucketPolicyStatementActions(
+						tt,
+						"scaleway_object_bucket.bucket",
+						"ReadAccess",
+						readActions...,
+					),
+				),
+			},
+			{
+				Config:   bucketPolicyStatementIdempotentConfig(bucketName, readActions),
+				PlanOnly: true,
+			},
+		},
+	})
+}
+
+func seedBucketPolicy(t *testing.T, tt *acctest.TestTools, bucketName string) {
+	t.Helper()
+
+	ctx := t.Context()
+
+	s3Client, err := object.NewS3ClientFromMeta(ctx, tt.Meta, objectTestsMainRegion)
+	if err != nil {
+		t.Fatalf("failed to create S3 client: %s", err)
+	}
+
+	policy := fmt.Sprintf(`{
+  "Version": "2023-04-17",
+  "Statement": [
+    {
+      "Sid": "AdminAccess",
+      "Effect": "Allow",
+      "Principal": {"SCW": "*"},
+      "Action": ["s3:*"],
+      "Resource": [%[1]q, "%[1]s/*"]
+    },
+    {
+      "Sid": "ReadAccess",
+      "Effect": "Allow",
+      "Principal": {"SCW": "*"},
+      "Action": ["s3:GetObject", "s3:ListBucket"],
+      "Resource": [%[1]q, "%[1]s/*"]
+    }
+  ]
+}`, bucketName)
+
+	_, err = s3Client.PutBucketPolicy(ctx, &s3.PutBucketPolicyInput{
+		Bucket: aws.String(bucketName),
+		Policy: aws.String(policy),
+	})
+	if err != nil {
+		t.Fatalf("failed to seed bucket policy: %s", err)
+	}
+}
+
+const bucketPolicyStatementBucketOnlyConfigTemplate = `
+resource "scaleway_object_bucket" "bucket" {
+  name   = %[1]q
+  region = %[2]q
+}
+`
+
+const bucketPolicyStatementIdempotentConfigTemplate = `
+resource "scaleway_object_bucket" "bucket" {
+  name   = %[1]q
+  region = %[2]q
+}
+
+resource "scaleway_object_bucket_policy_statement" "admin" {
+  bucket = scaleway_object_bucket.bucket.id
+  region = %[2]q
+
+  statement = jsonencode({
+    Sid       = "AdminAccess"
+    Effect    = "Allow"
+    Principal = { SCW = "*" }
+    Action    = ["s3:*"]
+    Resource = [
+      scaleway_object_bucket.bucket.name,
+      "${scaleway_object_bucket.bucket.name}/*",
+    ]
+  })
+}
+
+resource "scaleway_object_bucket_policy_statement" "read" {
+  bucket = scaleway_object_bucket.bucket.id
+  region = %[2]q
+
+  depends_on = [scaleway_object_bucket_policy_statement.admin]
+
+  statement = jsonencode({
+    Sid       = "ReadAccess"
+    Effect    = "Allow"
+    Principal = { SCW = "*" }
+    Action    = %[3]s
+    Resource = [
+      scaleway_object_bucket.bucket.name,
+      "${scaleway_object_bucket.bucket.name}/*",
+    ]
+  })
+}
+`
+
+func bucketPolicyStatementBucketOnlyConfig(bucketName string) string {
+	return fmt.Sprintf(
+		bucketPolicyStatementBucketOnlyConfigTemplate,
+		bucketName,
+		objectTestsMainRegion,
+	)
+}
+
+func bucketPolicyStatementIdempotentConfig(bucketName string, readActions []string) string {
+	encodedActions, err := json.Marshal(readActions)
+	if err != nil {
+		panic(err)
+	}
+
+	return fmt.Sprintf(
+		bucketPolicyStatementIdempotentConfigTemplate,
+		bucketName,
+		objectTestsMainRegion,
+		string(encodedActions),
+	)
+}
+
 const bucketPolicyStatementSidWithAtConfigTemplate = `
 resource "scaleway_object_bucket" "bucket" {
   name   = %[1]q

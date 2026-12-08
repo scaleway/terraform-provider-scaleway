@@ -434,10 +434,24 @@ func (r *BucketPolicyStatementResource) putStatement(
 		doc.removeStatement(oldSid)
 	}
 
-	if doc.hasStatement(sid) {
+	if existing, found := doc.findStatement(sid); found {
+		// Creation is idempotent: the same statement may already exist after a
+		// partially applied run, or because it was created out of band.
+		if oldSid == "" && existingStatementMatches(existing, statementJSON) {
+			return r.statementState(ctx, s3Client, plan, region, bucket, sid, statementJSON)
+		}
+
+		importID := regional.NewIDString(region, bucket) + "/" + sid
+
 		diags.AddError(
 			"Statement already exists",
-			fmt.Sprintf("Cannot add statement Sid %q: it already exists in the bucket policy of %q", sid, bucket),
+			fmt.Sprintf(
+				"Cannot add statement Sid %q: a different statement with this Sid already exists in the bucket policy of %q. "+
+					"Use a different Sid, or import the existing resource with `terraform import <resource_address> %s`.",
+				sid,
+				bucket,
+				importID,
+			),
 		)
 
 		return bucketPolicyStatementResourceModel{}, diags
@@ -450,6 +464,26 @@ func (r *BucketPolicyStatementResource) putStatement(
 
 		return bucketPolicyStatementResourceModel{}, diags
 	}
+
+	return r.statementState(ctx, s3Client, plan, region, bucket, sid, statementJSON)
+}
+
+// existingStatementMatches reports whether an existing statement is semantically
+// equivalent to the statement being created.
+func existingStatementMatches(existing map[string]any, statementJSON string) bool {
+	existingJSON, err := marshalBucketPolicyStatement(existing)
+	if err != nil {
+		return false
+	}
+
+	return bucketPolicyStatementsEquivalent(existingJSON, statementJSON)
+}
+
+func (r *BucketPolicyStatementResource) statementState(
+	ctx context.Context, s3Client *s3.Client, plan *bucketPolicyStatementResourceModel,
+	region scw.Region, bucket, sid, statementJSON string,
+) (bucketPolicyStatementResourceModel, diag.Diagnostics) {
+	var diags diag.Diagnostics
 
 	state := bucketPolicyStatementResourceModel{
 		ID:        types.StringValue(regional.NewIDString(region, bucket) + "/" + sid),
