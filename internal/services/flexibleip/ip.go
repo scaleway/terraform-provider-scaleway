@@ -14,6 +14,7 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
+	annotations_defaults "github.com/scaleway/terraform-provider-scaleway/v2/internal/services/annotations/defaults"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 )
 
@@ -105,6 +106,7 @@ func ipSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "The Scaleway Resource Name (SRN) of the flexible IP",
 		},
+		annotations_defaults.DefaultAnnotationsAppliedAttribute: annotations_defaults.DefaultAnnotationsAppliedAttributeSDKv2(),
 	}
 }
 

@@ -12,8 +12,11 @@ import (
 	ephemeralFramework "github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	providerFramework "github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	fwschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	annotations_defaults "github.com/scaleway/terraform-provider-scaleway/v2/internal/services/annotations/defaults"
 	"github.com/scaleway/terraform-provider-scaleway/v2/provider"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func extractActionDescriptions(ctx context.Context, a actionFramework.Action) (string, string) {
@@ -144,6 +147,86 @@ func TestProviderDataSourceDescriptionsAreNotEmpty(t *testing.T) {
 			t.Errorf("No Schema function found for the data source %s", dataSourceType)
 		}
 	}
+}
+
+func TestProviderResourceDefaultAnnotationsAppliedAttribute(t *testing.T) {
+	t.Parallel()
+
+	p := provider.NewFrameworkProvider(nil)()
+	ctx := t.Context()
+
+	// Iteration 2 rollout: framework resources that have not yet adopted
+	// the default_annotations_applied attribute (including the annotations
+	// resources themselves, which are intentionally not wrapped). As a
+	// resource adopts the attribute, remove it from this list.
+	exceptions := []string{
+		"_annotations_binding",
+		"_annotations_key",
+		"_annotations_value",
+		"_autoscaling_group",
+		"_block_snapshot",
+		"_block_volume",
+		"_dataorchestrator_workflow",
+		"_file_filesystem",
+		"_iam_saml",
+		"_iam_saml_certificate",
+		"_instance_template",
+		"_job_trigger",
+		"_partner_organization",
+	}
+
+	var missing, extra []string
+
+	for _, r := range p.Resources(ctx) {
+		r := r()
+
+		var metaResp resource.MetadataResponse
+		r.Metadata(ctx, resource.MetadataRequest{}, &metaResp)
+
+		var schemaResp resource.SchemaResponse
+		r.Schema(ctx, resource.SchemaRequest{}, &schemaResp)
+		require.False(t, schemaResp.Diagnostics.HasError())
+
+		srnComputed := false
+
+		if srnAttr, ok := schemaResp.Schema.Attributes["srn"]; ok {
+			if sa, ok := srnAttr.(fwschema.StringAttribute); ok {
+				srnComputed = sa.IsComputed()
+			}
+		}
+
+		_, hasAttr := schemaResp.Schema.Attributes[annotations_defaults.DefaultAnnotationsAppliedAttribute]
+
+		if srnComputed && !hasAttr && !slices.Contains(exceptions, metaResp.TypeName) {
+			missing = append(missing, metaResp.TypeName)
+		}
+
+		if !srnComputed && hasAttr {
+			extra = append(extra, metaResp.TypeName)
+		}
+	}
+
+	assert.Empty(t, missing, "resources with a computed srn are missing %s", annotations_defaults.DefaultAnnotationsAppliedAttribute)
+	assert.Empty(t, extra, "resources without a computed srn have %s", annotations_defaults.DefaultAnnotationsAppliedAttribute)
+
+	var dsExtra []string
+
+	for _, d := range p.DataSources(ctx) {
+		d := d()
+
+		var metaResp datasource.MetadataResponse
+		d.Metadata(ctx, datasource.MetadataRequest{}, &metaResp)
+
+		var schemaResp datasource.SchemaResponse
+		d.Schema(ctx, datasource.SchemaRequest{}, &schemaResp)
+		require.False(t, schemaResp.Diagnostics.HasError())
+
+		if _, ok := schemaResp.Schema.Attributes[annotations_defaults.DefaultAnnotationsAppliedAttribute]; ok {
+			dsExtra = append(dsExtra, metaResp.TypeName)
+		}
+	}
+
+	assert.Empty(t, dsExtra, "data sources have %s", annotations_defaults.DefaultAnnotationsAppliedAttribute)
 }
 
 func TestProviderActionNameDoesNotContainAction(t *testing.T) {

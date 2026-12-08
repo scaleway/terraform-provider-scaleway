@@ -9,14 +9,17 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	frameworkSchema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	annotationsSDK "github.com/scaleway/scaleway-sdk-go/api/annotations/v1"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 )
 
 type frameworkDefaultBindingsWrapper struct {
-	inner       resource.Resource
-	meta        *meta.Meta
-	srnComputed bool
-	srnChecked  bool
+	inner              resource.Resource
+	meta               *meta.Meta
+	srnComputed        bool
+	srnChecked         bool
+	appliedAttr        bool
+	appliedAttrChecked bool
 }
 
 // frameworkDefaultBindingsIdentityWrapper extends frameworkDefaultBindingsWrapper for
@@ -29,9 +32,15 @@ type frameworkDefaultBindingsIdentityWrapper struct {
 
 // WithDefaultBindingsFramework wraps a Framework resource factory so that, after
 // a successful Create or Update, the default annotation bindings of the
-// resource's SRN are reconciled and, before Delete, the default bindings are
-// removed. Annotation failures produce warnings and never fail the resource
-// operation. Resources without a Computed "srn" attribute are no-ops.
+// resource's SRN are reconciled, the applied bindings are recorded in the
+// resource default_annotations_applied attribute, and, before Delete, the
+// recorded bindings are removed. Annotation failures produce warnings and
+// never fail the resource operation. When the default annotations have
+// drifted from the recorded previously applied bindings, ModifyPlan marks
+// default_annotations_applied as unknown to force an in-place update.
+// Resources without a Computed "srn" attribute are no-ops. Resources without
+// the default_annotations_applied attribute are still reconciled, but their
+// previously applied bindings are not recorded and drift detection is skipped.
 func WithDefaultBindingsFramework(factory func() resource.Resource) func() resource.Resource {
 	return func() resource.Resource {
 		inner := factory()
@@ -61,7 +70,7 @@ func (w *frameworkDefaultBindingsWrapper) Create(ctx context.Context, req resour
 		return
 	}
 
-	resp.Diagnostics.Append(w.reconcileDiags(ctx, &resp.State)...)
+	resp.Diagnostics.Append(w.reconcileDiags(ctx, nil, &resp.State)...)
 }
 
 func (w *frameworkDefaultBindingsWrapper) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -75,12 +84,13 @@ func (w *frameworkDefaultBindingsWrapper) Update(ctx context.Context, req resour
 		return
 	}
 
-	resp.Diagnostics.Append(w.reconcileDiags(ctx, &resp.State)...)
+	resp.Diagnostics.Append(w.reconcileDiags(ctx, w.appliedFromState(ctx, &req.State), &resp.State)...)
 }
 
 func (w *frameworkDefaultBindingsWrapper) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	if srn := w.resourceSrn(ctx, &req.State); srn != "" {
-		if err := DeleteDefaultBindingsForSrn(ctx, w.meta, srn); err != nil {
+	srn := w.resourceSrn(ctx, &req.State)
+	if srn != "" {
+		if err := DeleteDefaultBindingsForSrn(ctx, w.meta, srn, w.appliedFromState(ctx, &req.State)); err != nil {
 			resp.Diagnostics.AddWarning("Failed to remove default annotation bindings", err.Error())
 		}
 	}
@@ -120,6 +130,12 @@ func (w *frameworkDefaultBindingsWrapper) ModifyPlan(ctx context.Context, req re
 	if r, ok := w.inner.(resource.ResourceWithModifyPlan); ok {
 		r.ModifyPlan(ctx, req, resp)
 	}
+
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	w.forceDefaultAnnotationsDiff(ctx, &req.State, &req.Plan, &resp.Plan)
 }
 
 func (w *frameworkDefaultBindingsWrapper) UpgradeState(ctx context.Context) map[int64]resource.StateUpgrader {
@@ -172,18 +188,87 @@ func (w *frameworkDefaultBindingsWrapper) resourceSrn(ctx context.Context, state
 	return stateStringAttribute(ctx, state, "srn")
 }
 
-func (w *frameworkDefaultBindingsWrapper) reconcileDiags(ctx context.Context, state *tfsdk.State) diag.Diagnostics {
+// forceDefaultAnnotationsDiff marks the default_annotations_applied attribute
+// as unknown when the default annotations have drifted from the previously
+// applied bindings in the state or from the live bindings, forcing an
+// in-place update so the bindings are reconciled and the previously applied
+// bindings are refreshed.
+func (w *frameworkDefaultBindingsWrapper) forceDefaultAnnotationsDiff(ctx context.Context, state *tfsdk.State, plan, respPlan *tfsdk.Plan) {
+	if w.meta == nil || !w.hasComputedSrn(ctx) || !w.hasAppliedAttr(ctx) {
+		return
+	}
+
+	if state.Raw.IsNull() || plan.Raw.IsNull() {
+		return
+	}
+
+	srn := stateStringAttribute(ctx, state, "srn")
+	if srn == "" {
+		return
+	}
+
+	previouslyApplied := w.appliedFromState(ctx, state)
+
+	wishlist := w.meta.DefaultAnnotations()
+	if len(previouslyApplied) == 0 && len(wishlist) == 0 {
+		return
+	}
+
+	var (
+		liveBindings []*annotationsSDK.Binding
+		liveListed   bool
+	)
+
+	if len(previouslyApplied) > 0 {
+		liveBindings, liveListed = listBindingsForSrn(ctx, annotationsSDK.NewAPI(w.meta.ScwClient()), srn)
+	}
+
+	if !DriftDetected(previouslyApplied, wishlist, liveBindings, liveListed) {
+		return
+	}
+
+	respPlan.SetAttribute(ctx, path.Root(DefaultAnnotationsAppliedAttribute), DefaultAnnotationsAppliedUnknownFw())
+}
+
+// reconcileDiags reconciles the default annotation bindings of the resource
+// whose state is being written, and records the applied bindings in the
+// default_annotations_applied attribute. previouslyApplied is the content of
+// the attribute in the previous state (nil on Create): it is kept in state
+// when the reconciliation fails, so that the next plan forces a retry.
+func (w *frameworkDefaultBindingsWrapper) reconcileDiags(ctx context.Context, previouslyApplied []AppliedAnnotation, state *tfsdk.State) diag.Diagnostics {
 	srn := w.resourceSrn(ctx, state)
 	if srn == "" {
 		return nil
 	}
 
-	err := ReconcileDefaultBindingsForSrn(ctx, w.meta, srn)
+	ensured, err := ReconcileDefaultBindingsForSrn(ctx, w.meta, srn, previouslyApplied)
+	if ensured != nil && w.hasAppliedAttr(ctx) {
+		diags := state.SetAttribute(ctx, path.Root(DefaultAnnotationsAppliedAttribute), appliedAnnotationsToFramework(ensured))
+		if diags.HasError() {
+			return diags
+		}
+	}
+
 	if err == nil {
 		return nil
 	}
 
 	return diag.Diagnostics{diag.NewWarningDiagnostic("Failed to apply default annotations", err.Error())}
+}
+
+func (w *frameworkDefaultBindingsWrapper) appliedFromState(ctx context.Context, state *tfsdk.State) []AppliedAnnotation {
+	if state == nil || state.Raw.IsNull() || !w.hasComputedSrn(ctx) {
+		return nil
+	}
+
+	var models []AppliedAnnotationModel
+
+	diags := state.GetAttribute(ctx, path.Root(DefaultAnnotationsAppliedAttribute), &models)
+	if diags.HasError() {
+		return nil
+	}
+
+	return modelsToAppliedAnnotations(models)
 }
 
 func (w *frameworkDefaultBindingsWrapper) hasComputedSrn(ctx context.Context) bool {
@@ -211,6 +296,28 @@ func (w *frameworkDefaultBindingsWrapper) hasComputedSrn(ctx context.Context) bo
 	w.srnComputed = ok && strAttr.Computed
 
 	return w.srnComputed
+}
+
+// hasAppliedAttr reports whether the inner resource schema declares the
+// default_annotations_applied attribute.
+func (w *frameworkDefaultBindingsWrapper) hasAppliedAttr(ctx context.Context) bool {
+	if w.appliedAttrChecked {
+		return w.appliedAttr
+	}
+
+	w.appliedAttrChecked = true
+
+	var schemaResp resource.SchemaResponse
+
+	w.inner.Schema(ctx, resource.SchemaRequest{}, &schemaResp)
+
+	if schemaResp.Diagnostics.HasError() {
+		return false
+	}
+
+	_, w.appliedAttr = schemaResp.Schema.Attributes[DefaultAnnotationsAppliedAttribute]
+
+	return w.appliedAttr
 }
 
 func stateStringAttribute(ctx context.Context, state *tfsdk.State, attr string) string {
