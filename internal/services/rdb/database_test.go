@@ -173,7 +173,9 @@ func TestAccDatabase_DeletedOutOfBand(t *testing.T) {
 						t.Fatalf("deleting database out of band: %s", err)
 					}
 				},
-				Config:             config,
+				// Refresh only (no apply): the read must drop the deleted database from
+				// state without erroring, so the plan then wants to recreate it.
+				RefreshState:       true,
 				ExpectNonEmptyPlan: true,
 			},
 		},
