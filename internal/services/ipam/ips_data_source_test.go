@@ -82,6 +82,8 @@ func TestAccDataSourceIPAMIPs_Basic(t *testing.T) {
 				`,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet("data.scaleway_ipam_ips.by_tag", "ips.0.id"),
+					resource.TestCheckResourceAttrWith("data.scaleway_ipam_ips.by_tag", "ips.0.srn", acctest.CheckSRN("ipam", "ips")),
+					resource.TestCheckResourceAttrWith("data.scaleway_ipam_ips.by_tag", "ips.1.srn", acctest.CheckSRN("ipam", "ips")),
 					resource.TestCheckResourceAttrSet("data.scaleway_ipam_ips.by_tag", "ips.0.address"),
 					resource.TestCheckResourceAttrSet("data.scaleway_ipam_ips.by_tag", "ips.1.id"),
 					resource.TestCheckResourceAttrSet("data.scaleway_ipam_ips.by_tag", "ips.1.address"),
