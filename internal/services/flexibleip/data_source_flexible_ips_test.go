@@ -1,6 +1,7 @@
 package flexibleip_test
 
 import (
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -46,6 +47,8 @@ func TestAccDataSourceFlexibleIPs_Basic(t *testing.T) {
 					`,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet("data.scaleway_flexible_ips.fips_by_tags", "ips.0.id"),
+					resource.TestMatchResourceAttr("data.scaleway_flexible_ips.fips_by_tags", "ips.0.srn", regexp.MustCompile(`^srn://flexible-ip\..+/zones/.+/flexible-ips/.+$`)),
+					resource.TestMatchResourceAttr("data.scaleway_flexible_ips.fips_by_tags", "ips.1.srn", regexp.MustCompile(`^srn://flexible-ip\..+/zones/.+/flexible-ips/.+$`)),
 					resource.TestCheckResourceAttrSet("data.scaleway_flexible_ips.fips_by_tags", "ips.0.ip_address"),
 					resource.TestCheckResourceAttrSet("data.scaleway_flexible_ips.fips_by_tags", "ips.1.id"),
 					resource.TestCheckResourceAttrSet("data.scaleway_flexible_ips.fips_by_tags", "ips.1.ip_address"),
