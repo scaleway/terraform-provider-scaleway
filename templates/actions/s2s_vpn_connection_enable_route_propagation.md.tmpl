@@ -10,6 +10,21 @@ page_title: "Scaleway: {{ .Name }}"
 
 ## Example Usage
 
+Declare the action in your configuration:
+
 {{ tffile "examples/resources/scaleway_s2s_vpn_connection/action-enable-route-propagation.tf" }}
+
+Then invoke it on demand:
+
+```shell
+terraform apply -invoke=action.scaleway_s2s_vpn_connection_enable_route_propagation.main
+```
+
+## Action or `enable_route_propagation` attribute
+
+- To keep route propagation in a given state, set `enable_route_propagation` on the [`scaleway_s2s_vpn_connection`](../resources/s2s_vpn_connection.md) resource. Changes made outside Terraform are detected and reconciled on the next apply.
+- Use this action for one-off operations, for example to turn route propagation back on after a maintenance or an incident.
+
+~> **Important:** If the connection sets `enable_route_propagation`, the next `terraform apply` reverts the change made by this action. To manage route propagation with the `enable` / `disable` actions only, do not set `enable_route_propagation` on the connection, or add it to `lifecycle.ignore_changes`.
 
 {{ .SchemaMarkdown }}
