@@ -139,7 +139,7 @@ func (r *BucketACLResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 				Computed:    true,
 				Description: "The regional ID of the bucket ACL, in the `{region}/{bucket}` or `{region}/{bucket}/{acl}` format.",
 				PlanModifiers: []planmodifier.String{
-					bucketACLIDPlanModifier{},
+					regional.LocalityExtendedPlanModifier("bucket", "acl"),
 				},
 			},
 			"bucket": schema.StringAttribute{
@@ -620,78 +620,6 @@ func (r *BucketACLResource) ImportState(
 	ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse,
 ) {
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
-}
-
-// bucketACLIDPlanModifier keeps the prior ID in the plan when none of the ID
-// components (region, bucket, acl) changed. The ID embeds all three
-// ("{region}/{bucket}[/{acl}]"), so any change requires recomputing it and the
-// plan value stays unknown (Create/Update set it again).
-type bucketACLIDPlanModifier struct{}
-
-func (bucketACLIDPlanModifier) Description(_ context.Context) string {
-	return "Keeps the prior ID unless the acl, bucket or region changes."
-}
-
-func (bucketACLIDPlanModifier) MarkdownDescription(_ context.Context) string {
-	return "Keeps the prior ID unless the acl, bucket or region changes."
-}
-
-func (bucketACLIDPlanModifier) PlanModifyString(
-	ctx context.Context, req planmodifier.StringRequest, resp *planmodifier.StringResponse,
-) {
-	if req.StateValue.IsNull() {
-		return
-	}
-
-	var planACL, stateACL types.String
-	if req.Plan.GetAttribute(ctx, path.Root("acl"), &planACL).HasError() ||
-		req.State.GetAttribute(ctx, path.Root("acl"), &stateACL).HasError() {
-		return
-	}
-
-	var planBucket, stateBucket types.String
-	if req.Plan.GetAttribute(ctx, path.Root("bucket"), &planBucket).HasError() ||
-		req.State.GetAttribute(ctx, path.Root("bucket"), &stateBucket).HasError() {
-		return
-	}
-
-	var planRegion, stateRegion types.String
-	if req.Plan.GetAttribute(ctx, path.Root("region"), &planRegion).HasError() ||
-		req.State.GetAttribute(ctx, path.Root("region"), &stateRegion).HasError() {
-		return
-	}
-
-	if shouldKeepBucketACLID(planACL, stateACL, planBucket, stateBucket, planRegion, stateRegion) {
-		resp.PlanValue = req.StateValue
-	}
-}
-
-// shouldKeepBucketACLID reports whether the resource ID can be carried over from
-// the prior state into the plan.
-func shouldKeepBucketACLID(
-	planACL, stateACL, planBucket, stateBucket, planRegion, stateRegion types.String,
-) bool {
-	if planACL.IsUnknown() || !planACL.Equal(stateACL) {
-		return false
-	}
-
-	if planBucket.IsUnknown() || planBucket.IsNull() ||
-		stateBucket.IsUnknown() || stateBucket.IsNull() {
-		return false
-	}
-
-	if locality.ExpandID(planBucket.ValueString()) != locality.ExpandID(stateBucket.ValueString()) {
-		return false
-	}
-
-	// region is Optional+Computed with UseStateForUnknown: when the config omits
-	// it, the raw plan value is unknown but it's correct behaviour and should not
-	// force new.
-	if !planRegion.IsUnknown() && !planRegion.IsNull() && !planRegion.Equal(stateRegion) {
-		return false
-	}
-
-	return true
 }
 
 // findBucketACL reads the bucket ACL and updates the given state with the result.
