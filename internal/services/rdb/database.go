@@ -160,7 +160,7 @@ func getDatabase(ctx context.Context, api *rdb.API, r scw.Region, instanceID, db
 	}
 
 	if len(res.Databases) == 0 {
-		return nil, fmt.Errorf("database %s not found", dbName)
+		return nil, &scw.ResourceNotFoundError{Resource: "rdb_database", ResourceID: dbName}
 	}
 
 	return res.Databases[0], nil

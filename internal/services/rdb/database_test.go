@@ -106,6 +106,80 @@ func TestAccDatabase_ManualDelete(t *testing.T) {
 	})
 }
 
+// TestAccDatabase_DeletedOutOfBand reproduces issue #4680: when the database is deleted
+// outside Terraform, the read must treat it as a 404 (removed from state) instead of
+// failing with "database <name> not found". After the out-of-band delete, the plan simply
+// wants to recreate the database rather than erroring on refresh.
+func TestAccDatabase_DeletedOutOfBand(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	latestEngineVersion := rdbchecks.GetLatestEngineVersion(tt, postgreSQLEngineName)
+
+	config := fmt.Sprintf(`
+		resource "scaleway_rdb_instance" "main" {
+			name          = "TestAccScalewayRdbDatabase_DeletedOutOfBand"
+			node_type     = "db-dev-s"
+			engine        = %q
+			is_ha_cluster = false
+			tags          = ["terraform-test", "scaleway_rdb_database", "out-of-band"]
+		}
+
+		resource "scaleway_rdb_database" "main" {
+			instance_id = scaleway_rdb_instance.main.id
+			name        = "foo"
+		}`, latestEngineVersion)
+
+	var databaseID string
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             rdbchecks.IsInstanceDestroyed(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				Check: resource.ComposeTestCheckFunc(
+					isDatabasePresent(tt, "scaleway_rdb_instance.main", "scaleway_rdb_database.main"),
+					func(state *terraform.State) error {
+						rs, ok := state.RootModule().Resources["scaleway_rdb_database.main"]
+						if !ok {
+							return errors.New("resource scaleway_rdb_database.main not found in state")
+						}
+
+						databaseID = rs.Primary.ID
+
+						return nil
+					},
+				),
+			},
+			{
+				PreConfig: func() {
+					region, instanceID, databaseName, err := rdb.ResourceRdbDatabaseParseID(databaseID)
+					if err != nil {
+						t.Fatalf("parsing database id %q: %s", databaseID, err)
+					}
+
+					api, _, _, err := rdb.NewAPIWithRegionAndID(tt.Meta, region.String()+"/"+instanceID)
+					if err != nil {
+						t.Fatalf("building rdb api: %s", err)
+					}
+
+					err = api.DeleteDatabase(&rdbSDK.DeleteDatabaseRequest{
+						Region:     region,
+						InstanceID: instanceID,
+						Name:       databaseName,
+					})
+					if err != nil {
+						t.Fatalf("deleting database out of band: %s", err)
+					}
+				},
+				Config:             config,
+				ExpectNonEmptyPlan: true,
+			},
+		},
+	})
+}
+
 func isDatabasePresent(tt *acctest.TestTools, instance string, database string) resource.TestCheckFunc {
 	return func(state *terraform.State) error {
 		instanceResource, ok := state.RootModule().Resources[instance]
