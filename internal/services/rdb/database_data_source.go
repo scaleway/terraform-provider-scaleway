@@ -56,8 +56,6 @@ func DataSourceDatabaseRead(ctx context.Context, d *schema.ResourceData, m any) 
 		return diags
 	}
 
-	// readDatabaseIntoState clears the ID when the database does not exist, which is the
-	// expected 404 behavior for the resource. A data source must instead fail explicitly.
 	if d.Id() == "" {
 		return diag.Errorf("database %s not found", dbName.(string))
 	}
