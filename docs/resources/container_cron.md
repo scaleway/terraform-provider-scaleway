@@ -71,8 +71,8 @@ The `scaleway_container_cron` resource exports certain attributes once the CRON 
 
 - `region` - (Optional, Computed, Defaults to [provider](../index.md#arguments-reference) `region`) The [region](../guides/regions_and_zones.md#regions)
   in which the CRON trigger is created.
-
 - `status` - The CRON status.
+- `srn` - The Scaleway Resource Name (SRN) of the cron trigger
 
 ## Import
 
