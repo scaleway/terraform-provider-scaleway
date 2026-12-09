@@ -65,6 +65,7 @@ resource "scaleway_vpc_object_storage_private_access" "main" {
 In addition to all arguments above, the following attributes are exported:
 
 - `id` - The ID of the Object Storage private access, in the `{region}/{vpc_id}` format.
+- `srn` - The Scaleway Resource Name (SRN) of the VPC
 
 ## Import
 
