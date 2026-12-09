@@ -246,6 +246,8 @@ To obtain a local-image UUID from a label, please use: ```scw marketplace local-
     - `volume_type` - (Optional) Volume type of root volume, can be `l_ssd` or `sbs_volume`, default value depends on server type
     - `delete_on_termination` - (Defaults to `true`) Forces deletion of the root volume on instance termination.
     - `sbs_iops` - (Optional) Choose IOPS of your sbs volume, has to be used with `sbs_volume` for root volume type.
+    - `tags` - (Optional) The tags associated with the root volume. Set an empty list to remove them; removing this argument keeps the current tags of the volume.
+      Do not set it when `volume_id` refers to a volume whose tags are managed by another resource.
 
 ~> **Important:** It is not possible to change `root_volume.size_in_gb` for local volumes (`l_ssd`). Changes to this field will recreate the server.
 It is possible to increase `root_volume.size_in_gb` for SBS volumes, but they cannot be resized down without recreating the server.
