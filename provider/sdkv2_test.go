@@ -10,9 +10,11 @@ import (
 	"github.com/scaleway/scaleway-sdk-go/scw"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/acctest"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
+	annotations_defaults "github.com/scaleway/terraform-provider-scaleway/v2/internal/services/annotations/defaults"
 	iamchecks "github.com/scaleway/terraform-provider-scaleway/v2/internal/services/iam/testfuncs"
 	instancechecks "github.com/scaleway/terraform-provider-scaleway/v2/internal/services/instance/testfuncs"
 	"github.com/scaleway/terraform-provider-scaleway/v2/provider"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -301,4 +303,100 @@ func TestSDKProvider_ResourceDescriptionNotEmpty(t *testing.T) {
 			t.Errorf("Description for resource %s is empty", name)
 		}
 	}
+}
+
+func TestSDKProvider_DefaultAnnotationsAppliedAttribute(t *testing.T) {
+	t.Parallel()
+
+	p := provider.SDKProvider(nil)()
+
+	// Iteration 2 rollout: SDKv2 resources that have not yet adopted the
+	// default_annotations_applied attribute. As a resource adopts the
+	// attribute, remove it from this list.
+	exceptions := []string{
+		"scaleway_account_project",
+		"scaleway_account_ssh_key",
+		"scaleway_apple_silicon_runner",
+		"scaleway_apple_silicon_server",
+		"scaleway_cockpit_alert_manager",
+		"scaleway_cockpit_exporter",
+		"scaleway_cockpit_source",
+		"scaleway_container",
+		"scaleway_container_domain",
+		"scaleway_container_namespace",
+		"scaleway_container_trigger",
+		"scaleway_datawarehouse_database",
+		"scaleway_datawarehouse_deployment",
+		"scaleway_datawarehouse_user",
+		"scaleway_function",
+		"scaleway_function_cron",
+		"scaleway_function_domain",
+		"scaleway_function_namespace",
+		"scaleway_function_trigger",
+		"scaleway_iam_api_key",
+		"scaleway_iam_application",
+		"scaleway_iam_group",
+		"scaleway_iam_policy",
+		"scaleway_iam_ssh_key",
+		"scaleway_iam_user",
+		"scaleway_instance_placement_group",
+		"scaleway_instance_private_nic",
+		"scaleway_instance_security_group",
+		"scaleway_instance_server",
+		"scaleway_instance_snapshot",
+		"scaleway_instance_volume",
+		"scaleway_interlink_link",
+		"scaleway_interlink_routing_policy",
+		"scaleway_ipam_ip",
+		"scaleway_k8s_cluster",
+		"scaleway_k8s_pool",
+		"scaleway_key_manager_key",
+		"scaleway_redis_cluster",
+		"scaleway_s2s_vpn_connection",
+		"scaleway_s2s_vpn_customer_gateway",
+		"scaleway_s2s_vpn_gateway",
+		"scaleway_s2s_vpn_routing_policy",
+		"scaleway_sdb_sql_database",
+		"scaleway_secret",
+		"scaleway_secret_version",
+		"scaleway_vpc",
+		"scaleway_vpc_connector",
+		"scaleway_vpc_gateway_network",
+		"scaleway_vpc_ingress_rule",
+		"scaleway_vpc_private_network",
+		"scaleway_vpc_public_gateway",
+		"scaleway_vpc_public_gateway_ip",
+		"scaleway_vpc_public_gateway_pat_rule",
+		"scaleway_vpc_route",
+	}
+
+	var missing, extra []string
+
+	for name, r := range p.ResourcesMap {
+		sm := r.SchemaMap()
+		srn, ok := sm["srn"]
+		srnComputed := ok && srn.Computed
+		_, hasAttr := sm[annotations_defaults.DefaultAnnotationsAppliedAttribute]
+
+		if srnComputed && !hasAttr && !slices.Contains(exceptions, name) {
+			missing = append(missing, name)
+		}
+
+		if !srnComputed && hasAttr {
+			extra = append(extra, name)
+		}
+	}
+
+	assert.Empty(t, missing, "resources with a computed srn are missing %s", annotations_defaults.DefaultAnnotationsAppliedAttribute)
+	assert.Empty(t, extra, "resources without a computed srn have %s", annotations_defaults.DefaultAnnotationsAppliedAttribute)
+
+	var dsExtra []string
+
+	for name, ds := range p.DataSourcesMap {
+		if _, ok := ds.SchemaMap()[annotations_defaults.DefaultAnnotationsAppliedAttribute]; ok {
+			dsExtra = append(dsExtra, name)
+		}
+	}
+
+	assert.Empty(t, dsExtra, "data sources have %s", annotations_defaults.DefaultAnnotationsAppliedAttribute)
 }

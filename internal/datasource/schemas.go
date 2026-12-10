@@ -40,6 +40,13 @@ func SchemaFromResourceSchema(rs map[string]*schema.Schema) map[string]*schema.S
 	ds := make(map[string]*schema.Schema, len(rs))
 
 	for k, v := range rs {
+		// default_annotations_applied is a resource-state attribute recording the
+		// applied bindings (see internal/services/annotations/defaults); data sources never
+		// populate it, so it must not leak into their schema.
+		if k == "default_annotations_applied" {
+			continue
+		}
+
 		dv := &schema.Schema{
 			Computed:    true,
 			ForceNew:    false,
