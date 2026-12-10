@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"testing"
+	"time"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	sdkterraform "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
@@ -171,6 +173,29 @@ func TestAccDatabase_DeletedOutOfBand(t *testing.T) {
 					})
 					if err != nil {
 						t.Fatalf("deleting database out of band: %s", err)
+					}
+
+					// DeleteDatabase is effectively synchronous, but poll until the database is
+					// actually gone so the following refresh is reliable even if the API defers
+					// the delete under load.
+					err = retry.RetryContext(tt.T.Context(), 5*time.Minute, func() *retry.RetryError {
+						res, errList := api.ListDatabases(&rdbSDK.ListDatabasesRequest{
+							Region:     region,
+							InstanceID: instanceID,
+							Name:       &databaseName,
+						})
+						if errList != nil {
+							return retry.NonRetryableError(errList)
+						}
+
+						if len(res.Databases) > 0 {
+							return retry.RetryableError(errors.New("database still present after delete"))
+						}
+
+						return nil
+					})
+					if err != nil {
+						t.Fatalf("waiting for database deletion: %s", err)
 					}
 				},
 				// Refresh only (no apply): the read must drop the deleted database from
