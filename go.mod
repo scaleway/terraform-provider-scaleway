@@ -33,7 +33,7 @@ require (
 	github.com/nats-io/jwt/v2 v2.8.3
 	github.com/nats-io/nats.go v1.55.0
 	github.com/robfig/cron/v3 v3.0.1
-	github.com/scaleway/scaleway-sdk-go v1.40.2-0.20261127111253-6b83debe6777
+	github.com/scaleway/scaleway-sdk-go v1.41.1-0.20261203103242-7c38d6fc4f3c
 	github.com/stretchr/testify v1.12.1
 	go.yaml.in/yaml/v4 v4.0.0
 	golang.org/x/crypto v0.59.0
