@@ -44,8 +44,3 @@ In addition to all above arguments, the following attributes are exported:
 
 - `id` - The regional ID of the statement, in the `{region}/{bucket}/{sid}` format.
 - `statement` - The policy statement document, as a JSON formatted string.
-
-<!--- Links, invisible in the final document --->
-
-[1]: https://www.scaleway.com/en/docs/object-storage/
-[2]: https://www.scaleway.com/en/docs/object-storage/api-cli/bucket-policy/
