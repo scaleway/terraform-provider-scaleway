@@ -907,85 +907,12 @@ func ResourceInstanceUpdate(ctx context.Context, d *schema.ResourceData, m any) 
 	////////////////////
 	// Endpoints
 	////////////////////
-
-	if d.HasChange("private_network") {
-		res, err := waitForInstance(ctx, mongodbAPI, region, ID, d.Timeout(schema.TimeoutUpdate))
-		if err != nil {
-			return diag.FromErr(err)
-		}
-
-		for _, e := range res.Endpoints {
-			if e.PrivateNetwork != nil {
-				err := mongodbAPI.DeleteEndpoint(
-					&mongodb.DeleteEndpointRequest{
-						EndpointID: e.ID, Region: region,
-					},
-					scw.WithContext(ctx))
-				if err != nil {
-					diag.FromErr(err)
-				}
-			}
-		}
-
-		_, err = waitForInstance(ctx, mongodbAPI, region, ID, d.Timeout(schema.TimeoutUpdate))
-		if err != nil {
-			return diag.FromErr(err)
-		}
-
-		var eps []*mongodb.EndpointSpec
-
-		if privateNetworkList, ok := d.GetOk("private_network"); ok {
-			privateNetworks := privateNetworkList.([]any)
-			if len(privateNetworks) > 0 {
-				pn := privateNetworks[0].(map[string]any)
-				privateNetworkID := locality.ExpandID(pn["pn_id"].(string))
-
-				if privateNetworkID != "" {
-					eps = append(eps, &mongodb.EndpointSpec{
-						PrivateNetwork: &mongodb.EndpointSpecPrivateNetworkDetails{
-							PrivateNetworkID: privateNetworkID,
-						},
-					})
-				}
-			}
-
-			if len(eps) != 0 {
-				_, err = mongodbAPI.CreateEndpoint(&mongodb.CreateEndpointRequest{
-					InstanceID: ID,
-					Endpoint:   eps[0],
-					Region:     region,
-				}, scw.WithContext(ctx))
-				if err != nil {
-					return diag.FromErr(err)
-				}
-			}
-		}
+	if diags := updatePrivateNetworkEndpoints(ctx, mongodbAPI, region, ID, d); diags.HasError() {
+		return diags
 	}
 
-	if d.HasChanges("public_exposition", "public_network") {
-		res, err := waitForInstance(ctx, mongodbAPI, region, ID, d.Timeout(schema.TimeoutUpdate))
-		if err != nil {
-			return diag.FromErr(err)
-		}
-
-		_, publicExists := flattenPublicNetwork(res.Endpoints)
-		wantPublic := d.Get("public_exposition").(bool)
-
-		switch {
-		case !wantPublic && publicExists:
-			if err := deletePublicEndpoints(ctx, mongodbAPI, region, res.Endpoints); err != nil {
-				return diag.FromErr(err)
-			}
-		case wantPublic && !publicExists:
-			_, err = mongodbAPI.CreateEndpoint(&mongodb.CreateEndpointRequest{
-				InstanceID: ID,
-				Endpoint:   &mongodb.EndpointSpec{PublicNetwork: &mongodb.EndpointSpecPublicNetworkDetails{}},
-				Region:     region,
-			}, scw.WithContext(ctx))
-			if err != nil {
-				return diag.FromErr(err)
-			}
-		}
+	if diags := updatePublicEndpoint(ctx, mongodbAPI, region, ID, d); diags.HasError() {
+		return diags
 	}
 
 	_, err = waitForInstance(ctx, mongodbAPI, region, ID, d.Timeout(schema.TimeoutCreate))
@@ -994,6 +921,94 @@ func ResourceInstanceUpdate(ctx context.Context, d *schema.ResourceData, m any) 
 	}
 
 	return append(diags, ResourceInstanceRead(ctx, d, m)...)
+}
+
+// updatePrivateNetworkEndpoints reconciles the private network endpoint on update: it deletes the
+// existing one and recreates it from the configured private_network block.
+func updatePrivateNetworkEndpoints(ctx context.Context, mongodbAPI *mongodb.API, region scw.Region, id string, d *schema.ResourceData) diag.Diagnostics {
+	if !d.HasChange("private_network") {
+		return nil
+	}
+
+	res, err := waitForInstance(ctx, mongodbAPI, region, id, d.Timeout(schema.TimeoutUpdate))
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	for _, e := range res.Endpoints {
+		if e.PrivateNetwork == nil {
+			continue
+		}
+
+		if err := mongodbAPI.DeleteEndpoint(&mongodb.DeleteEndpointRequest{EndpointID: e.ID, Region: region}, scw.WithContext(ctx)); err != nil {
+			return diag.FromErr(err)
+		}
+	}
+
+	if _, err := waitForInstance(ctx, mongodbAPI, region, id, d.Timeout(schema.TimeoutUpdate)); err != nil {
+		return diag.FromErr(err)
+	}
+
+	privateNetworkList, ok := d.GetOk("private_network")
+	if !ok {
+		return nil
+	}
+
+	privateNetworks := privateNetworkList.([]any)
+	if len(privateNetworks) == 0 {
+		return nil
+	}
+
+	pn := privateNetworks[0].(map[string]any)
+
+	privateNetworkID := locality.ExpandID(pn["pn_id"].(string))
+	if privateNetworkID == "" {
+		return nil
+	}
+
+	_, err = mongodbAPI.CreateEndpoint(&mongodb.CreateEndpointRequest{
+		InstanceID: id,
+		Endpoint:   &mongodb.EndpointSpec{PrivateNetwork: &mongodb.EndpointSpecPrivateNetworkDetails{PrivateNetworkID: privateNetworkID}},
+		Region:     region,
+	}, scw.WithContext(ctx))
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	return nil
+}
+
+// updatePublicEndpoint toggles the public endpoint on update based on public_exposition.
+func updatePublicEndpoint(ctx context.Context, mongodbAPI *mongodb.API, region scw.Region, id string, d *schema.ResourceData) diag.Diagnostics {
+	if !d.HasChanges("public_exposition", "public_network") {
+		return nil
+	}
+
+	res, err := waitForInstance(ctx, mongodbAPI, region, id, d.Timeout(schema.TimeoutUpdate))
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	_, publicExists := flattenPublicNetwork(res.Endpoints)
+	wantPublic := d.Get("public_exposition").(bool)
+
+	switch {
+	case !wantPublic && publicExists:
+		if err := deletePublicEndpoints(ctx, mongodbAPI, region, res.Endpoints); err != nil {
+			return diag.FromErr(err)
+		}
+	case wantPublic && !publicExists:
+		_, err := mongodbAPI.CreateEndpoint(&mongodb.CreateEndpointRequest{
+			InstanceID: id,
+			Endpoint:   &mongodb.EndpointSpec{PublicNetwork: &mongodb.EndpointSpecPublicNetworkDetails{}},
+			Region:     region,
+		}, scw.WithContext(ctx))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+	}
+
+	return nil
 }
 
 // deletePublicEndpoints removes every public (load balancer) endpoint of a MongoDB instance.
