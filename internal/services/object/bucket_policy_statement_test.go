@@ -581,6 +581,28 @@ func testAccCheckBucketPolicyStatementSids(
 	}
 }
 
+func bucketPolicyStatementActions(statement map[string]any) ([]string, error) {
+	switch rawActions := statement["Action"].(type) {
+	case string:
+		return []string{rawActions}, nil
+	case []any:
+		actions := make([]string, 0, len(rawActions))
+
+		for _, rawAction := range rawActions {
+			action, ok := rawAction.(string)
+			if !ok {
+				return nil, errors.New("contains a non-string action")
+			}
+
+			actions = append(actions, action)
+		}
+
+		return actions, nil
+	default:
+		return nil, errors.New("has no Action list")
+	}
+}
+
 func testAccCheckBucketPolicyStatementActions(
 	tt *acctest.TestTools,
 	bucketResource string,
@@ -598,24 +620,9 @@ func testAccCheckBucketPolicyStatementActions(
 			return fmt.Errorf("bucket policy statement %q not found", sid)
 		}
 
-		var actualActions []string
-
-		switch rawActions := statement["Action"].(type) {
-		case string:
-			actualActions = []string{rawActions}
-		case []any:
-			actualActions = make([]string, 0, len(rawActions))
-
-			for _, rawAction := range rawActions {
-				action, ok := rawAction.(string)
-				if !ok {
-					return fmt.Errorf("bucket policy statement %q contains a non-string action", sid)
-				}
-
-				actualActions = append(actualActions, action)
-			}
-		default:
-			return fmt.Errorf("bucket policy statement %q has no Action list", sid)
+		actualActions, err := bucketPolicyStatementActions(statement)
+		if err != nil {
+			return fmt.Errorf("bucket policy statement %q: %w", sid, err)
 		}
 
 		slices.Sort(actualActions)
