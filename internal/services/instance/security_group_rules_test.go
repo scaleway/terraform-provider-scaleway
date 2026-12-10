@@ -6,6 +6,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	instanceSDK "github.com/scaleway/scaleway-sdk-go/api/instance/v1"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/acctest"
+	instancechecks "github.com/scaleway/terraform-provider-scaleway/v2/internal/services/instance/testfuncs"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 	"github.com/stretchr/testify/require"
 )
@@ -33,6 +34,8 @@ func TestAccSecurityGroupRules_Basic(t *testing.T) {
 					isSecurityGroupPresent(tt, "scaleway_instance_security_group.sg01"),
 					resource.TestCheckResourceAttr("scaleway_instance_security_group_rules.sgrs01", "inbound_rule.#", "0"),
 					resource.TestCheckResourceAttr("scaleway_instance_security_group_rules.sgrs01", "outbound_rule.#", "0"),
+					resource.TestCheckResourceAttrWith("scaleway_instance_security_group_rules.sgrs01", "srn", acctest.CheckSRN("instance", "security-groups")),
+					instancechecks.CheckSecurityGroupBuiltSRNMatchesAPI(tt, "scaleway_instance_security_group_rules.sgrs01"),
 				),
 			},
 			{

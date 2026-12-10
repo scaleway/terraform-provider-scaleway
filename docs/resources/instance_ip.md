@@ -39,6 +39,7 @@ For example, for a server, the address will be listed in the "public_ips" or "pr
 - `reverse` - The reverse dns attached to this IP
 - `organization_id` - The organization ID the IP is associated with.
 - `tags` - The tags associated with the IP.
+- `srn` - The Scaleway Resource Name (SRN) of the IP.
 
 ## Import
 

@@ -197,7 +197,7 @@ func TestBuildSRN(t *testing.T) {
 			resourceType: "servers",
 			zone:         zone,
 			id:           id,
-			want:         "srn://instance.scaleway.com/zones/fr-par-1/servers/" + id,
+			want:         "srn://instance.scw.eu/zones/fr-par-1/servers/" + id,
 		},
 		{
 			name:         "scaleway_instance_volume",
@@ -205,7 +205,7 @@ func TestBuildSRN(t *testing.T) {
 			resourceType: "volumes",
 			zone:         zone,
 			id:           id,
-			want:         "srn://instance.scaleway.com/zones/fr-par-1/volumes/" + id,
+			want:         "srn://instance.scw.eu/zones/fr-par-1/volumes/" + id,
 		},
 		{
 			name:         "scaleway_instance_snapshot",
@@ -213,7 +213,7 @@ func TestBuildSRN(t *testing.T) {
 			resourceType: "snapshots",
 			zone:         zone,
 			id:           id,
-			want:         "srn://instance.scaleway.com/zones/fr-par-1/snapshots/" + id,
+			want:         "srn://instance.scw.eu/zones/fr-par-1/snapshots/" + id,
 		},
 		{
 			name:         "scaleway_instance_security_group",
@@ -221,7 +221,15 @@ func TestBuildSRN(t *testing.T) {
 			resourceType: "security-groups",
 			zone:         zone,
 			id:           id,
-			want:         "srn://instance.scaleway.com/zones/fr-par-1/security-groups/" + id,
+			want:         "srn://instance.scw.eu/zones/fr-par-1/security-groups/" + id,
+		},
+		{
+			name:         "scaleway_instance_ip",
+			product:      "ipam",
+			resourceType: "ips",
+			zone:         zone,
+			id:           id,
+			want:         "srn://ipam.scw.eu/zones/fr-par-1/ips/" + id,
 		},
 		{
 			name:         "server provided srn is preferred",
@@ -254,11 +262,11 @@ func TestBuildSRN(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			client := newTestClientWithMetadata(t, "scaleway.com")
+			client := newTestClientWithMetadata(t, "scw.eu")
 
-			got, err := instance.BuildSRN(client, tt.product, tt.resourceType, tt.zone, tt.id, tt.srn)
+			srn, err := instance.BuildSRN(client, tt.product, tt.resourceType, tt.zone, tt.id, tt.srn)
 			require.NoError(t, err)
-			assert.Equal(t, tt.want, got)
+			assert.Equal(t, tt.want, srn)
 		})
 	}
 }

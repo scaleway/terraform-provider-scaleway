@@ -12,6 +12,7 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/identity"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
 
@@ -59,6 +60,11 @@ func securityGroupRulesSchema() map[string]*schema.Schema {
 			Description: "Outbound rules for this set of security group rules",
 			Elem:        securityGroupRuleSchema(),
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the security group",
+		},
 	}
 }
 
@@ -77,7 +83,7 @@ func ResourceInstanceSecurityGroupRulesCreate(ctx context.Context, d *schema.Res
 	return ResourceInstanceSecurityGroupRulesUpdate(ctx, d, m)
 }
 
-func setSecurityGroupRulesState(ctx context.Context, d *schema.ResourceData, instanceAPI *instance.API, sg *instance.SecurityGroup) diag.Diagnostics {
+func setSecurityGroupRulesState(ctx context.Context, d *schema.ResourceData, instanceAPI *instance.API, sg *instance.SecurityGroup, m any) diag.Diagnostics {
 	_ = d.Set("security_group_id", zonal.NewID(sg.Zone, sg.ID).String())
 
 	inboundRules, outboundRules, err := getSecurityGroupRules(ctx, instanceAPI, sg.Zone, sg.ID, d)
@@ -93,6 +99,13 @@ func setSecurityGroupRulesState(ctx context.Context, d *schema.ResourceData, ins
 
 	_ = d.Set("inbound_rule", inboundRules)
 	_ = d.Set("outbound_rule", outboundRules)
+
+	srn, err := BuildSRN(meta.ExtractScwClient(m), "instance", "security-groups", sg.Zone, sg.ID, "")
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	_ = d.Set("srn", srn)
 
 	return nil
 }
@@ -118,7 +131,7 @@ func ResourceInstanceSecurityGroupRulesRead(ctx context.Context, d *schema.Resou
 		return diag.FromErr(err)
 	}
 
-	return setSecurityGroupRulesState(ctx, d, instanceAPI, sg.SecurityGroup)
+	return setSecurityGroupRulesState(ctx, d, instanceAPI, sg.SecurityGroup, m)
 }
 
 func ResourceInstanceSecurityGroupRulesUpdate(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {

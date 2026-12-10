@@ -15,6 +15,7 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/identity"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 )
 
 //go:embed descriptions/instance_ip_reverse_dns_resource.md
@@ -53,6 +54,11 @@ func ipReverseDNSSchema() map[string]*schema.Schema {
 			Type:        schema.TypeString,
 			Required:    true,
 			Description: "The reverse DNS for this IP",
+		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the IP",
 		},
 		"zone": zonal.Schema(),
 	}
@@ -97,10 +103,10 @@ func ResourceInstanceIPReverseDNSCreate(ctx context.Context, d *schema.ResourceD
 		}
 	}
 
-	return setIPReverseDNSState(ctx, instanceAPI, d, res.IP.Zone, res.IP.ID)
+	return setIPReverseDNSState(ctx, instanceAPI, d, res.IP.Zone, res.IP.ID, m)
 }
 
-func setIPReverseDNSState(ctx context.Context, api *instanceSDK.API, d *schema.ResourceData, zone scw.Zone, id string) diag.Diagnostics {
+func setIPReverseDNSState(ctx context.Context, api *instanceSDK.API, d *schema.ResourceData, zone scw.Zone, id string, m any) diag.Diagnostics {
 	res, err := api.GetIP(&instanceSDK.GetIPRequest{
 		IP:   id,
 		Zone: zone,
@@ -120,6 +126,17 @@ func setIPReverseDNSState(ctx context.Context, api *instanceSDK.API, d *schema.R
 	_ = d.Set("reverse", res.IP.Reverse)
 	_ = d.Set("ip_id", zonal.NewIDString(res.IP.Zone, res.IP.ID))
 
+	// instance/v1 does not return srn.
+	// IPs are present in both instance/v1 and IPAM with the same id, but will no longer be GETable
+	// in instance/v2alpha1 (they will only remain in the IPAM scope). This is why their SRN, as
+	// currently returned by IPAM API, is an IPAM SRN.
+	srn, err := BuildSRN(meta.ExtractScwClient(m), "ipam", "ips", res.IP.Zone, res.IP.ID, "")
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	_ = d.Set("srn", srn)
+
 	return nil
 }
 
@@ -134,7 +151,7 @@ func ResourceInstanceIPReverseDNSRead(ctx context.Context, d *schema.ResourceDat
 		return diag.FromErr(err)
 	}
 
-	return setIPReverseDNSState(ctx, instanceAPI, d, zone, ID)
+	return setIPReverseDNSState(ctx, instanceAPI, d, zone, ID, m)
 }
 
 func ResourceInstanceIPReverseDNSUpdate(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {

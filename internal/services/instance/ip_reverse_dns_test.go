@@ -53,6 +53,8 @@ func TestAccIPReverseDns_Basic(t *testing.T) {
 				`, testDNSZone),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("scaleway_instance_ip_reverse_dns.base", "reverse", testDNSZone),
+					resource.TestCheckResourceAttrWith("scaleway_instance_ip_reverse_dns.base", "srn", acctest.CheckSRN("ipam", "ips")),
+					instancechecks.CheckIPBuiltSRNMatchesAPI(tt, "scaleway_instance_ip_reverse_dns.base"),
 				),
 			},
 			{

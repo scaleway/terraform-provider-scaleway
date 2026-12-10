@@ -81,6 +81,7 @@ func TestAccServer_Basic(t *testing.T) {
 					}`,
 				Check: resource.ComposeTestCheckFunc(
 					instancechecks.IsServerPresent(tt, "scaleway_instance_server.base"),
+					instancechecks.CheckServerBuiltSRNMatchesAPI(tt, "scaleway_instance_server.base"),
 					arePrivateNICsPresent(tt, "scaleway_instance_server.base"),
 					resource.TestCheckResourceAttr("scaleway_instance_server.base", "name", "tf-acc-server-basic"),
 					resource.TestCheckResourceAttr("scaleway_instance_server.base", "type", "DEV1-S"),

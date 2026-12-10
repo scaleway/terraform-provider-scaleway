@@ -13,6 +13,7 @@ import (
 	"github.com/scaleway/scaleway-sdk-go/scw"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/httperrors"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/ipam"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
@@ -179,6 +180,11 @@ func serversSchema() map[string]*schema.Schema {
 						Description: "Whether the placement group policy respected or not",
 						Type:        schema.TypeBool,
 					},
+					"srn": {
+						Computed:    true,
+						Description: "The Scaleway Resource Name (SRN) of the server",
+						Type:        schema.TypeString,
+					},
 					"zone":            zonal.Schema(),
 					"organization_id": account.OrganizationIDSchema(),
 					"project_id":      account.ProjectIDSchema(),
@@ -244,6 +250,13 @@ func DataSourceInstanceServersRead(ctx context.Context, d *schema.ResourceData, 
 		rawServer["security_group_id"] = zonal.NewID(zone, server.SecurityGroup.ID).String()
 
 		rawServer["enable_dynamic_ip"] = server.DynamicIPRequired
+
+		srn, err := BuildSRN(meta.ExtractScwClient(m), "instance", "servers", server.Zone, server.ID, server.Srn)
+		if err != nil {
+			return diag.FromErr(err)
+		}
+
+		rawServer["srn"] = srn
 		rawServer["organization_id"] = server.Organization
 		rawServer["project_id"] = server.Project
 
