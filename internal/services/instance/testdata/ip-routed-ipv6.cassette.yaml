@@ -13,7 +13,7 @@ interactions:
             Content-Type:
                 - application/json
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.1; linux; amd64) terraform-provider/develop terraform/terraform-tests
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
         url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips
         method: POST
       response:
@@ -21,23 +21,29 @@ interactions:
         proto_major: 2
         proto_minor: 0
         content_length: 374
-        body: '{"ip": {"id": "0c265f34-84f7-42bf-937e-c8c5e704e559", "address": null, "prefix": "2001:bc8:711:4b81::/64", "reverse": null, "server": null, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "detached", "tags": [], "ipam_id": "0c265f34-84f7-42bf-937e-c8c5e704e559"}}'
+        body: '{"ip": {"id": "d25d70bd-1736-497a-909d-7c379d253c08", "address": null, "prefix": "2001:bc8:711:4e24::/64", "reverse": null, "server": null, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "detached", "tags": [], "ipam_id": "d25d70bd-1736-497a-909d-7c379d253c08"}}'
         headers:
             Content-Length:
                 - "374"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 30 Jul 2026 12:56:35 GMT
+                - Thu, 10 Dec 2026 19:28:09 GMT
             Location:
-                - https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/0c265f34-84f7-42bf-937e-c8c5e704e559
+                - https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d25d70bd-1736-497a-909d-7c379d253c08
             Server:
-                - Scaleway API Gateway (fr-par-3;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 5e81e4ce-6bdb-4c0a-ba0f-96c2d7aa004a
+                - 4ff11d38-7504-4b04-97e8-cdfd0af733fe
         status: 201 Created
         code: 201
-        duration: 535.885374ms
+        duration: 680.503355ms
     - id: 1
       request:
         proto: HTTP/1.1
@@ -47,29 +53,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.1; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/0c265f34-84f7-42bf-937e-c8c5e704e559
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/metadata
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 374
-        body: '{"ip": {"id": "0c265f34-84f7-42bf-937e-c8c5e704e559", "address": null, "prefix": "2001:bc8:711:4b81::/64", "reverse": null, "server": null, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "detached", "tags": [], "ipam_id": "0c265f34-84f7-42bf-937e-c8c5e704e559"}}'
+        content_length: 59
+        body: '{"platform":"external","partition":"scw","domain":"scw.eu"}'
         headers:
             Content-Length:
-                - "374"
+                - "59"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 30 Jul 2026 12:56:35 GMT
+                - Thu, 10 Dec 2026 19:28:09 GMT
             Server:
-                - Scaleway API Gateway (fr-par-3;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "47"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 48a7c889-c40f-4af2-bcc3-a6d1cae447e9
+                - dd3c1a97-70a9-47fa-b364-2f459298e08a
         status: 200 OK
         code: 200
-        duration: 270.252359ms
+        duration: 28.316877ms
     - id: 2
       request:
         proto: HTTP/1.1
@@ -79,29 +91,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.1; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/0c265f34-84f7-42bf-937e-c8c5e704e559
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d25d70bd-1736-497a-909d-7c379d253c08
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
         content_length: 374
-        body: '{"ip": {"id": "0c265f34-84f7-42bf-937e-c8c5e704e559", "address": null, "prefix": "2001:bc8:711:4b81::/64", "reverse": null, "server": null, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "detached", "tags": [], "ipam_id": "0c265f34-84f7-42bf-937e-c8c5e704e559"}}'
+        body: '{"ip": {"id": "d25d70bd-1736-497a-909d-7c379d253c08", "address": null, "prefix": "2001:bc8:711:4e24::/64", "reverse": null, "server": null, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "detached", "tags": [], "ipam_id": "d25d70bd-1736-497a-909d-7c379d253c08"}}'
         headers:
             Content-Length:
                 - "374"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 30 Jul 2026 12:56:35 GMT
+                - Thu, 10 Dec 2026 19:28:09 GMT
             Server:
-                - Scaleway API Gateway (fr-par-3;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "47"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 9d8ff29b-fd69-44e5-83f0-1392013116c1
+                - 996fe4dd-0100-440d-86ad-449fb4bc6cac
         status: 200 OK
         code: 200
-        duration: 73.257865ms
+        duration: 185.706751ms
     - id: 3
       request:
         proto: HTTP/1.1
@@ -111,29 +129,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.1; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/0c265f34-84f7-42bf-937e-c8c5e704e559
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d25d70bd-1736-497a-909d-7c379d253c08
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
         content_length: 374
-        body: '{"ip": {"id": "0c265f34-84f7-42bf-937e-c8c5e704e559", "address": null, "prefix": "2001:bc8:711:4b81::/64", "reverse": null, "server": null, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "detached", "tags": [], "ipam_id": "0c265f34-84f7-42bf-937e-c8c5e704e559"}}'
+        body: '{"ip": {"id": "d25d70bd-1736-497a-909d-7c379d253c08", "address": null, "prefix": "2001:bc8:711:4e24::/64", "reverse": null, "server": null, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "detached", "tags": [], "ipam_id": "d25d70bd-1736-497a-909d-7c379d253c08"}}'
         headers:
             Content-Length:
                 - "374"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 30 Jul 2026 12:56:36 GMT
+                - Thu, 10 Dec 2026 19:28:10 GMT
             Server:
-                - Scaleway API Gateway (fr-par-3;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 681f15bc-492c-4de6-a5e9-9837d26a2214
+                - 18d8b9e6-404a-4989-b14e-86a5e97de2de
         status: 200 OK
         code: 200
-        duration: 261.660288ms
+        duration: 336.201811ms
     - id: 4
       request:
         proto: HTTP/1.1
@@ -143,8 +167,46 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.1; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/0c265f34-84f7-42bf-937e-c8c5e704e559
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d25d70bd-1736-497a-909d-7c379d253c08
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 374
+        body: '{"ip": {"id": "d25d70bd-1736-497a-909d-7c379d253c08", "address": null, "prefix": "2001:bc8:711:4e24::/64", "reverse": null, "server": null, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "detached", "tags": [], "ipam_id": "d25d70bd-1736-497a-909d-7c379d253c08"}}'
+        headers:
+            Content-Length:
+                - "374"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 19:28:10 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 0e89743b-e78f-4935-9b1a-4639f62eb71e
+        status: 200 OK
+        code: 200
+        duration: 206.088827ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d25d70bd-1736-497a-909d-7c379d253c08
         method: DELETE
       response:
         proto: HTTP/2.0
@@ -156,15 +218,21 @@ interactions:
             Content-Type:
                 - application/json
             Date:
-                - Thu, 30 Jul 2026 12:56:36 GMT
+                - Thu, 10 Dec 2026 19:28:11 GMT
             Server:
-                - Scaleway API Gateway (fr-par-3;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - d9ba89b8-fbc2-4fa2-8cfd-61b906f918d4
+                - e49d6564-7edd-4c78-9fcd-2d7d2b637e49
         status: 204 No Content
         code: 204
-        duration: 176.124946ms
-    - id: 5
+        duration: 355.730301ms
+    - id: 6
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -173,26 +241,32 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.1; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/0c265f34-84f7-42bf-937e-c8c5e704e559
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d25d70bd-1736-497a-909d-7c379d253c08
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
         content_length: 139
-        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_ip", "resource_id": "0c265f34-84f7-42bf-937e-c8c5e704e559"}'
+        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_ip", "resource_id": "d25d70bd-1736-497a-909d-7c379d253c08"}'
         headers:
             Content-Length:
                 - "139"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 30 Jul 2026 12:56:36 GMT
+                - Thu, 10 Dec 2026 19:28:11 GMT
             Server:
-                - Scaleway API Gateway (fr-par-3;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - d5cbba2a-316f-41c9-a24e-297ad47df61d
+                - f9e2f8b0-ef6d-407e-bc39-2e258961aa3d
         status: 404 Not Found
         code: 404
-        duration: 57.716194ms
+        duration: 56.300692ms
