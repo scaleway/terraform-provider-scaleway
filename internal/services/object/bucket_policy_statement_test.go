@@ -333,7 +333,7 @@ func bucketPolicyStatementBucketOnlyConfig(bucketName string) string {
 func bucketPolicyStatementIdempotentConfig(bucketName string, readActions []string) string {
 	encodedActions, err := json.Marshal(readActions)
 	if err != nil {
-		panic(err)
+		return fmt.Sprintf("%v", err)
 	}
 
 	return fmt.Sprintf(
@@ -387,7 +387,7 @@ resource "scaleway_object_bucket_policy_statement" "at" {
 func bucketPolicyStatementSidWithAtConfig(bucketName string, actions []string) string {
 	encodedActions, err := json.Marshal(actions)
 	if err != nil {
-		panic(err)
+		return fmt.Sprintf("%v", err)
 	}
 
 	return fmt.Sprintf(
@@ -471,7 +471,7 @@ resource "scaleway_object_bucket_policy_statement" "write" {
 func bucketPolicyStatementConfig(bucketName string, readActions []string, withWrite bool) string {
 	actions, err := json.Marshal(readActions)
 	if err != nil {
-		panic(err)
+		return fmt.Sprintf("%v", err)
 	}
 
 	writeBlock := ""

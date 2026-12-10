@@ -69,7 +69,7 @@ func TestAccDataSourceObjectBucketPolicyStatement_Basic(t *testing.T) {
 func dataSourceBucketPolicyStatementConfig(bucketName string, actions []string) string {
 	encodedActions, err := json.Marshal(actions)
 	if err != nil {
-		panic(err)
+		return fmt.Sprintf("%v", err)
 	}
 
 	return fmt.Sprintf(`
