@@ -111,6 +111,38 @@ func (m localitySetPlanModifier) PlanModifySet(
 	resp.PlanValue = req.StateValue
 }
 
+// LocalityRemovePlanModifier suppresses the regional prefix.
+func LocalityRemovePlanModifier() planmodifier.String {
+	return localityRemovePlanModifier{}
+}
+
+type localityRemovePlanModifier struct{}
+
+func (m localityRemovePlanModifier) Description(_ context.Context) string {
+	return "Suppresses the regional prefix"
+}
+
+func (m localityRemovePlanModifier) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func (m localityRemovePlanModifier) PlanModifyString(
+	_ context.Context, req planmodifier.StringRequest, resp *planmodifier.StringResponse,
+) {
+	if req.StateValue.IsNull() {
+		return
+	}
+
+	if req.PlanValue.IsNull() {
+		return
+	}
+
+	planID := locality.ExpandID(req.PlanValue.ValueString())
+
+	resp.PlanValue = types.StringValue(planID)
+
+}
+
 // localityExtendedPlanModifer prevents changing the ID format when none of the ID
 // components (region, UUID, secondary UUID) changed for IDs with the format
 // `"{region}/{UUID}[/{secondary UUID}]"`. Contrarily to localityPlanModifier,
