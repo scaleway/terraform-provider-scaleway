@@ -21,6 +21,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/scaleway/scaleway-sdk-go/api/block/v1"
 	instanceSDK "github.com/scaleway/scaleway-sdk-go/api/instance/v1"
+	instanceV2 "github.com/scaleway/scaleway-sdk-go/api/instance/v2alpha1"
 	ipamAPI "github.com/scaleway/scaleway-sdk-go/api/ipam/v1"
 	"github.com/scaleway/scaleway-sdk-go/api/marketplace/v2"
 	product_catalog "github.com/scaleway/scaleway-sdk-go/api/product_catalog/v2alpha1"
@@ -344,6 +345,14 @@ func serverSchema() map[string]*schema.Schema {
 				},
 			},
 		},
+		"private_nic_ids": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type: schema.TypeString,
+			},
+			Description: "IDs of existing private NICs (scaleway_instance_private_nic) to attach to the server. They are attached before the server first boots, and detached without being deleted when removed from the list or when the server is destroyed",
+		},
 		"public_ips": {
 			Type:        schema.TypeList,
 			Optional:    true,
@@ -525,6 +534,11 @@ func ResourceInstanceServerCreate(ctx context.Context, d *schema.ResourceData, m
 		req.Image = new(imageUUID)
 	}
 
+	err = checkServerPrivateNICsBeforeCreate(ctx, d, m, api, zone)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
 	res, err := api.CreateServer(req, scw.WithContext(ctx))
 	if err != nil {
 		return diag.FromErr(err)
@@ -589,6 +603,62 @@ func ResourceInstanceServerCreate(ctx context.Context, d *schema.ResourceData, m
 		}
 	}
 
+	////
+	// Private Network
+	////
+	// Private network interfaces are created while the server is still stopped,
+	// so that they are present on first boot (DHCP, cloud-init networking).
+	if rawPNICs, ok := d.GetOk("private_network"); ok {
+		vpcAPI, err := vpc.NewAPI(m)
+		if err != nil {
+			return diag.FromErr(err)
+		}
+
+		pnRequest, err := preparePrivateNIC(ctx, rawPNICs, res.Server, vpcAPI)
+		if err != nil {
+			return diag.FromErr(err)
+		}
+		// compute attachment
+		for _, q := range pnRequest {
+			_, err := waitForServer(ctx, api.API, zone, res.Server.ID, d.Timeout(schema.TimeoutCreate))
+			if err != nil {
+				return diag.FromErr(err)
+			}
+
+			pn, err := api.InstanceV2API.CreatePrivateNetworkInterface(q, scw.WithContext(ctx))
+			if err != nil {
+				return diag.FromErr(err)
+			}
+
+			tflog.Debug(ctx, fmt.Sprintf("private network created (ID: %s, status: %s)", pn.ID, pn.Status))
+
+			pn, err = waitForPrivateNIC(ctx, api.InstanceV2API, zone, pn.ID, d.Timeout(schema.TimeoutCreate))
+			if err != nil {
+				return diag.FromErr(err)
+			}
+
+			if pn.Status != instanceV2.PrivateNetworkInterfaceStatusAvailable {
+				return diag.Errorf("private network interface %s on private network %s is in status %s, expected %s",
+					pn.ID, pn.PrivateNetworkID, pn.Status, instanceV2.PrivateNetworkInterfaceStatusAvailable)
+			}
+
+			err = waitForMACAddress(ctx, api.API, zone, res.Server.ID, pn.ID, d.Timeout(schema.TimeoutCreate))
+			if err != nil {
+				return diag.FromErr(err)
+			}
+		}
+	}
+
+	// Existing private NICs are attached while the server is still stopped, for the same reason.
+	// Zones and projects are checked before CreateServer.
+	if rawPNICIDs, ok := d.GetOk("private_nic_ids"); ok {
+		err = attachServerPrivateNICs(ctx, api.InstanceV2API, api.API, zone, res.Server.ID, res.Server.Project,
+			expandServerPrivateNICIDs(rawPNICIDs), d.Timeout(schema.TimeoutCreate))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+	}
+
 	targetState, err := serverStateExpand(d.Get("state").(string))
 	if err != nil {
 		return diag.FromErr(err)
@@ -618,45 +688,6 @@ func ResourceInstanceServerCreate(ctx context.Context, d *schema.ResourceData, m
 			}
 
 			_, err = waitForFilesystems(ctx, api.API, zone, res.Server.ID, DefaultInstanceServerWaitTimeout)
-			if err != nil {
-				return diag.FromErr(err)
-			}
-		}
-	}
-
-	////
-	// Private Network
-	////
-	if rawPNICs, ok := d.GetOk("private_network"); ok {
-		vpcAPI, err := vpc.NewAPI(m)
-		if err != nil {
-			return diag.FromErr(err)
-		}
-
-		pnRequest, err := preparePrivateNIC(ctx, rawPNICs, res.Server, vpcAPI)
-		if err != nil {
-			return diag.FromErr(err)
-		}
-		// compute attachment
-		for _, q := range pnRequest {
-			_, err := waitForServer(ctx, api.API, zone, res.Server.ID, d.Timeout(schema.TimeoutCreate))
-			if err != nil {
-				return diag.FromErr(err)
-			}
-
-			pn, err := api.InstanceV2API.CreatePrivateNetworkInterface(q, scw.WithContext(ctx))
-			if err != nil {
-				return diag.FromErr(err)
-			}
-
-			tflog.Debug(ctx, fmt.Sprintf("private network created (ID: %s, status: %s)", pn.ID, pn.Status))
-
-			_, err = waitForPrivateNIC(ctx, api.InstanceV2API, zone, pn.ID, d.Timeout(schema.TimeoutCreate))
-			if err != nil {
-				return diag.FromErr(err)
-			}
-
-			err = waitForMACAddress(ctx, api.API, zone, res.Server.ID, pn.ID, d.Timeout(schema.TimeoutCreate))
 			if err != nil {
 				return diag.FromErr(err)
 			}
@@ -878,6 +909,15 @@ You can check the full list of compatible server types:
 	for _, nic := range ph.privateNICsMap {
 		privateNICIDs = append(privateNICIDs, nic.ID)
 	}
+
+	// Each listed private NIC is read by ID: the handler map is keyed by private network
+	// and filtered on the server project.
+	attachedPrivateNICs, err := attachedServerPrivateNICs(ctx, api.InstanceV2API, zone, id, d.Get("private_nic_ids"))
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	_ = d.Set("private_nic_ids", flattenServerPrivateNICIDs(d.Get("private_nic_ids"), attachedPrivateNICs))
 
 	// Read server's private IPs if possible
 	allPrivateIPs := []map[string]any(nil)
@@ -1172,6 +1212,13 @@ func ResourceInstanceServerUpdate(ctx context.Context, d *schema.ResourceData, m
 			}
 		}
 	}
+
+	if d.HasChange("private_nic_ids") {
+		err = updateServerPrivateNICIDs(ctx, d, api, zone, id)
+		if err != nil {
+			return diag.FromErr(err)
+		}
+	}
 	////
 	// Apply changes
 	////
@@ -1278,6 +1325,15 @@ func ResourceInstanceServerDelete(ctx context.Context, d *schema.ResourceData, m
 			if err != nil {
 				return diag.FromErr(err)
 			}
+		}
+	}
+
+	// Detach private NICs listed in private_nic_ids without deleting them:
+	// terminating the server deletes the private NICs still attached to it.
+	if raw, ok := d.GetOk("private_nic_ids"); ok {
+		err = detachServerPrivateNICsBeforeDelete(ctx, api, zone, id, expandServerPrivateNICIDs(raw), d.Timeout(schema.TimeoutDelete))
+		if err != nil {
+			return diag.FromErr(err)
 		}
 	}
 
