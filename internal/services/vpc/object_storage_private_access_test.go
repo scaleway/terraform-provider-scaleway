@@ -46,6 +46,7 @@ func TestAccVPCObjectStoragePrivateAccess_Basic(t *testing.T) {
 				`,
 				Check: resource.ComposeTestCheckFunc(
 					isObjectStoragePrivateAccessPresent(tt, "scaleway_vpc_object_storage_private_access.main"),
+					resource.TestCheckResourceAttrWith("scaleway_vpc_object_storage_private_access.main", "srn", acctest.CheckSRN("vpc", "vpcs")),
 					resource.TestCheckResourceAttrPair(
 						"scaleway_vpc_object_storage_private_access.main", "vpc_id",
 						"scaleway_vpc.main", "id",

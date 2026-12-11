@@ -77,3 +77,4 @@ In addition to all arguments above, the following attributes are exported:
     - `description` - The description of the route.
     - `nexthop_ip` - The IP of the route's next hop.
     - `nexthop_name` - The name of the route's next hop.
+    - `srn` - The Scaleway Resource Name (SRN) of the route

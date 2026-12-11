@@ -45,6 +45,7 @@ type objectStoragePrivateAccessResourceModel struct {
 	Region            types.String `tfsdk:"region"`
 	VpcID             types.String `tfsdk:"vpc_id"`
 	PrivateNetworkIDs types.Set    `tfsdk:"private_network_ids"`
+	Srn               types.String `tfsdk:"srn"`
 }
 
 //go:embed descriptions/object_storage_private_access_resource.md
@@ -84,6 +85,13 @@ func (r *ObjectStoragePrivateAccessResource) Schema(_ context.Context, _ resourc
 				},
 				Validators: []validator.String{
 					verify.IsStringUUIDOrUUIDWithRegion(),
+				},
+			},
+			"srn": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: "The Scaleway Resource Name (SRN) of the VPC",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"private_network_ids": schema.SetAttribute{
@@ -442,6 +450,7 @@ func (r *ObjectStoragePrivateAccessResource) readObjectStoragePrivateAccess(ctx 
 	current.ID = types.StringValue(regional.NewIDString(region, vpcID))
 	current.Region = types.StringValue(region.String())
 	current.PrivateNetworkIDs = privateNetworkIDs
+	current.Srn = types.StringValue(res.Srn)
 
 	if current.VpcID.IsNull() || current.VpcID.IsUnknown() || locality.ExpandID(current.VpcID.ValueString()) != vpcID {
 		current.VpcID = types.StringValue(regional.NewIDString(region, vpcID))

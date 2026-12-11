@@ -126,6 +126,11 @@ func routesSchema() map[string]*schema.Schema {
 						Type:        schema.TypeString,
 						Description: "The resource type of the route's next hop",
 					},
+					"srn": {
+						Computed:    true,
+						Type:        schema.TypeString,
+						Description: "The Scaleway Resource Name (SRN) of the route",
+					},
 					"region": regional.Schema(),
 				},
 			},
@@ -186,6 +191,10 @@ func DataSourceRoutesRead(ctx context.Context, d *schema.ResourceData, m any) di
 		rawRoute["nexthop_ip"] = types.FlattenIPPtr(route.NexthopIP)
 		rawRoute["nexthop_name"] = types.FlattenStringPtr(route.NexthopName)
 		rawRoute["nexthop_resource_type"] = route.NexthopResourceType.String()
+
+		if route.Route != nil {
+			rawRoute["srn"] = route.Route.Srn
+		}
 
 		routes = append(routes, rawRoute)
 	}
