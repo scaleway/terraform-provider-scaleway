@@ -192,7 +192,9 @@ func resourceDomainZoneRead(ctx context.Context, d *schema.ResourceData, m any) 
 	}
 
 	if len(zones.DNSZones) == 0 {
-		return diag.FromErr(fmt.Errorf("no zone found with the name %s", d.Id()))
+		d.SetId("")
+
+		return nil
 	}
 
 	if len(zones.DNSZones) > 1 {
