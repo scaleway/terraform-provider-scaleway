@@ -229,6 +229,13 @@ func frontendSchema() map[string]*schema.Schema {
 			Default:       false,
 			ConflictsWith: []string{"acl"},
 		},
+		"external_certificates": {
+			Type:          schema.TypeBool,
+			Description:   "This boolean determines if certificates should be managed externally through the 'lb_frontend_certificate' resource. If set to `true`, `certificate_ids` attribute cannot be set directly in the lb frontend",
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"certificate_ids"},
+		},
 		"enable_http3": {
 			Type:        schema.TypeBool,
 			Description: "Activates HTTP/3 protocol",
@@ -370,7 +377,8 @@ func resourceLbFrontendRead(ctx context.Context, d *schema.ResourceData, m any) 
 		acls = resACL.ACLs
 	}
 
-	diags := setFrontendState(d, frontend, zone, acls, d.Get("external_acls").(bool))
+	diags := setFrontendState(d, frontend, zone, acls, d.Get("external_acls").(bool), d.Get("external_certificates").(bool))
+	_ = d.Set("external_certificates", d.Get("external_certificates"))
 
 	err = identity.SetZonalIdentity(d, frontend.LB.Zone, frontend.ID)
 	if err != nil {
@@ -380,7 +388,7 @@ func resourceLbFrontendRead(ctx context.Context, d *schema.ResourceData, m any) 
 	return diags
 }
 
-func setFrontendState(d *schema.ResourceData, frontend *lbSDK.Frontend, zone scw.Zone, acls []*lbSDK.ACL, externalACLs bool) diag.Diagnostics {
+func setFrontendState(d *schema.ResourceData, frontend *lbSDK.Frontend, zone scw.Zone, acls []*lbSDK.ACL, externalACLs bool, externalCertificates bool) diag.Diagnostics {
 	_ = d.Set("lb_id", zonal.NewIDString(zone, frontend.LB.ID))
 	_ = d.Set("backend_id", zonal.NewIDString(zone, frontend.Backend.ID))
 	_ = d.Set("name", frontend.Name)
@@ -398,7 +406,7 @@ func setFrontendState(d *schema.ResourceData, frontend *lbSDK.Frontend, zone scw
 		_ = d.Set("certificate_id", "")
 	}
 
-	if len(frontend.CertificateIDs) > 0 {
+	if !externalCertificates && len(frontend.CertificateIDs) > 0 {
 		_ = d.Set("certificate_ids", types.FlattenSliceIDs(frontend.CertificateIDs, zone))
 	}
 
@@ -547,6 +555,22 @@ func resourceLbFrontendUpdate(ctx context.Context, d *schema.ResourceData, m any
 		EnableHTTP3:         d.Get("enable_http3").(bool),
 		ConnectionRateLimit: types.ExpandUint32Ptr(d.Get("connection_rate_limit")),
 		EnableAccessLogs:    types.ExpandBoolPtr(d.Get("enable_access_logs")),
+	}
+
+	if d.Get("external_certificates").(bool) {
+		// keep the certificates bound through lb_frontend_certificate resources
+		unlock := lockFrontend(ID)
+		defer unlock()
+
+		frontend, err := lbAPI.GetFrontend(&lbSDK.ZonedAPIGetFrontendRequest{
+			Zone:       zone,
+			FrontendID: ID,
+		}, scw.WithContext(ctx))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+
+		req.CertificateIDs = &frontend.CertificateIDs
 	}
 
 	_, err = lbAPI.UpdateFrontend(req, scw.WithContext(ctx))
