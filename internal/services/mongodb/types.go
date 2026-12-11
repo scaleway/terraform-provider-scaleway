@@ -1,6 +1,7 @@
 package mongodb
 
 import (
+	"strconv"
 	"strings"
 
 	mongodb "github.com/scaleway/scaleway-sdk-go/api/mongodb/v1"
@@ -24,6 +25,21 @@ func flattenPublicNetwork(endpoints []*mongodb.Endpoint) (any, bool) {
 	}
 
 	return publicFlat, len(publicFlat) != 0
+}
+
+// flattenPublicEndpoint flattens the public (load balancer) endpoint of an instance
+func flattenPublicEndpoint(endpoints []*mongodb.Endpoint) map[string]any {
+	for _, endpoint := range endpoints {
+		if endpoint.PublicNetwork != nil {
+			return map[string]any{
+				"id":         endpoint.ID,
+				"dns_record": endpoint.DNSRecord,
+				"port":       strconv.Itoa(int(endpoint.Port)),
+			}
+		}
+	}
+
+	return nil
 }
 
 func flattenPrivateNetwork(endpoints []*mongodb.Endpoint) (any, bool) {
