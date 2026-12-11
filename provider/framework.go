@@ -289,6 +289,7 @@ func (p *ScalewayProvider) Resources(_ context.Context) []func() resource.Resour
 		instance.NewTemplateResource,
 		jobs.NewTriggerResource,
 		keymanager.NewKeyMaterialResource,
+		lb.NewFrontendCertificateResource,
 		mailbox.NewAliasResource,
 		mailbox.NewDomainResource,
 		mailbox.NewForwardingResource,

@@ -181,6 +181,9 @@ The following arguments are supported:
 - `external_acls` - (Defaults to `false`) A boolean to specify whether to use [lb_acl](../resources/lb_acl.md).
   If `external_acls` is set to `true`, `acl` can not be set directly in the Load Balancer frontend.
 
+- `external_certificates` - (Defaults to `false`) A boolean to specify whether to use [lb_frontend_certificate](../resources/lb_frontend_certificate.md).
+  If `external_certificates` is set to `true`, `certificate_ids` can not be set directly in the Load Balancer frontend, and certificates bound outside of this resource are preserved on update.
+
 ## acl
 
 - `name` - (Optional) The ACL name. If not provided it will be randomly generated.
