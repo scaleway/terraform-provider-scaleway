@@ -53,6 +53,11 @@ func ipReverseDNSSchema() map[string]*schema.Schema {
 			Required:    true,
 			Description: "The reverse DNS for this IP",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the IP",
+		},
 		"zone": zonal.Schema(),
 	}
 }
@@ -132,6 +137,7 @@ func setIPReverseDNSState(d *schema.ResourceData, ip *vpcgw.IP) diag.Diagnostics
 	_ = d.Set("zone", ip.Zone.String())
 	_ = d.Set("reverse", ip.Reverse)
 	_ = d.Set("gateway_ip_id", zonal.NewID(ip.Zone, ip.ID).String())
+	_ = d.Set("srn", ip.Srn)
 
 	return nil
 }
