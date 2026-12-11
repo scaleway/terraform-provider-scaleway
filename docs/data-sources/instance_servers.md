@@ -61,3 +61,4 @@ In addition to all above arguments, the following attributes are exported:
     - `placement_group_id` - The [placement group](https://developers.scaleway.com/en/products/instance/api/#placement-groups-d8f653) the server is attached to.
     - `organization_id` - The organization ID the server is associated with.
     - `project_id` - The ID of the project the server is associated with.
+    - `srn` - The Scaleway Resource Name (SRN) of the server.
