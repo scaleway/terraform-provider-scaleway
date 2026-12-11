@@ -57,6 +57,11 @@ func ipReverseDNSSchema() map[string]*schema.Schema {
 			Description:  "The IP corresponding to the hostname",
 			ValidateFunc: validation.IsIPAddress,
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the IP",
+		},
 		"region": regional.Schema(),
 	}
 }
@@ -130,6 +135,7 @@ func ResourceIPAMIPReverseDNSRead(ctx context.Context, d *schema.ResourceData, m
 		}
 	}
 
+	_ = d.Set("srn", res.Srn)
 	_ = d.Set("region", region)
 
 	return nil

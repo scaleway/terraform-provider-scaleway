@@ -158,6 +158,11 @@ func ipsDataSourceSchema() map[string]*schema.Schema {
 					"region":     regional.ComputedSchema(),
 					"zone":       zonal.ComputedSchema(),
 					"project_id": account.ProjectIDSchema(),
+					"srn": {
+						Computed:    true,
+						Description: "The Scaleway Resource Name (SRN) of the IP",
+						Type:        schema.TypeString,
+					},
 				},
 			},
 		},
@@ -224,6 +229,7 @@ func DataSourceIPAMIPsRead(ctx context.Context, d *schema.ResourceData, m any) d
 		rawIP["updated_at"] = types.FlattenTime(ip.UpdatedAt)
 		rawIP["region"] = ip.Region.String()
 		rawIP["project_id"] = ip.ProjectID
+		rawIP["srn"] = ip.Srn
 
 		if ip.Zone != nil {
 			rawIP["zone"] = ip.Zone.String()
