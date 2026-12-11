@@ -57,7 +57,7 @@ func (d *BucketACLDataSource) Schema(_ context.Context, _ datasource.SchemaReque
 				Required:    true,
 				Description: "The bucket's name or regional ID.",
 			},
-			"region": regional.SchemaAttributeComputed("The region the resource is attached to"),
+			"region": regional.SchemaAttributeComputed("The region the bucket acl is attached to"),
 			"project_id": schema.StringAttribute{
 				Optional:    true,
 				Computed:    true,
