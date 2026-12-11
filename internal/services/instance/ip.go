@@ -11,6 +11,7 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/httperrors"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/identity"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
@@ -76,6 +77,11 @@ func ipSchema() map[string]*schema.Schema {
 			Optional:    true,
 			Description: "The tags associated with the ip",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the IP",
+		},
 		"zone":            zonal.Schema(),
 		"organization_id": account.OrganizationIDSchema(),
 		"project_id":      account.ProjectIDSchema(),
@@ -124,7 +130,7 @@ func ResourceInstanceIPCreate(ctx context.Context, d *schema.ResourceData, m any
 		return diag.FromErr(err)
 	}
 
-	return setIPState(d, res.IP)
+	return setIPState(d, res.IP, m)
 }
 
 func ResourceInstanceIPUpdate(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {
@@ -150,7 +156,7 @@ func ResourceInstanceIPUpdate(ctx context.Context, d *schema.ResourceData, m any
 	return ResourceInstanceIPRead(ctx, d, m)
 }
 
-func setIPState(d *schema.ResourceData, ip *instanceSDK.IP) diag.Diagnostics {
+func setIPState(d *schema.ResourceData, ip *instanceSDK.IP, m any) diag.Diagnostics {
 	address := ip.Address.String()
 
 	prefix := ip.Prefix.String()
@@ -182,6 +188,17 @@ func setIPState(d *schema.ResourceData, ip *instanceSDK.IP) diag.Diagnostics {
 		_ = d.Set("server_id", "")
 	}
 
+	// instance/v1 does not return srn.
+	// IPs are present in both instance/v1 and IPAM with the same id, but will no longer be GETable
+	// in instance/v2alpha1 (they will only remain in the IPAM scope). This is why their SRN, as
+	// currently returned by IPAM API, is an IPAM SRN.
+	srn, err := BuildSRN(meta.ExtractScwClient(m), "ipam", "ips", ip.Zone, ip.ID, "")
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	_ = d.Set("srn", srn)
+
 	return nil
 }
 
@@ -211,7 +228,7 @@ func ResourceInstanceIPRead(ctx context.Context, d *schema.ResourceData, m any) 
 		return diag.FromErr(err)
 	}
 
-	return setIPState(d, res.IP)
+	return setIPState(d, res.IP, m)
 }
 
 func ResourceInstanceIPDelete(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {

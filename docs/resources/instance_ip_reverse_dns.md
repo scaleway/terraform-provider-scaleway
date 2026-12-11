@@ -45,6 +45,8 @@ In addition to all arguments above, the following attributes are exported:
 
 ~> **Important:** Instance IPs' IDs are [zoned](../guides/regions_and_zones.md#resource-ids), which means they are of the form `{zone}/{id}`, e.g. `fr-par-1/11111111-1111-1111-1111-111111111111`
 
+- `srn` - The Scaleway Resource Name (SRN) of the IP.
+
 ## Import
 
 IPs reverse DNS can be imported using the `{zone}/{id}`, e.g.

@@ -111,6 +111,10 @@ func TestAccDataSourceServers_Basic(t *testing.T) {
 					`, project.ID, zone),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet("data.scaleway_instance_servers.servers_by_tag", "servers.0.id"),
+					resource.TestCheckResourceAttrWith("data.scaleway_instance_servers.servers_by_tag", "servers.0.srn", acctest.CheckSRN("instance", "servers")),
+					resource.TestCheckResourceAttrWith("data.scaleway_instance_servers.servers_by_tag", "servers.1.srn", acctest.CheckSRN("instance", "servers")),
+					instancechecks.CheckServersDataBuiltSRNMatchesAPI(tt, "data.scaleway_instance_servers.servers_by_tag", 0),
+					instancechecks.CheckServersDataBuiltSRNMatchesAPI(tt, "data.scaleway_instance_servers.servers_by_tag", 1),
 					resource.TestCheckResourceAttrSet("data.scaleway_instance_servers.servers_by_tag", "servers.1.id"),
 					// public_ips must be a list (not null) even when empty - a schema mismatch
 					// between flattenServerPublicIPs fields and the declared schema caused the plugin to crash.
