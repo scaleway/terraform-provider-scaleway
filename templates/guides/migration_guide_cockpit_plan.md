@@ -190,10 +190,10 @@ output "endpoints" {
 
 ### Import a Cockpit Source
 
-To import an existing `scaleway_cockpit_source` resource:
+To import an existing `scaleway_cockpit_source` resource, use its ID in the `{region}/{source-id}` format. Note that the source ID is the ID of the data source itself, not the `project_id`:
 
 ```bash
-terraform import scaleway_cockpit_source.main fr-par/11111111-1111-1111-1111-111111111111
+terraform import scaleway_cockpit_source.main fr-par/22222222-2222-2222-2222-222222222222
 ```
 
 ### Grafana Data Source
