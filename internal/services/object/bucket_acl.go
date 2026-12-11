@@ -57,13 +57,13 @@ type BucketACLResource struct {
 }
 
 type bucketACLResourceModel struct {
-	ID                  types.String             `tfsdk:"id"`
-	Bucket              regional.RegionalIDValue `tfsdk:"bucket"`
-	Region              types.String             `tfsdk:"region"`
-	ProjectID           types.String             `tfsdk:"project_id"`
-	ACL                 types.String             `tfsdk:"acl"`
-	ExpectedBucketOwner types.String             `tfsdk:"expected_bucket_owner"`
-	AccessControlPolicy types.List               `tfsdk:"access_control_policy"`
+	ID                  types.String `tfsdk:"id"`
+	Bucket              types.String `tfsdk:"bucket"`
+	Region              types.String `tfsdk:"region"`
+	ProjectID           types.String `tfsdk:"project_id"`
+	ACL                 types.String `tfsdk:"acl"`
+	ExpectedBucketOwner types.String `tfsdk:"expected_bucket_owner"`
+	AccessControlPolicy types.List   `tfsdk:"access_control_policy"`
 }
 
 type bucketACLAccessControlPolicyModel struct {
@@ -133,7 +133,7 @@ func (r *BucketACLResource) Metadata(_ context.Context, req resource.MetadataReq
 func (r *BucketACLResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: bucketACLResourceDescription,
-		Description:         bucketACLResourceDescription,
+		Description:         bucketACLResourceDescription, // Required for "TestProviderResourceDescriptionsAreNotEmpty"
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:    true,
@@ -143,16 +143,13 @@ func (r *BucketACLResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 				},
 			},
 			"bucket": schema.StringAttribute{
-				CustomType:  regional.RegionalIDType{},
 				Required:    true,
-				Computed:    true,
 				Description: "The bucket's name or regional ID.",
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 127),
 				},
 				PlanModifiers: []planmodifier.String{
 					regional.LocalityPlanModifier(),
-					regional.LocalityRemovePlanModifier(),
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
@@ -433,7 +430,7 @@ func (r *BucketACLResource) Create(ctx context.Context, req resource.CreateReque
 
 	plan.ID = types.StringValue(bucketACLCreateResourceID(region, bucket, acl))
 
-	_, bucketName, found, diags := r.findBucketACL(ctx, &plan, true)
+	_, _, found, diags := r.findBucketACL(ctx, &plan, true)
 	resp.Diagnostics.Append(diags...)
 
 	if resp.Diagnostics.HasError() {
@@ -449,7 +446,6 @@ func (r *BucketACLResource) Create(ctx context.Context, req resource.CreateReque
 		return
 	}
 
-	plan.Bucket = regional.NewRegionalIDValue(bucketName)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
@@ -461,7 +457,7 @@ func (r *BucketACLResource) Read(ctx context.Context, req resource.ReadRequest, 
 		return
 	}
 
-	_, bucketName, found, diags := r.findBucketACL(ctx, &state, false)
+	region, bucketName, found, diags := r.findBucketACL(ctx, &state, false)
 	resp.Diagnostics.Append(diags...)
 
 	if resp.Diagnostics.HasError() {
@@ -474,7 +470,10 @@ func (r *BucketACLResource) Read(ctx context.Context, req resource.ReadRequest, 
 		return
 	}
 
-	state.Bucket = regional.NewRegionalIDValue(bucketName)
+	// The bucket attribute keeps the value from the configuration during create
+	// and update; reads normalize it to a regional ID.
+	state.Bucket = types.StringValue(regional.NewIDString(scw.Region(region), bucketName))
+
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
