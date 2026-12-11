@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	dataorchestratorSDK "github.com/scaleway/scaleway-sdk-go/api/dataorchestrator/v1alpha2"
 	"github.com/scaleway/scaleway-sdk-go/scw"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/httperrors"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
@@ -28,6 +29,9 @@ var workflowResumeActionDescription string
 //go:embed descriptions/workflow_terminate_action.md
 var workflowTerminateActionDescription string
 
+//go:embed descriptions/workflow_run_delete_action.md
+var workflowRunDeleteActionDescription string
+
 var (
 	_ action.Action              = (*StartWorkflowAction)(nil)
 	_ action.ActionWithConfigure = (*StartWorkflowAction)(nil)
@@ -37,6 +41,8 @@ var (
 	_ action.ActionWithConfigure = (*ResumeWorkflowRunAction)(nil)
 	_ action.Action              = (*TerminateWorkflowRunAction)(nil)
 	_ action.ActionWithConfigure = (*TerminateWorkflowRunAction)(nil)
+	_ action.Action              = (*DeleteWorkflowRunAction)(nil)
+	_ action.ActionWithConfigure = (*DeleteWorkflowRunAction)(nil)
 )
 
 type workflowActionAPI struct {
@@ -337,6 +343,57 @@ func (a *TerminateWorkflowRunAction) Invoke(ctx context.Context, req action.Invo
 		}, scw.WithContext(ctx))
 
 		return err
+	})
+}
+
+// DeleteWorkflowRunAction deletes a workflow run record.
+type DeleteWorkflowRunAction struct {
+	workflowActionAPI
+}
+
+func NewDeleteWorkflowRunAction() action.Action {
+	return &DeleteWorkflowRunAction{}
+}
+
+func (a *DeleteWorkflowRunAction) Configure(ctx context.Context, req action.ConfigureRequest, resp *action.ConfigureResponse) {
+	a.configure(ctx, req, resp)
+}
+
+func (a *DeleteWorkflowRunAction) Metadata(_ context.Context, req action.MetadataRequest, resp *action.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + "_dataorchestrator_workflow_run_delete"
+}
+
+func (a *DeleteWorkflowRunAction) Schema(_ context.Context, _ action.SchemaRequest, resp *action.SchemaResponse) {
+	resp.Schema = schema.Schema{
+		MarkdownDescription: workflowRunDeleteActionDescription,
+		Description:         workflowRunDeleteActionDescription,
+		Attributes: map[string]schema.Attribute{
+			"workflow_run_id": schema.StringAttribute{
+				Required:    true,
+				Description: "ID of the workflow run to delete.",
+				Validators: []validator.String{
+					verify.IsStringUUIDOrUUIDWithRegion(),
+				},
+			},
+			"region": schema.StringAttribute{
+				Optional:    true,
+				Description: "Region of the workflow run. If unset, derived from a regional ID or the provider default region.",
+			},
+		},
+	}
+}
+
+func (a *DeleteWorkflowRunAction) Invoke(ctx context.Context, req action.InvokeRequest, resp *action.InvokeResponse) {
+	invokeWorkflowRunControl(ctx, req, resp, a.api, a.meta, "delete", func(region scw.Region, runID string) error {
+		err := a.api.DeleteWorkflowRun(&dataorchestratorSDK.DeleteWorkflowRunRequest{
+			Region:        region,
+			WorkflowRunID: runID,
+		}, scw.WithContext(ctx))
+		if err != nil && !httperrors.Is404(err) {
+			return err
+		}
+
+		return nil
 	})
 }
 

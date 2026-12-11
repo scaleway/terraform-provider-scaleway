@@ -32,8 +32,8 @@ The following arguments are supported:
 - `cron_schedule` - (Optional) Cron schedule of the workflow.
     - `schedule` - (Required) UNIX cron expression.
     - `timezone_identifier` - (Required) Canonical TZ identifier (e.g. `Europe/Paris`).
-    - `overlap` - (Optional) Overlap policy (`forbid`, `allow`, `queue`, …).
-- `region` - (Optional, Computed, Defaults to [provider](../index.md#arguments-reference) `region`) The [region](../guides/regions_and_zones.md#regions) of the workflow.
+    - `overlap` - (Optional, Computed) Overlap policy: `forbid`, `buffer_one`, `buffer_all` or `allow_all`.
+- `region` - (Optional, Computed, Defaults to [provider](../index.md#arguments-reference) `region`) The [region](../guides/regions_and_zones.md#regions) of the workflow. Only `fr-par` is currently supported.
 - `project_id` - (Defaults to [provider](../index.md#arguments-reference) `project_id`) The ID of the project the workflow is associated with.
 
 ## Attributes Reference
@@ -48,6 +48,10 @@ In addition to all arguments above, the following attributes are exported:
 - `srn` - Scaleway Resource Name.
 - `created_at` - Creation timestamp.
 - `updated_at` - Last update timestamp.
+- `last_run` - Information about the last workflow run, if any.
+    - `workflow_run_id` - ID of the last workflow run.
+    - `status` - Status of the last workflow run.
+    - `reason` - Reason of the last workflow run, if any.
 
 ## Import
 

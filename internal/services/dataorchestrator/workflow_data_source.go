@@ -44,6 +44,7 @@ type workflowDataSourceModel struct {
 	VersionID            types.String `tfsdk:"version_id"`
 	EnvironmentVariables types.Map    `tfsdk:"environment_variables"`
 	CronSchedule         types.Object `tfsdk:"cron_schedule"`
+	LastRun              types.Object `tfsdk:"last_run"`
 	ProjectID            types.String `tfsdk:"project_id"`
 	Region               types.String `tfsdk:"region"`
 	Srn                  types.String `tfsdk:"srn"`
@@ -85,6 +86,15 @@ func (d *WorkflowDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 					"schedule":            schema.StringAttribute{Computed: true, MarkdownDescription: "UNIX cron expression."},
 					"timezone_identifier": schema.StringAttribute{Computed: true, MarkdownDescription: "Timezone identifier."},
 					"overlap":             schema.StringAttribute{Computed: true, MarkdownDescription: "Overlap policy."},
+				},
+			},
+			"last_run": schema.SingleNestedAttribute{
+				Computed:            true,
+				MarkdownDescription: "Information about the last workflow run, if any.",
+				Attributes: map[string]schema.Attribute{
+					"workflow_run_id": schema.StringAttribute{Computed: true, MarkdownDescription: "ID of the last workflow run."},
+					"status":          schema.StringAttribute{Computed: true, MarkdownDescription: "Status of the last workflow run."},
+					"reason":          schema.StringAttribute{Computed: true, MarkdownDescription: "Reason of the last workflow run, if any."},
 				},
 			},
 			"project_id": schema.StringAttribute{Computed: true, MarkdownDescription: "Project ID."},
@@ -145,7 +155,7 @@ func (d *WorkflowDataSource) Read(ctx context.Context, req datasource.ReadReques
 		return
 	}
 
-	flat := flattenWorkflowDefinition(ctx, def, &resp.Diagnostics)
+	flat := flattenWorkflowDefinition(ctx, def, types.MapNull(types.StringType), &resp.Diagnostics)
 	out := workflowDataSourceModel{
 		ID:                   flat.ID,
 		WorkflowID:           types.StringValue(def.ID),
@@ -157,6 +167,7 @@ func (d *WorkflowDataSource) Read(ctx context.Context, req datasource.ReadReques
 		VersionID:            flat.VersionID,
 		EnvironmentVariables: flat.EnvironmentVariables,
 		CronSchedule:         flat.CronSchedule,
+		LastRun:              flat.LastRun,
 		ProjectID:            flat.ProjectID,
 		Region:               flat.Region,
 		Srn:                  flat.Srn,

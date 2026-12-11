@@ -1,0 +1,352 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 381
+        host: api.scaleway.com
+        body: '{"name":"tf-tests-dataorchestrator-run-delete","description":"run delete","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","environment_variables":null,"workflow_version":{"name":"v1-0-0","description":"","workflow_dsl":"document:\n  dsl: 1.0.3\n  namespace: tf-tests\n  name: tf-tests-workflow-wait\n  version: 1.0.0\ndo:\n  - waitAWhile:\n      wait:\n        minutes: 10\n"}}'
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/data-orchestrator/v1alpha2/regions/fr-par/workflow-definitions
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 861
+        body: '{"srn":"srn://data-orchestrator.0x55.fr/regions/fr-par/workflow-definitions/d78aa0ea-a58e-4333-8c45-dbd7dda91d7b","id":"d78aa0ea-a58e-4333-8c45-dbd7dda91d7b","name":"tf-tests-dataorchestrator-run-delete","description":"run delete","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","versions":[{"id":"73e85953-8c3b-4c0d-8b68-6e406a950343","name":"v1-0-0","description":"","created_at":"2026-12-10T08:09:37.981404Z","updated_at":"2026-12-10T08:09:37.981404Z","deleted_at":null,"is_current":true,"workflow_dsl":"document:\n  dsl: 1.0.3\n  namespace: tf-tests\n  name: tf-tests-workflow-wait\n  version: 1.0.0\ndo:\n  - waitAWhile:\n      wait:\n        minutes: 10\n"}],"created_at":"2026-12-10T08:09:37.981404Z","updated_at":"2026-12-10T08:09:37.949071Z","environment_variables":{},"workflow_timeout":null,"cron_schedule":null,"last_run":null,"region":"fr-par"}'
+        headers:
+            Content-Length:
+                - "861"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 08:09:38 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 952b165d-9785-41ea-b70a-7757dd1b5cfb
+        status: 200 OK
+        code: 200
+        duration: 179.193684ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 2
+        host: api.scaleway.com
+        body: '{}'
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/data-orchestrator/v1alpha2/regions/fr-par/workflow-definitions/d78aa0ea-a58e-4333-8c45-dbd7dda91d7b/start
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 862
+        body: '{"srn":"srn://data-orchestrator.0x55.fr/regions/fr-par/workflow-runs/7a2c795d-a1a9-4861-902d-95201dca724c","id":"7a2c795d-a1a9-4861-902d-95201dca724c","workflow_definition_id":"d78aa0ea-a58e-4333-8c45-dbd7dda91d7b","workflow_version_id":"73e85953-8c3b-4c0d-8b68-6e406a950343","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","trigger_type":"manual","environment_variables":{},"created_at":"2026-12-10T08:09:38.098033Z","updated_at":"2026-12-10T08:09:38.098033Z","terminated_at":null,"duration":null,"status":"queued","task_runs":[],"workflow_dsl":"document:\n  dsl: 1.0.3\n  namespace: tf-tests\n  name: tf-tests-workflow-wait\n  version: 1.0.0\ndo:\n  - waitAWhile:\n      metadata:\n        run_id: d0a0a0f9-79f2-432c-94da-064c1849b69b\n      wait:\n        minutes: 10\n","workflow_definition_name":"tf-tests-dataorchestrator-run-delete","region":"fr-par"}'
+        headers:
+            Content-Length:
+                - "862"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 08:09:38 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "43"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - ca207a66-3160-4712-9070-69815d07639b
+        status: 200 OK
+        code: 200
+        duration: 112.007182ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/data-orchestrator/v1alpha2/regions/fr-par/workflow-runs/7a2c795d-a1a9-4861-902d-95201dca724c
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 862
+        body: '{"srn":"srn://data-orchestrator.0x55.fr/regions/fr-par/workflow-runs/7a2c795d-a1a9-4861-902d-95201dca724c","id":"7a2c795d-a1a9-4861-902d-95201dca724c","workflow_definition_id":"d78aa0ea-a58e-4333-8c45-dbd7dda91d7b","workflow_version_id":"73e85953-8c3b-4c0d-8b68-6e406a950343","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","trigger_type":"manual","environment_variables":{},"created_at":"2026-12-10T08:09:38.098033Z","updated_at":"2026-12-10T08:09:38.098033Z","terminated_at":null,"duration":null,"status":"queued","task_runs":[],"workflow_dsl":"document:\n  dsl: 1.0.3\n  namespace: tf-tests\n  name: tf-tests-workflow-wait\n  version: 1.0.0\ndo:\n  - waitAWhile:\n      metadata:\n        run_id: d0a0a0f9-79f2-432c-94da-064c1849b69b\n      wait:\n        minutes: 10\n","workflow_definition_name":"tf-tests-dataorchestrator-run-delete","region":"fr-par"}'
+        headers:
+            Content-Length:
+                - "862"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 08:09:38 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "42"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - ca84a7ee-9689-426f-ab47-78062ad3bcc9
+        status: 200 OK
+        code: 200
+        duration: 705.78845ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/data-orchestrator/v1alpha2/regions/fr-par/workflow-runs/7a2c795d-a1a9-4861-902d-95201dca724c
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 1495
+        body: '{"srn":"srn://data-orchestrator.0x55.fr/regions/fr-par/workflow-runs/7a2c795d-a1a9-4861-902d-95201dca724c","id":"7a2c795d-a1a9-4861-902d-95201dca724c","workflow_definition_id":"d78aa0ea-a58e-4333-8c45-dbd7dda91d7b","workflow_version_id":"73e85953-8c3b-4c0d-8b68-6e406a950343","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","trigger_type":"manual","environment_variables":{},"created_at":"2026-12-10T08:09:38.098033Z","updated_at":"2026-12-10T08:09:38.244764Z","terminated_at":null,"duration":null,"status":"running","task_runs":[{"id":"d0a0a0f9-79f2-432c-94da-064c1849b69b","task_name":"waitAWhile","created_at":"2026-12-10T08:09:38.244764Z","updated_at":"2026-12-10T08:09:38.244764Z","terminated_at":null,"duration":null,"status":"running","wait_task_run_details":{}}],"workflow_dsl":"document:\n  dsl: 1.0.3\n  namespace: tf-tests\n  name: tf-tests-workflow-wait\n  version: 1.0.0\n  metadata:\n    run_execution:\n      started_at: \"2026-12-10T08:09:38.098033Z\"\n      status: running\n      updated_at: \"2026-12-10T08:09:38.241220963Z\"\ndo:\n  - waitAWhile:\n      metadata:\n        run_execution:\n          error_message: null\n          output: null\n          reason: null\n          started_at: 2026-12-10T08:09:38.244764Z\n          status: running\n          updated_at: 2026-12-10T08:09:38.244764Z\n        run_id: d0a0a0f9-79f2-432c-94da-064c1849b69b\n      wait:\n        minutes: 10\n","workflow_definition_name":"tf-tests-dataorchestrator-run-delete","region":"fr-par"}'
+        headers:
+            Content-Length:
+                - "1495"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 08:09:39 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - cb9e35d6-55a8-442c-aee9-9face3506c0a
+        status: 200 OK
+        code: 200
+        duration: 216.871871ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 2
+        host: api.scaleway.com
+        body: '{}'
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/data-orchestrator/v1alpha2/regions/fr-par/workflow-runs/7a2c795d-a1a9-4861-902d-95201dca724c/terminate
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 1500
+        body: '{"srn":"srn://data-orchestrator.0x55.fr/regions/fr-par/workflow-runs/7a2c795d-a1a9-4861-902d-95201dca724c","id":"7a2c795d-a1a9-4861-902d-95201dca724c","workflow_definition_id":"d78aa0ea-a58e-4333-8c45-dbd7dda91d7b","workflow_version_id":"73e85953-8c3b-4c0d-8b68-6e406a950343","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","trigger_type":"manual","environment_variables":{},"created_at":"2026-12-10T08:09:38.098033Z","updated_at":"2026-12-10T08:09:39.644420Z","terminated_at":null,"duration":null,"status":"interrupting","task_runs":[{"id":"d0a0a0f9-79f2-432c-94da-064c1849b69b","task_name":"waitAWhile","created_at":"2026-12-10T08:09:38.244764Z","updated_at":"2026-12-10T08:09:38.244764Z","terminated_at":null,"duration":null,"status":"running","wait_task_run_details":{}}],"workflow_dsl":"document:\n  dsl: 1.0.3\n  namespace: tf-tests\n  name: tf-tests-workflow-wait\n  version: 1.0.0\n  metadata:\n    run_execution:\n      started_at: \"2026-12-10T08:09:38.098033Z\"\n      status: running\n      updated_at: \"2026-12-10T08:09:38.241220963Z\"\ndo:\n  - waitAWhile:\n      metadata:\n        run_execution:\n          error_message: null\n          output: null\n          reason: null\n          started_at: 2026-12-10T08:09:38.244764Z\n          status: running\n          updated_at: 2026-12-10T08:09:38.244764Z\n        run_id: d0a0a0f9-79f2-432c-94da-064c1849b69b\n      wait:\n        minutes: 10\n","workflow_definition_name":"tf-tests-dataorchestrator-run-delete","region":"fr-par"}'
+        headers:
+            Content-Length:
+                - "1500"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 08:09:39 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "45"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 48959292-60c8-4303-8fc3-8d8dc235271a
+        status: 200 OK
+        code: 200
+        duration: 509.234615ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/data-orchestrator/v1alpha2/regions/fr-par/workflow-runs/7a2c795d-a1a9-4861-902d-95201dca724c
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 1500
+        body: '{"srn":"srn://data-orchestrator.0x55.fr/regions/fr-par/workflow-runs/7a2c795d-a1a9-4861-902d-95201dca724c","id":"7a2c795d-a1a9-4861-902d-95201dca724c","workflow_definition_id":"d78aa0ea-a58e-4333-8c45-dbd7dda91d7b","workflow_version_id":"73e85953-8c3b-4c0d-8b68-6e406a950343","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","trigger_type":"manual","environment_variables":{},"created_at":"2026-12-10T08:09:38.098033Z","updated_at":"2026-12-10T08:09:39.644420Z","terminated_at":null,"duration":null,"status":"interrupting","task_runs":[{"id":"d0a0a0f9-79f2-432c-94da-064c1849b69b","task_name":"waitAWhile","created_at":"2026-12-10T08:09:38.244764Z","updated_at":"2026-12-10T08:09:38.244764Z","terminated_at":null,"duration":null,"status":"running","wait_task_run_details":{}}],"workflow_dsl":"document:\n  dsl: 1.0.3\n  namespace: tf-tests\n  name: tf-tests-workflow-wait\n  version: 1.0.0\n  metadata:\n    run_execution:\n      started_at: \"2026-12-10T08:09:38.098033Z\"\n      status: running\n      updated_at: \"2026-12-10T08:09:38.241220963Z\"\ndo:\n  - waitAWhile:\n      metadata:\n        run_execution:\n          error_message: null\n          output: null\n          reason: null\n          started_at: 2026-12-10T08:09:38.244764Z\n          status: running\n          updated_at: 2026-12-10T08:09:38.244764Z\n        run_id: d0a0a0f9-79f2-432c-94da-064c1849b69b\n      wait:\n        minutes: 10\n","workflow_definition_name":"tf-tests-dataorchestrator-run-delete","region":"fr-par"}'
+        headers:
+            Content-Length:
+                - "1500"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 08:09:40 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "47"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - be25d76e-9969-44c8-a693-ba72d363e1a5
+        status: 200 OK
+        code: 200
+        duration: 206.270965ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/data-orchestrator/v1alpha2/regions/fr-par/workflow-runs/7a2c795d-a1a9-4861-902d-95201dca724c
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 1813
+        body: '{"srn":"srn://data-orchestrator.0x55.fr/regions/fr-par/workflow-runs/7a2c795d-a1a9-4861-902d-95201dca724c","id":"7a2c795d-a1a9-4861-902d-95201dca724c","workflow_definition_id":"d78aa0ea-a58e-4333-8c45-dbd7dda91d7b","workflow_version_id":"73e85953-8c3b-4c0d-8b68-6e406a950343","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","trigger_type":"manual","environment_variables":{},"created_at":"2026-12-10T08:09:38.098033Z","updated_at":"2026-12-10T08:09:39.724054Z","terminated_at":"2026-12-10T08:09:39.724054Z","duration":"1.626021s","status":"interrupted","reason":"cancellation","task_runs":[{"id":"d0a0a0f9-79f2-432c-94da-064c1849b69b","task_name":"waitAWhile","created_at":"2026-12-10T08:09:38.244764Z","updated_at":"2026-12-10T08:09:39.721841Z","terminated_at":"2026-12-10T08:09:39.721841Z","duration":"1.477077s","status":"failed","wait_task_run_details":{"reason":"cancellation"}}],"workflow_dsl":"document:\n  dsl: 1.0.3\n  namespace: tf-tests\n  name: tf-tests-workflow-wait\n  version: 1.0.0\n  metadata:\n    run_execution:\n      error_message: canceled\n      output: {}\n      started_at: 2026-12-10T08:09:38.098033Z\n      status: interrupted\n      terminated_at: 2026-12-10T08:09:39.724054519Z\n      updated_at: 2026-12-10T08:09:39.724054519Z\ndo:\n  - waitAWhile:\n      metadata:\n        run_execution:\n          error_message: null\n          output: null\n          reason: null\n          started_at: \"2026-12-10T08:09:38.244764Z\"\n          status: failed\n          terminated_at: \"2026-12-10T08:09:39.721841Z\"\n          updated_at: \"2026-12-10T08:09:39.721841Z\"\n        run_id: d0a0a0f9-79f2-432c-94da-064c1849b69b\n      wait:\n        minutes: 10\n","output":"{}","error_message":"canceled","workflow_definition_name":"tf-tests-dataorchestrator-run-delete","region":"fr-par"}'
+        headers:
+            Content-Length:
+                - "1813"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 08:09:40 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 95218ed7-710b-43de-bd14-a40cd42ff21f
+        status: 200 OK
+        code: 200
+        duration: 275.793851ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/data-orchestrator/v1alpha2/regions/fr-par/workflow-runs/7a2c795d-a1a9-4861-902d-95201dca724c
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 0
+        body: ""
+        headers:
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 08:09:42 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 4f85e37b-0651-4eb7-88e5-a5cbb44a8a5e
+        status: 204 No Content
+        code: 204
+        duration: 395.195192ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/data-orchestrator/v1alpha2/regions/fr-par/workflow-runs/7a2c795d-a1a9-4861-902d-95201dca724c
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 133
+        body: '{"message":"resource is not found","resource":"workflow_run","resource_id":"7a2c795d-a1a9-4861-902d-95201dca724c","type":"not_found"}'
+        headers:
+            Content-Length:
+                - "133"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 08:09:42 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 8759642f-9768-4354-8f09-cc0a03782dc4
+        status: 404 Not Found
+        code: 404
+        duration: 35.668249ms
