@@ -21,6 +21,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/scaleway/scaleway-sdk-go/api/block/v1"
 	instanceSDK "github.com/scaleway/scaleway-sdk-go/api/instance/v1"
+	instanceV2 "github.com/scaleway/scaleway-sdk-go/api/instance/v2alpha1"
 	ipamAPI "github.com/scaleway/scaleway-sdk-go/api/ipam/v1"
 	"github.com/scaleway/scaleway-sdk-go/api/marketplace/v2"
 	product_catalog "github.com/scaleway/scaleway-sdk-go/api/product_catalog/v2alpha1"
@@ -589,6 +590,52 @@ func ResourceInstanceServerCreate(ctx context.Context, d *schema.ResourceData, m
 		}
 	}
 
+	////
+	// Private Network
+	////
+	// Private network interfaces are created while the server is still stopped,
+	// so that they are present on first boot (DHCP, cloud-init networking).
+	if rawPNICs, ok := d.GetOk("private_network"); ok {
+		vpcAPI, err := vpc.NewAPI(m)
+		if err != nil {
+			return diag.FromErr(err)
+		}
+
+		pnRequest, err := preparePrivateNIC(ctx, rawPNICs, res.Server, vpcAPI)
+		if err != nil {
+			return diag.FromErr(err)
+		}
+		// compute attachment
+		for _, q := range pnRequest {
+			_, err := waitForServer(ctx, api.API, zone, res.Server.ID, d.Timeout(schema.TimeoutCreate))
+			if err != nil {
+				return diag.FromErr(err)
+			}
+
+			pn, err := api.InstanceV2API.CreatePrivateNetworkInterface(q, scw.WithContext(ctx))
+			if err != nil {
+				return diag.FromErr(err)
+			}
+
+			tflog.Debug(ctx, fmt.Sprintf("private network created (ID: %s, status: %s)", pn.ID, pn.Status))
+
+			pn, err = waitForPrivateNIC(ctx, api.InstanceV2API, zone, pn.ID, d.Timeout(schema.TimeoutCreate))
+			if err != nil {
+				return diag.FromErr(err)
+			}
+
+			if pn.Status != instanceV2.PrivateNetworkInterfaceStatusAvailable {
+				return diag.Errorf("private network interface %s on private network %s is in status %s, expected %s",
+					pn.ID, pn.PrivateNetworkID, pn.Status, instanceV2.PrivateNetworkInterfaceStatusAvailable)
+			}
+
+			err = waitForMACAddress(ctx, api.API, zone, res.Server.ID, pn.ID, d.Timeout(schema.TimeoutCreate))
+			if err != nil {
+				return diag.FromErr(err)
+			}
+		}
+	}
+
 	targetState, err := serverStateExpand(d.Get("state").(string))
 	if err != nil {
 		return diag.FromErr(err)
@@ -618,45 +665,6 @@ func ResourceInstanceServerCreate(ctx context.Context, d *schema.ResourceData, m
 			}
 
 			_, err = waitForFilesystems(ctx, api.API, zone, res.Server.ID, DefaultInstanceServerWaitTimeout)
-			if err != nil {
-				return diag.FromErr(err)
-			}
-		}
-	}
-
-	////
-	// Private Network
-	////
-	if rawPNICs, ok := d.GetOk("private_network"); ok {
-		vpcAPI, err := vpc.NewAPI(m)
-		if err != nil {
-			return diag.FromErr(err)
-		}
-
-		pnRequest, err := preparePrivateNIC(ctx, rawPNICs, res.Server, vpcAPI)
-		if err != nil {
-			return diag.FromErr(err)
-		}
-		// compute attachment
-		for _, q := range pnRequest {
-			_, err := waitForServer(ctx, api.API, zone, res.Server.ID, d.Timeout(schema.TimeoutCreate))
-			if err != nil {
-				return diag.FromErr(err)
-			}
-
-			pn, err := api.InstanceV2API.CreatePrivateNetworkInterface(q, scw.WithContext(ctx))
-			if err != nil {
-				return diag.FromErr(err)
-			}
-
-			tflog.Debug(ctx, fmt.Sprintf("private network created (ID: %s, status: %s)", pn.ID, pn.Status))
-
-			_, err = waitForPrivateNIC(ctx, api.InstanceV2API, zone, pn.ID, d.Timeout(schema.TimeoutCreate))
-			if err != nil {
-				return diag.FromErr(err)
-			}
-
-			err = waitForMACAddress(ctx, api.API, zone, res.Server.ID, pn.ID, d.Timeout(schema.TimeoutCreate))
 			if err != nil {
 				return diag.FromErr(err)
 			}

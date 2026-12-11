@@ -8,6 +8,8 @@ page_title: "Scaleway: scaleway_instance_private_nic"
 Creates and manages Scaleway Instance Private NICs. For more information, see
 the [API documentation](https://www.scaleway.com/en/developers/api/instance/#path-private-nics-list-all-private-nics).
 
+-> **Note:** This resource attaches the private NIC after the server is created, and by default after it has started. The interface is therefore not present on first boot, and cloud-init may run without it. When the interface must exist on first boot, use the `private_network` block of [`scaleway_instance_server`](instance_server.md).
+
 ## Example Usage
 
 ### Basic
