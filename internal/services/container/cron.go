@@ -73,6 +73,11 @@ func cronSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "Cron job name",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the cron trigger",
+		},
 		"region": regional.Schema(),
 	}
 }
@@ -143,6 +148,7 @@ func ResourceContainerCronRead(ctx context.Context, d *schema.ResourceData, m an
 	_ = d.Set("args", trigger.CronConfig.Body)
 	_ = d.Set("status", trigger.Status)
 	_ = d.Set("name", trigger.Name)
+	_ = d.Set("srn", trigger.Srn)
 	_ = d.Set("region", region)
 
 	return nil

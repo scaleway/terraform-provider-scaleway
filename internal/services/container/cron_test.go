@@ -41,6 +41,7 @@ func TestAccCron_Basic(t *testing.T) {
 				`, defaultTestImage),
 				Check: resource.ComposeTestCheckFunc(
 					isCronPresent(tt, "scaleway_container_cron.main"),
+					resource.TestCheckResourceAttrWith("scaleway_container_cron.main", "srn", acctest.CheckSRN("containers", "triggers")),
 					resource.TestCheckResourceAttr("scaleway_container_cron.main", "schedule", "5 4 * * *"),
 					resource.TestCheckResourceAttr("scaleway_container_cron.main", "args", "{\"test\":\"scw\"}"),
 					resource.TestCheckResourceAttr("scaleway_container_cron.main", "name", "tf-tests-container-cron-basic"),
