@@ -31,6 +31,8 @@ func TestAccIP_Basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					instancechecks.CheckIPExists(tt, "scaleway_instance_ip.base"),
 					instancechecks.CheckIPExists(tt, "scaleway_instance_ip.scaleway"),
+					resource.TestCheckResourceAttrWith("scaleway_instance_ip.base", "srn", acctest.CheckSRN("ipam", "ips")),
+					instancechecks.CheckIPBuiltSRNMatchesAPI(tt, "scaleway_instance_ip.base"),
 				),
 			},
 			{
