@@ -8,29 +8,29 @@ interactions:
         proto_minor: 1
         content_length: 144
         host: api.scaleway.com
-        body: '{"project_id":"105bdce1-64c0-48ab-899d-868455867ecf","name":"test-ds-instance-placement-group-basic","policy_type":"max_availability","tags":[]}'
+        body: '{"project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552","name":"test-ds-instance-placement-group-basic","policy_type":"max_availability","tags":[]}'
         headers:
             Content-Type:
                 - application/json
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
         url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups
         method: POST
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 391
-        body: '{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","name":"test-ds-instance-placement-group-basic","id":"999eceff-eb8f-4d86-bcb3-67e0ee266090","policy_type":"max_availability","tags":[],"created_at":"2026-10-15T10:09:08.036097Z","updated_at":"2026-10-15T10:09:08.036097Z","zone":"fr-par-1"}'
+        content_length: 424
+        body: '{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "name":"test-ds-instance-placement-group-basic", "id":"e8cfe3ce-ec11-41e5-8842-d472f4a50466", "policy_type":"max_availability", "tags":[], "policy_respected":true, "created_at":"2026-12-14T13:05:41.069103Z", "updated_at":"2026-12-14T13:05:41.069103Z", "zone":"fr-par-1"}'
         headers:
             Content-Length:
-                - "391"
+                - "424"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:08 GMT
+                - Mon, 14 Dec 2026 13:05:41 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
@@ -38,11 +38,56 @@ interactions:
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 7a170686-ecc0-45fd-b9d7-bbde2a41431b
+                - 96d7bca3-e070-444f-92af-a6b44ac4430b
         status: 200 OK
         code: 200
-        duration: 402.476348ms
+        duration: 207.886504ms
     - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        form:
+            name:
+                - test-ds-instance-placement-group-basic
+            order_by:
+                - created_at_desc
+            project_id:
+                - fa1e3217-dc80-42ac-85c3-3f034b78b552
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups?name=test-ds-instance-placement-group-basic&order_by=created_at_desc&project_id=fa1e3217-dc80-42ac-85c3-3f034b78b552
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 464
+        body: '{"placement_groups":[{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "name":"test-ds-instance-placement-group-basic", "id":"e8cfe3ce-ec11-41e5-8842-d472f4a50466", "policy_type":"max_availability", "tags":[], "policy_respected":true, "created_at":"2026-12-14T13:05:41.069103Z", "updated_at":"2026-12-14T13:05:41.069103Z", "zone":"fr-par-1"}], "total_count":1}'
+        headers:
+            Content-Length:
+                - "464"
+            Content-Type:
+                - application/json
+            Date:
+                - Mon, 14 Dec 2026 13:05:41 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-3;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 2e364936-a87a-4088-9a5f-ebb4bf4c8615
+        status: 200 OK
+        code: 200
+        duration: 69.149693ms
+    - id: 2
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -51,65 +96,24 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/metadata
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 59
-        body: '{"platform":"external","partition":"scw","domain":"scw.eu"}'
+        content_length: 424
+        body: '{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "name":"test-ds-instance-placement-group-basic", "id":"e8cfe3ce-ec11-41e5-8842-d472f4a50466", "policy_type":"max_availability", "tags":[], "policy_respected":true, "created_at":"2026-12-14T13:05:41.069103Z", "updated_at":"2026-12-14T13:05:41.069103Z", "zone":"fr-par-1"}'
         headers:
             Content-Length:
-                - "59"
+                - "424"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:08 GMT
+                - Mon, 14 Dec 2026 13:05:41 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
-            X-Ratelimit-Limit:
-                - 50, 50;w=1
-            X-Ratelimit-Remaining:
-                - "49"
-            X-Ratelimit-Reset:
-                - "1"
-            X-Request-Id:
-                - fd27b9ff-0915-473e-9a46-fbe0050c64b6
-        status: 200 OK
-        code: 200
-        duration: 24.407347ms
-    - id: 2
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 26
-        host: api.scaleway.com
-        body: '{"policy_mode":"optional"}'
-        headers:
-            Content-Type:
-                - application/json
-            User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
-        method: PATCH
-      response:
-        proto: HTTP/2.0
-        proto_major: 2
-        proto_minor: 0
-        content_length: 344
-        body: '{"placement_group": {"id": "999eceff-eb8f-4d86-bcb3-67e0ee266090", "name": "test-ds-instance-placement-group-basic", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
-        headers:
-            Content-Length:
-                - "344"
-            Content-Type:
-                - application/json
-            Date:
-                - Thu, 15 Oct 2026 10:09:08 GMT
-            Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
@@ -117,10 +121,10 @@ interactions:
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 47e2694e-3c46-4399-b980-510051ab222c
+                - 51b69f1a-eb70-494a-aabc-badd08c548a8
         status: 200 OK
         code: 200
-        duration: 198.261411ms
+        duration: 95.888001ms
     - id: 3
       request:
         proto: HTTP/1.1
@@ -130,35 +134,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
         content_length: 344
-        body: '{"placement_group": {"id": "999eceff-eb8f-4d86-bcb3-67e0ee266090", "name": "test-ds-instance-placement-group-basic", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
+        body: '{"placement_group": {"id": "e8cfe3ce-ec11-41e5-8842-d472f4a50466", "name": "test-ds-instance-placement-group-basic", "organization": "fa1e3217-dc80-42ac-85c3-3f034b78b552", "project": "fa1e3217-dc80-42ac-85c3-3f034b78b552", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
         headers:
             Content-Length:
                 - "344"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:08 GMT
+                - Mon, 14 Dec 2026 13:05:41 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "47"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 3fc1dbca-7faf-4c5d-bb8c-e71b304aab4e
+                - 5130f7ce-6d3b-4fe7-b459-2f51bbf9807c
         status: 200 OK
         code: 200
-        duration: 168.002458ms
+        duration: 86.824491ms
     - id: 4
       request:
         proto: HTTP/1.1
@@ -168,35 +172,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 391
-        body: '{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","name":"test-ds-instance-placement-group-basic","id":"999eceff-eb8f-4d86-bcb3-67e0ee266090","policy_type":"max_availability","tags":[],"created_at":"2026-10-15T10:09:08.036097Z","updated_at":"2026-10-15T10:09:08.036097Z","zone":"fr-par-1"}'
+        content_length: 344
+        body: '{"placement_group": {"id": "e8cfe3ce-ec11-41e5-8842-d472f4a50466", "name": "test-ds-instance-placement-group-basic", "organization": "fa1e3217-dc80-42ac-85c3-3f034b78b552", "project": "fa1e3217-dc80-42ac-85c3-3f034b78b552", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
         headers:
             Content-Length:
-                - "391"
+                - "344"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:08 GMT
+                - Mon, 14 Dec 2026 13:05:41 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "46"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - dc16f785-3d51-4ade-9082-883ff54461eb
+                - 3c27389f-41ef-49ad-bee0-a0e9a284fa71
         status: 200 OK
         code: 200
-        duration: 67.512841ms
+        duration: 65.24536ms
     - id: 5
       request:
         proto: HTTP/1.1
@@ -206,35 +210,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 344
-        body: '{"placement_group": {"id": "999eceff-eb8f-4d86-bcb3-67e0ee266090", "name": "test-ds-instance-placement-group-basic", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
+        content_length: 424
+        body: '{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "name":"test-ds-instance-placement-group-basic", "id":"e8cfe3ce-ec11-41e5-8842-d472f4a50466", "policy_type":"max_availability", "tags":[], "policy_respected":true, "created_at":"2026-12-14T13:05:41.069103Z", "updated_at":"2026-12-14T13:05:41.069103Z", "zone":"fr-par-1"}'
         headers:
             Content-Length:
-                - "344"
+                - "424"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:08 GMT
+                - Mon, 14 Dec 2026 13:05:41 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "49"
+                - "48"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 57bc5f50-4b2a-4e79-9519-4068096bd4d2
+                - 329b9f06-80cc-4beb-9ac9-4929b280b550
         status: 200 OK
         code: 200
-        duration: 138.628951ms
+        duration: 78.951274ms
     - id: 6
       request:
         proto: HTTP/1.1
@@ -248,27 +252,27 @@ interactions:
             order_by:
                 - created_at_desc
             project_id:
-                - 105bdce1-64c0-48ab-899d-868455867ecf
+                - fa1e3217-dc80-42ac-85c3-3f034b78b552
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups?name=test-ds-instance-placement-group-basic&order_by=created_at_desc&project_id=105bdce1-64c0-48ab-899d-868455867ecf
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups?name=test-ds-instance-placement-group-basic&order_by=created_at_desc&project_id=fa1e3217-dc80-42ac-85c3-3f034b78b552
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 430
-        body: '{"placement_groups":[{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","name":"test-ds-instance-placement-group-basic","id":"999eceff-eb8f-4d86-bcb3-67e0ee266090","policy_type":"max_availability","tags":[],"created_at":"2026-10-15T10:09:08.036097Z","updated_at":"2026-10-15T10:09:08.036097Z","zone":"fr-par-1"}],"total_count":1}'
+        content_length: 464
+        body: '{"placement_groups":[{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "name":"test-ds-instance-placement-group-basic", "id":"e8cfe3ce-ec11-41e5-8842-d472f4a50466", "policy_type":"max_availability", "tags":[], "policy_respected":true, "created_at":"2026-12-14T13:05:41.069103Z", "updated_at":"2026-12-14T13:05:41.069103Z", "zone":"fr-par-1"}], "total_count":1}'
         headers:
             Content-Length:
-                - "430"
+                - "464"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:08 GMT
+                - Mon, 14 Dec 2026 13:05:41 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
@@ -276,10 +280,10 @@ interactions:
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - b79b3712-7a04-4b07-80d1-20cfcdfa1516
+                - 43dc003a-8c7e-47a6-acaf-d3a624abdeda
         status: 200 OK
         code: 200
-        duration: 206.902533ms
+        duration: 64.261547ms
     - id: 7
       request:
         proto: HTTP/1.1
@@ -289,35 +293,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 344
-        body: '{"placement_group": {"id": "999eceff-eb8f-4d86-bcb3-67e0ee266090", "name": "test-ds-instance-placement-group-basic", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
+        content_length: 424
+        body: '{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "name":"test-ds-instance-placement-group-basic", "id":"e8cfe3ce-ec11-41e5-8842-d472f4a50466", "policy_type":"max_availability", "tags":[], "policy_respected":true, "created_at":"2026-12-14T13:05:41.069103Z", "updated_at":"2026-12-14T13:05:41.069103Z", "zone":"fr-par-1"}'
         headers:
             Content-Length:
-                - "344"
+                - "424"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:08 GMT
+                - Mon, 14 Dec 2026 13:05:41 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "45"
+                - "47"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 1a761846-ef09-4449-80cc-76c2ed4edf9c
+                - 9dbaa10a-28ad-4085-97fd-af003a361aee
         status: 200 OK
         code: 200
-        duration: 143.238721ms
+        duration: 70.253222ms
     - id: 8
       request:
         proto: HTTP/1.1
@@ -327,35 +331,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 391
-        body: '{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","name":"test-ds-instance-placement-group-basic","id":"999eceff-eb8f-4d86-bcb3-67e0ee266090","policy_type":"max_availability","tags":[],"created_at":"2026-10-15T10:09:08.036097Z","updated_at":"2026-10-15T10:09:08.036097Z","zone":"fr-par-1"}'
+        content_length: 344
+        body: '{"placement_group": {"id": "e8cfe3ce-ec11-41e5-8842-d472f4a50466", "name": "test-ds-instance-placement-group-basic", "organization": "fa1e3217-dc80-42ac-85c3-3f034b78b552", "project": "fa1e3217-dc80-42ac-85c3-3f034b78b552", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
         headers:
             Content-Length:
-                - "391"
+                - "344"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:09 GMT
+                - Mon, 14 Dec 2026 13:05:41 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "47"
+                - "46"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - eb7721b4-5408-4d02-94b1-26ebc574182b
+                - 2b1600b0-dff0-45cb-b848-1285e77b67c5
         status: 200 OK
         code: 200
-        duration: 156.135988ms
+        duration: 60.520422ms
     - id: 9
       request:
         proto: HTTP/1.1
@@ -365,35 +369,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 391
-        body: '{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","name":"test-ds-instance-placement-group-basic","id":"999eceff-eb8f-4d86-bcb3-67e0ee266090","policy_type":"max_availability","tags":[],"created_at":"2026-10-15T10:09:08.036097Z","updated_at":"2026-10-15T10:09:08.036097Z","zone":"fr-par-1"}'
+        content_length: 344
+        body: '{"placement_group": {"id": "e8cfe3ce-ec11-41e5-8842-d472f4a50466", "name": "test-ds-instance-placement-group-basic", "organization": "fa1e3217-dc80-42ac-85c3-3f034b78b552", "project": "fa1e3217-dc80-42ac-85c3-3f034b78b552", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
         headers:
             Content-Length:
-                - "391"
+                - "344"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:09 GMT
+                - Mon, 14 Dec 2026 13:05:41 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "48"
+                - "47"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 29231685-fab3-48a3-8093-b76c5915dd2d
+                - 89ba2053-2c38-406a-a7e5-a9da13cbfc5b
         status: 200 OK
         code: 200
-        duration: 148.396042ms
+        duration: 67.536205ms
     - id: 10
       request:
         proto: HTTP/1.1
@@ -401,44 +405,37 @@ interactions:
         proto_minor: 1
         content_length: 0
         host: api.scaleway.com
-        form:
-            name:
-                - test-ds-instance-placement-group-basic
-            order_by:
-                - created_at_desc
-            project_id:
-                - 105bdce1-64c0-48ab-899d-868455867ecf
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups?name=test-ds-instance-placement-group-basic&order_by=created_at_desc&project_id=105bdce1-64c0-48ab-899d-868455867ecf
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 430
-        body: '{"placement_groups":[{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","name":"test-ds-instance-placement-group-basic","id":"999eceff-eb8f-4d86-bcb3-67e0ee266090","policy_type":"max_availability","tags":[],"created_at":"2026-10-15T10:09:08.036097Z","updated_at":"2026-10-15T10:09:08.036097Z","zone":"fr-par-1"}],"total_count":1}'
+        content_length: 424
+        body: '{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "name":"test-ds-instance-placement-group-basic", "id":"e8cfe3ce-ec11-41e5-8842-d472f4a50466", "policy_type":"max_availability", "tags":[], "policy_respected":true, "created_at":"2026-12-14T13:05:41.069103Z", "updated_at":"2026-12-14T13:05:41.069103Z", "zone":"fr-par-1"}'
         headers:
             Content-Length:
-                - "430"
+                - "424"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:09 GMT
+                - Mon, 14 Dec 2026 13:05:41 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "49"
+                - "46"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 35433648-59ff-46f0-b2f0-c47d882124d5
+                - 7ddd0590-326a-4501-9daf-a2479521dd8b
         status: 200 OK
         code: 200
-        duration: 171.311632ms
+        duration: 70.664858ms
     - id: 11
       request:
         proto: HTTP/1.1
@@ -448,35 +445,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
         content_length: 344
-        body: '{"placement_group": {"id": "999eceff-eb8f-4d86-bcb3-67e0ee266090", "name": "test-ds-instance-placement-group-basic", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
+        body: '{"placement_group": {"id": "e8cfe3ce-ec11-41e5-8842-d472f4a50466", "name": "test-ds-instance-placement-group-basic", "organization": "fa1e3217-dc80-42ac-85c3-3f034b78b552", "project": "fa1e3217-dc80-42ac-85c3-3f034b78b552", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
         headers:
             Content-Length:
                 - "344"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:09 GMT
+                - Mon, 14 Dec 2026 13:05:41 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "49"
+                - "45"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - b79dd386-54e9-4a1f-b493-19237070405d
+                - 92841f81-347b-4dfb-9b24-03b2c668365e
         status: 200 OK
         code: 200
-        duration: 156.42339ms
+        duration: 67.590658ms
     - id: 12
       request:
         proto: HTTP/1.1
@@ -486,100 +483,24 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 344
-        body: '{"placement_group": {"id": "999eceff-eb8f-4d86-bcb3-67e0ee266090", "name": "test-ds-instance-placement-group-basic", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
+        content_length: 424
+        body: '{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "name":"test-ds-instance-placement-group-basic", "id":"e8cfe3ce-ec11-41e5-8842-d472f4a50466", "policy_type":"max_availability", "tags":[], "policy_respected":true, "created_at":"2026-12-14T13:05:41.069103Z", "updated_at":"2026-12-14T13:05:41.069103Z", "zone":"fr-par-1"}'
         headers:
             Content-Length:
-                - "344"
+                - "424"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:09 GMT
+                - Mon, 14 Dec 2026 13:05:42 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
-            X-Ratelimit-Limit:
-                - 50, 50;w=1
-            X-Ratelimit-Remaining:
-                - "48"
-            X-Ratelimit-Reset:
-                - "1"
-            X-Request-Id:
-                - 7fca5997-8fe7-4b7d-8cdc-bec64d00277b
-        status: 200 OK
-        code: 200
-        duration: 179.347105ms
-    - id: 13
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        host: api.scaleway.com
-        headers:
-            User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
-        method: GET
-      response:
-        proto: HTTP/2.0
-        proto_major: 2
-        proto_minor: 0
-        content_length: 391
-        body: '{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","name":"test-ds-instance-placement-group-basic","id":"999eceff-eb8f-4d86-bcb3-67e0ee266090","policy_type":"max_availability","tags":[],"created_at":"2026-10-15T10:09:08.036097Z","updated_at":"2026-10-15T10:09:08.036097Z","zone":"fr-par-1"}'
-        headers:
-            Content-Length:
-                - "391"
-            Content-Type:
-                - application/json
-            Date:
-                - Thu, 15 Oct 2026 10:09:09 GMT
-            Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
-            X-Ratelimit-Limit:
-                - 50, 50;w=1
-            X-Ratelimit-Remaining:
-                - "48"
-            X-Ratelimit-Reset:
-                - "1"
-            X-Request-Id:
-                - bf16aef9-a68f-4791-ad71-08bc7780f9f6
-        status: 200 OK
-        code: 200
-        duration: 61.857555ms
-    - id: 14
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        host: api.scaleway.com
-        headers:
-            User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
-        method: GET
-      response:
-        proto: HTTP/2.0
-        proto_major: 2
-        proto_minor: 0
-        content_length: 344
-        body: '{"placement_group": {"id": "999eceff-eb8f-4d86-bcb3-67e0ee266090", "name": "test-ds-instance-placement-group-basic", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
-        headers:
-            Content-Length:
-                - "344"
-            Content-Type:
-                - application/json
-            Date:
-                - Thu, 15 Oct 2026 10:09:09 GMT
-            Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
@@ -587,49 +508,11 @@ interactions:
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 2932c2e6-336a-4355-a479-e31b0735d46a
+                - c55d8a05-bf93-483e-8f5b-e3ef67b09d70
         status: 200 OK
         code: 200
-        duration: 132.318812ms
-    - id: 15
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        host: api.scaleway.com
-        headers:
-            User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
-        method: GET
-      response:
-        proto: HTTP/2.0
-        proto_major: 2
-        proto_minor: 0
-        content_length: 391
-        body: '{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","name":"test-ds-instance-placement-group-basic","id":"999eceff-eb8f-4d86-bcb3-67e0ee266090","policy_type":"max_availability","tags":[],"created_at":"2026-10-15T10:09:08.036097Z","updated_at":"2026-10-15T10:09:08.036097Z","zone":"fr-par-1"}'
-        headers:
-            Content-Length:
-                - "391"
-            Content-Type:
-                - application/json
-            Date:
-                - Thu, 15 Oct 2026 10:09:09 GMT
-            Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
-            X-Ratelimit-Limit:
-                - 50, 50;w=1
-            X-Ratelimit-Remaining:
-                - "46"
-            X-Ratelimit-Reset:
-                - "1"
-            X-Request-Id:
-                - bb810694-4f46-44d2-a6ac-dde7a061e0ce
-        status: 200 OK
-        code: 200
-        duration: 66.394398ms
-    - id: 16
+        duration: 51.480496ms
+    - id: 13
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -642,39 +525,39 @@ interactions:
             order_by:
                 - created_at_desc
             project_id:
-                - 105bdce1-64c0-48ab-899d-868455867ecf
+                - fa1e3217-dc80-42ac-85c3-3f034b78b552
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups?name=test-ds-instance-placement-group-basic&order_by=created_at_desc&project_id=105bdce1-64c0-48ab-899d-868455867ecf
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups?name=test-ds-instance-placement-group-basic&order_by=created_at_desc&project_id=fa1e3217-dc80-42ac-85c3-3f034b78b552
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 430
-        body: '{"placement_groups":[{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","name":"test-ds-instance-placement-group-basic","id":"999eceff-eb8f-4d86-bcb3-67e0ee266090","policy_type":"max_availability","tags":[],"created_at":"2026-10-15T10:09:08.036097Z","updated_at":"2026-10-15T10:09:08.036097Z","zone":"fr-par-1"}],"total_count":1}'
+        content_length: 464
+        body: '{"placement_groups":[{"srn":"srn://instance.scw.eu/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "name":"test-ds-instance-placement-group-basic", "id":"e8cfe3ce-ec11-41e5-8842-d472f4a50466", "policy_type":"max_availability", "tags":[], "policy_respected":true, "created_at":"2026-12-14T13:05:41.069103Z", "updated_at":"2026-12-14T13:05:41.069103Z", "zone":"fr-par-1"}], "total_count":1}'
         headers:
             Content-Length:
-                - "430"
+                - "464"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:10 GMT
+                - Mon, 14 Dec 2026 13:05:42 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "47"
+                - "48"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - ab95046e-d3d4-4ba8-8020-983f718ad90e
+                - 072082c8-8235-47eb-b8ad-8976cb310ab5
         status: 200 OK
         code: 200
-        duration: 169.995828ms
-    - id: 17
+        duration: 64.822635ms
+    - id: 14
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -683,24 +566,24 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
         content_length: 344
-        body: '{"placement_group": {"id": "999eceff-eb8f-4d86-bcb3-67e0ee266090", "name": "test-ds-instance-placement-group-basic", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
+        body: '{"placement_group": {"id": "e8cfe3ce-ec11-41e5-8842-d472f4a50466", "name": "test-ds-instance-placement-group-basic", "organization": "fa1e3217-dc80-42ac-85c3-3f034b78b552", "project": "fa1e3217-dc80-42ac-85c3-3f034b78b552", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
         headers:
             Content-Length:
                 - "344"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:10 GMT
+                - Mon, 14 Dec 2026 13:05:42 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
@@ -708,11 +591,11 @@ interactions:
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - c5140bbc-830d-41a9-ac8e-f8222f0f3e6a
+                - 7d982362-c819-4b75-bd8c-1a13fe8922fc
         status: 200 OK
         code: 200
-        duration: 162.543128ms
-    - id: 18
+        duration: 66.193597ms
+    - id: 15
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -721,36 +604,36 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/placement_groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
         content_length: 344
-        body: '{"placement_group": {"id": "999eceff-eb8f-4d86-bcb3-67e0ee266090", "name": "test-ds-instance-placement-group-basic", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
+        body: '{"placement_group": {"id": "e8cfe3ce-ec11-41e5-8842-d472f4a50466", "name": "test-ds-instance-placement-group-basic", "organization": "fa1e3217-dc80-42ac-85c3-3f034b78b552", "project": "fa1e3217-dc80-42ac-85c3-3f034b78b552", "policy_mode": "optional", "policy_type": "max_availability", "policy_respected": true, "tags": [], "zone": "fr-par-1"}}'
         headers:
             Content-Length:
                 - "344"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:10 GMT
+                - Mon, 14 Dec 2026 13:05:42 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "49"
+                - "44"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 3e94b19c-e8bc-4823-a7a0-8efdae8ae0b1
+                - 6c1df5af-b442-46c8-a145-055612b7c1d3
         status: 200 OK
         code: 200
-        duration: 141.716658ms
-    - id: 19
+        duration: 167.744814ms
+    - id: 16
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -759,8 +642,8 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: DELETE
       response:
         proto: HTTP/2.0
@@ -772,9 +655,9 @@ interactions:
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:10 GMT
+                - Mon, 14 Dec 2026 13:05:42 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
@@ -782,11 +665,11 @@ interactions:
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - f97351d8-21f3-4f34-86b2-7812040b339c
+                - 68521f83-41db-49c7-b223-41d373aa4d2b
         status: 204 No Content
         code: 204
-        duration: 219.588783ms
-    - id: 20
+        duration: 126.298315ms
+    - id: 17
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -795,62 +678,24 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
         content_length: 145
-        body: '{"message":"resource is not found","resource":"instance_placement_group","resource_id":"999eceff-eb8f-4d86-bcb3-67e0ee266090","type":"not_found"}'
+        body: '{"message":"resource is not found","resource":"instance_placement_group","resource_id":"e8cfe3ce-ec11-41e5-8842-d472f4a50466","type":"not_found"}'
         headers:
             Content-Length:
                 - "145"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:10 GMT
+                - Mon, 14 Dec 2026 13:05:42 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
-            X-Ratelimit-Limit:
-                - 50, 50;w=1
-            X-Ratelimit-Remaining:
-                - "48"
-            X-Ratelimit-Reset:
-                - "1"
-            X-Request-Id:
-                - b02ffdfa-6c4f-4e5f-bf74-ac182bb3a96a
-        status: 404 Not Found
-        code: 404
-        duration: 41.168833ms
-    - id: 21
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        host: api.scaleway.com
-        headers:
-            User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
-        method: GET
-      response:
-        proto: HTTP/2.0
-        proto_major: 2
-        proto_minor: 0
-        content_length: 145
-        body: '{"message":"resource is not found","resource":"instance_placement_group","resource_id":"999eceff-eb8f-4d86-bcb3-67e0ee266090","type":"not_found"}'
-        headers:
-            Content-Length:
-                - "145"
-            Content-Type:
-                - application/json
-            Date:
-                - Thu, 15 Oct 2026 10:09:10 GMT
-            Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
@@ -858,11 +703,11 @@ interactions:
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 3fdb7972-6a13-4229-81b8-eebe06ed6c13
+                - 0804df46-24c5-4379-b2e0-ffd4bd57a6dc
         status: 404 Not Found
         code: 404
-        duration: 40.20037ms
-    - id: 22
+        duration: 48.395166ms
+    - id: 18
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -871,24 +716,62 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261014084541-8822ae0bb150 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/999eceff-eb8f-4d86-bcb3-67e0ee266090
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
         content_length: 145
-        body: '{"message":"resource is not found","resource":"instance_placement_group","resource_id":"999eceff-eb8f-4d86-bcb3-67e0ee266090","type":"not_found"}'
+        body: '{"message":"resource is not found","resource":"instance_placement_group","resource_id":"e8cfe3ce-ec11-41e5-8842-d472f4a50466","type":"not_found"}'
         headers:
             Content-Length:
                 - "145"
             Content-Type:
                 - application/json
             Date:
-                - Thu, 15 Oct 2026 10:09:10 GMT
+                - Mon, 14 Dec 2026 13:05:42 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge03)
+                - Scaleway API Gateway (fr-par-3;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 845c6fa9-d421-4463-8c5e-e83d92e90e04
+        status: 404 Not Found
+        code: 404
+        duration: 35.923006ms
+    - id: 19
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.4; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/placement-groups/e8cfe3ce-ec11-41e5-8842-d472f4a50466
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 145
+        body: '{"message":"resource is not found","resource":"instance_placement_group","resource_id":"e8cfe3ce-ec11-41e5-8842-d472f4a50466","type":"not_found"}'
+        headers:
+            Content-Length:
+                - "145"
+            Content-Type:
+                - application/json
+            Date:
+                - Mon, 14 Dec 2026 13:05:42 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-3;edge03)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
@@ -896,7 +779,7 @@ interactions:
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 396855b4-9e56-485b-9429-fae3681f373f
+                - ff8e4fe7-8f86-4938-bd60-659a4062c751
         status: 404 Not Found
         code: 404
-        duration: 37.68435ms
+        duration: 43.96927ms
