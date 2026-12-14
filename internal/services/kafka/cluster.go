@@ -199,6 +199,11 @@ func clusterSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "Date and time of cluster last update (RFC 3339 format)",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the Kafka cluster",
+		},
 	}
 }
 
@@ -343,6 +348,7 @@ func setClusterState(d *schema.ResourceData, cluster *kafkaapi.Cluster) diag.Dia
 	_ = d.Set("status", string(cluster.Status))
 	_ = d.Set("created_at", cluster.CreatedAt.Format(time.RFC3339))
 	_ = d.Set("updated_at", cluster.UpdatedAt.Format(time.RFC3339))
+	_ = d.Set("srn", cluster.Srn)
 
 	if cluster.Volume != nil {
 		_ = d.Set("volume_type", string(cluster.Volume.Type))
