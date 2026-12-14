@@ -65,7 +65,6 @@ func placementGroupSchema() map[string]*schema.Schema {
 			Type:        schema.TypeBool,
 			Computed:    true,
 			Description: "Is true when the policy is respected.",
-			Deprecated:  "policy_respected is deprecated and will be removed with v1 of the Instance API.",
 		},
 		"tags": {
 			Type: schema.TypeList,
@@ -93,6 +92,7 @@ func placementGroupStateUpgrade(_ context.Context, state map[string]any, _ any) 
 
 func placementGroupV0() *schema.Resource {
 	return &schema.Resource{
+		// lintignore:XS001
 		Schema: map[string]*schema.Schema{
 			"name":             {Type: schema.TypeString, Optional: true, Computed: true},
 			"policy_type":      {Type: schema.TypeString, Optional: true, Default: instance.PlacementGroupPolicyTypeMaxAvailability.String()},
