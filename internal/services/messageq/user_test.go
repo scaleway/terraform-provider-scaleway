@@ -57,6 +57,7 @@ resource "scaleway_messageq_user" "app" {
 					isUserPresent(tt, "scaleway_messageq_user.app"),
 					resource.TestCheckResourceAttr("scaleway_messageq_user.app", "name", "app-user"),
 					resource.TestCheckResourceAttrSet("scaleway_messageq_user.app", "deployment_id"),
+					resource.TestCheckResourceAttrWith("scaleway_messageq_user.app", "srn", acctest.CheckSRN("messageq", "users")),
 				),
 			},
 			{
