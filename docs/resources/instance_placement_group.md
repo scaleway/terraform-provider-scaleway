@@ -19,10 +19,11 @@ The following arguments are supported:
 
 - `name` - (Optional) The name of the placement group.
 - `policy_type` - (Defaults to `max_availability`) The [policy type](https://www.scaleway.com/en/developers/api/instance/#path-placement-groups-create-a-placement-grou) of the placement group. Possible values are: `low_latency` or `max_availability`.
-- `policy_mode` - (Defaults to `optional`) The [policy mode](https://www.scaleway.com/en/developers/api/instance/#path-placement-groups-create-a-placement-group) of the placement group. Possible values are: `optional` or `enforced`.
 - `zone` - (Optional, Computed, Defaults to [provider](../index.md#arguments-reference) `zone`) The [zone](../guides/regions_and_zones.md#zones) in which the placement group should be created.
 - `project_id` - (Defaults to [provider](../index.md#arguments-reference) `project_id`) The ID of the project the placement group is associated with.
 - `tags` - (Optional) A list of tags to apply to the placement group.
+
+~> **Important:** The `policy_mode` argument was removed, new types will soon be available for `policy_type` that will allow to choose if a policy is to be enforced or not.
 
 ## Attributes Reference
 
