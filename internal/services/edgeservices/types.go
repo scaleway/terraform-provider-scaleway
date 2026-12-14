@@ -152,10 +152,15 @@ func flattenTLSSecrets(secrets []*edge_services.TLSSecret) any {
 
 func expandLBBackendConfig(d *schema.ResourceData, zone scw.Zone, raw any) *edge_services.ScalewayLBBackendConfig {
 	lbConfigs := []*edge_services.ScalewayLB(nil)
+	healthCheckMode := edge_services.ScalewayLBBackendConfigHealthCheckMode("")
 	rawLbConfigs := raw.([]any)
 
 	for _, rawLbConfig := range rawLbConfigs {
 		outerMap := rawLbConfig.(map[string]any)
+
+		if mode, ok := outerMap["health_check_mode"].(string); ok && mode != "" {
+			healthCheckMode = edge_services.ScalewayLBBackendConfigHealthCheckMode(mode)
+		}
 
 		lbConfigList, ok := outerMap["lb_config"].([]any)
 		if !ok || len(lbConfigList) == 0 {
@@ -185,7 +190,8 @@ func expandLBBackendConfig(d *schema.ResourceData, zone scw.Zone, raw any) *edge
 	}
 
 	return &edge_services.ScalewayLBBackendConfig{
-		LBs: lbConfigs,
+		LBs:             lbConfigs,
+		HealthCheckMode: healthCheckMode,
 	}
 }
 
@@ -212,8 +218,14 @@ func flattenLBBackendConfig(zone scw.Zone, lbConfigs *edge_services.ScalewayLBBa
 		}
 	}
 
+	healthCheckMode := lbConfigs.HealthCheckMode.String()
+	if healthCheckMode == edge_services.ScalewayLBBackendConfigHealthCheckModeUnknownHealthcheck.String() {
+		healthCheckMode = ""
+	}
+
 	outer := []map[string]any{{
-		"lb_config": inner,
+		"lb_config":         inner,
+		"health_check_mode": healthCheckMode,
 	}}
 
 	return outer
