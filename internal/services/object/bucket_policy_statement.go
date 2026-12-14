@@ -119,8 +119,9 @@ func (r *BucketPolicyStatementResource) Schema(
 				},
 			},
 			"statement": schema.StringAttribute{
-				Required:    true,
-				Description: "The policy statement document. This is a JSON formatted string. It must contain a unique `Sid`.",
+				Required: true,
+				Description: "The policy statement document. This is a JSON formatted string. It must contain a unique `Sid`. " +
+					"If an Sid ends with `@<UUID>, this suffix will be trimmed and the UUID will be parsed as a project ID.`",
 				PlanModifiers: []planmodifier.String{
 					bucketPolicyStatementEquivalentPlanModifier{},
 				},
