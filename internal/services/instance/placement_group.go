@@ -94,12 +94,12 @@ func placementGroupStateUpgrade(_ context.Context, state map[string]any, _ any) 
 func placementGroupV0() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
-			"name":             {Type: schema.TypeString, Optional: true, Computed: true, Description: "The name of the placement group"},
-			"policy_type":      {Type: schema.TypeString, Optional: true, Default: instance.PlacementGroupPolicyTypeMaxAvailability.String(), Description: "The operating mode is selected by a policy_type", ValidateDiagFunc: verify.ValidateEnum[instance.PlacementGroupPolicyType]()},
-			"policy_mode":      {Type: schema.TypeString, Optional: true, Default: instanceV1.PlacementGroupPolicyModeOptional, Description: "One of the two policy_mode may be selected: enforced or optional.", ValidateDiagFunc: verify.ValidateEnum[instanceV1.PlacementGroupPolicyMode](), Deprecated: "Policy mode is deprecated and will be removed with v1 of the Instance API."},
-			"policy_respected": {Type: schema.TypeBool, Computed: true, Description: "Is true when the policy is respected.", Deprecated: "policy_respected is deprecated and will be removed with v1 of the Instance API."},
-			"tags":             {Type: schema.TypeList, Elem: &schema.Schema{Type: schema.TypeString}, Optional: true, Description: "The tags associated with the placement group"},
-			"srn":              {Type: schema.TypeString, Computed: true, Description: "The Scaleway Resource Name (SRN) of the placement group"},
+			"name":             {Type: schema.TypeString, Optional: true, Computed: true},
+			"policy_type":      {Type: schema.TypeString, Optional: true, Default: instance.PlacementGroupPolicyTypeMaxAvailability.String()},
+			"policy_mode":      {Type: schema.TypeString, Optional: true, Default: instanceV1.PlacementGroupPolicyModeOptional},
+			"policy_respected": {Type: schema.TypeBool, Computed: true},
+			"tags":             {Type: schema.TypeList, Elem: &schema.Schema{Type: schema.TypeString}, Optional: true},
+			"srn":              {Type: schema.TypeString, Computed: true},
 			"zone":             zonal.Schema(),
 			"project_id":       account.ProjectIDSchema(),
 		},
