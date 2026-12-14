@@ -8,34 +8,40 @@ interactions:
         proto_minor: 1
         content_length: 284
         host: api.scaleway.com
-        body: '{"name":"test-jobs-job-definition-basic","cpu_limit":120,"memory_limit":256,"local_storage_capacity":5120,"image_uri":"docker.io/alpine:latest","command":"","startup_command":[],"args":[],"project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552","environment_variables":{},"description":""}'
+        body: '{"name":"test-jobs-job-definition-basic","cpu_limit":120,"memory_limit":256,"local_storage_capacity":5120,"image_uri":"docker.io/alpine:latest","command":"","startup_command":[],"args":[],"project_id":"105bdce1-64c0-48ab-899d-868455867ecf","environment_variables":{},"description":""}'
         headers:
             Content-Type:
                 - application/json
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
         url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions
         method: POST
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 492
-        body: '{"id":"053f21c0-d2ca-46e7-9d07-f22d19a6bf55", "name":"test-jobs-job-definition-basic", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "created_at":"2026-02-16T17:24:00.470628Z", "updated_at":"2026-02-16T17:24:00.470628Z", "cpu_limit":120, "memory_limit":256, "local_storage_capacity":5120, "image_uri":"docker.io/alpine:latest", "command":"", "environment_variables":{}, "job_timeout":"86400s", "description":"", "cron_schedule":null, "startup_command":[], "args":[], "region":"fr-par"}'
+        content_length: 570
+        body: '{"srn":"srn://jobs.scw.eu/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7","id":"6a1e0a6f-4e93-486d-81aa-14a252ba52b7","name":"test-jobs-job-definition-basic","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-09T17:09:32.265508Z","updated_at":"2026-12-09T17:09:32.265508Z","cpu_limit":120,"memory_limit":256,"local_storage_capacity":5120,"image_uri":"docker.io/alpine:latest","command":"","environment_variables":{},"job_timeout":"86400s","description":"","cron_schedule":null,"startup_command":[],"args":[],"region":"fr-par"}'
         headers:
             Content-Length:
-                - "492"
+                - "570"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:00 GMT
+                - Wed, 09 Dec 2026 17:09:32 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - f59eacc3-b4f3-44d5-8912-137b6aa3c09a
+                - 4cbb2d7f-e9f9-464b-86da-89734ccc3416
         status: 200 OK
         code: 200
-        duration: 175.25163ms
+        duration: 341.498423ms
     - id: 1
       request:
         proto: HTTP/1.1
@@ -45,29 +51,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 492
-        body: '{"id":"053f21c0-d2ca-46e7-9d07-f22d19a6bf55", "name":"test-jobs-job-definition-basic", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "created_at":"2026-02-16T17:24:00.470628Z", "updated_at":"2026-02-16T17:24:00.470628Z", "cpu_limit":120, "memory_limit":256, "local_storage_capacity":5120, "image_uri":"docker.io/alpine:latest", "command":"", "environment_variables":{}, "job_timeout":"86400s", "description":"", "cron_schedule":null, "startup_command":[], "args":[], "region":"fr-par"}'
+        content_length: 570
+        body: '{"srn":"srn://jobs.scw.eu/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7","id":"6a1e0a6f-4e93-486d-81aa-14a252ba52b7","name":"test-jobs-job-definition-basic","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-09T17:09:32.265508Z","updated_at":"2026-12-09T17:09:32.265508Z","cpu_limit":120,"memory_limit":256,"local_storage_capacity":5120,"image_uri":"docker.io/alpine:latest","command":"","environment_variables":{},"job_timeout":"86400s","description":"","cron_schedule":null,"startup_command":[],"args":[],"region":"fr-par"}'
         headers:
             Content-Length:
-                - "492"
+                - "570"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:00 GMT
+                - Wed, 09 Dec 2026 17:09:32 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - ddea8c6e-3dc5-49a0-bfb0-bb0e89178c1a
+                - c6848731-6ef7-49f9-8802-10cd7d80ca08
         status: 200 OK
         code: 200
-        duration: 43.527427ms
+        duration: 188.980495ms
     - id: 2
       request:
         proto: HTTP/1.1
@@ -77,32 +89,38 @@ interactions:
         host: api.scaleway.com
         form:
             job_definition_id:
-                - 053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - 6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/secrets?job_definition_id=053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/secrets?job_definition_id=6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 31
-        body: '{"secrets":[], "total_count":0}'
+        content_length: 30
+        body: '{"secrets":[],"total_count":0}'
         headers:
             Content-Length:
-                - "31"
+                - "30"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:00 GMT
+                - Wed, 09 Dec 2026 17:09:32 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - a2e99104-eda5-4106-a59e-2dce7357bce0
+                - 8f4fd67f-b854-4b7b-8c62-4d01a1ea398a
         status: 200 OK
         code: 200
-        duration: 36.814375ms
+        duration: 169.593143ms
     - id: 3
       request:
         proto: HTTP/1.1
@@ -112,29 +130,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 492
-        body: '{"id":"053f21c0-d2ca-46e7-9d07-f22d19a6bf55", "name":"test-jobs-job-definition-basic", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "created_at":"2026-02-16T17:24:00.470628Z", "updated_at":"2026-02-16T17:24:00.470628Z", "cpu_limit":120, "memory_limit":256, "local_storage_capacity":5120, "image_uri":"docker.io/alpine:latest", "command":"", "environment_variables":{}, "job_timeout":"86400s", "description":"", "cron_schedule":null, "startup_command":[], "args":[], "region":"fr-par"}'
+        content_length: 570
+        body: '{"srn":"srn://jobs.scw.eu/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7","id":"6a1e0a6f-4e93-486d-81aa-14a252ba52b7","name":"test-jobs-job-definition-basic","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-09T17:09:32.265508Z","updated_at":"2026-12-09T17:09:32.265508Z","cpu_limit":120,"memory_limit":256,"local_storage_capacity":5120,"image_uri":"docker.io/alpine:latest","command":"","environment_variables":{},"job_timeout":"86400s","description":"","cron_schedule":null,"startup_command":[],"args":[],"region":"fr-par"}'
         headers:
             Content-Length:
-                - "492"
+                - "570"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:00 GMT
+                - Wed, 09 Dec 2026 17:09:32 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "47"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 369c760e-c62d-4a3f-abf2-b299cb0c83fb
+                - 822f4416-c4c8-4f2c-8c7a-56ed9e0f4165
         status: 200 OK
         code: 200
-        duration: 42.839288ms
+        duration: 177.049759ms
     - id: 4
       request:
         proto: HTTP/1.1
@@ -144,29 +168,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 492
-        body: '{"id":"053f21c0-d2ca-46e7-9d07-f22d19a6bf55", "name":"test-jobs-job-definition-basic", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "created_at":"2026-02-16T17:24:00.470628Z", "updated_at":"2026-02-16T17:24:00.470628Z", "cpu_limit":120, "memory_limit":256, "local_storage_capacity":5120, "image_uri":"docker.io/alpine:latest", "command":"", "environment_variables":{}, "job_timeout":"86400s", "description":"", "cron_schedule":null, "startup_command":[], "args":[], "region":"fr-par"}'
+        content_length: 570
+        body: '{"srn":"srn://jobs.scw.eu/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7","id":"6a1e0a6f-4e93-486d-81aa-14a252ba52b7","name":"test-jobs-job-definition-basic","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-09T17:09:32.265508Z","updated_at":"2026-12-09T17:09:32.265508Z","cpu_limit":120,"memory_limit":256,"local_storage_capacity":5120,"image_uri":"docker.io/alpine:latest","command":"","environment_variables":{},"job_timeout":"86400s","description":"","cron_schedule":null,"startup_command":[],"args":[],"region":"fr-par"}'
         headers:
             Content-Length:
-                - "492"
+                - "570"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:01 GMT
+                - Wed, 09 Dec 2026 17:09:33 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 21a59f7f-87e3-427d-96ac-0d952bc6d0de
+                - a15a56ab-2947-4305-a8d8-5fcfae221151
         status: 200 OK
         code: 200
-        duration: 59.947967ms
+        duration: 190.390344ms
     - id: 5
       request:
         proto: HTTP/1.1
@@ -176,32 +206,38 @@ interactions:
         host: api.scaleway.com
         form:
             job_definition_id:
-                - 053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - 6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/secrets?job_definition_id=053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/secrets?job_definition_id=6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 31
-        body: '{"secrets":[], "total_count":0}'
+        content_length: 30
+        body: '{"secrets":[],"total_count":0}'
         headers:
             Content-Length:
-                - "31"
+                - "30"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:01 GMT
+                - Wed, 09 Dec 2026 17:09:33 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 5f2eeade-c165-4c04-b3eb-9775b8954ca9
+                - 155ad15d-3cb1-4a3d-be10-fb861ecc8d8b
         status: 200 OK
         code: 200
-        duration: 47.467472ms
+        duration: 161.895274ms
     - id: 6
       request:
         proto: HTTP/1.1
@@ -211,29 +247,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 492
-        body: '{"id":"053f21c0-d2ca-46e7-9d07-f22d19a6bf55", "name":"test-jobs-job-definition-basic", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "created_at":"2026-02-16T17:24:00.470628Z", "updated_at":"2026-02-16T17:24:00.470628Z", "cpu_limit":120, "memory_limit":256, "local_storage_capacity":5120, "image_uri":"docker.io/alpine:latest", "command":"", "environment_variables":{}, "job_timeout":"86400s", "description":"", "cron_schedule":null, "startup_command":[], "args":[], "region":"fr-par"}'
+        content_length: 570
+        body: '{"srn":"srn://jobs.scw.eu/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7","id":"6a1e0a6f-4e93-486d-81aa-14a252ba52b7","name":"test-jobs-job-definition-basic","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-09T17:09:32.265508Z","updated_at":"2026-12-09T17:09:32.265508Z","cpu_limit":120,"memory_limit":256,"local_storage_capacity":5120,"image_uri":"docker.io/alpine:latest","command":"","environment_variables":{},"job_timeout":"86400s","description":"","cron_schedule":null,"startup_command":[],"args":[],"region":"fr-par"}'
         headers:
             Content-Length:
-                - "492"
+                - "570"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:01 GMT
+                - Wed, 09 Dec 2026 17:09:33 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 9cd3d6f3-9ce2-4b58-8dfe-f25a957a7adb
+                - 88b38cdb-f532-4c13-b8df-18ea4a72ea50
         status: 200 OK
         code: 200
-        duration: 45.162506ms
+        duration: 214.843166ms
     - id: 7
       request:
         proto: HTTP/1.1
@@ -243,32 +285,38 @@ interactions:
         host: api.scaleway.com
         form:
             job_definition_id:
-                - 053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - 6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/secrets?job_definition_id=053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/secrets?job_definition_id=6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 31
-        body: '{"secrets":[], "total_count":0}'
+        content_length: 30
+        body: '{"secrets":[],"total_count":0}'
         headers:
             Content-Length:
-                - "31"
+                - "30"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:01 GMT
+                - Wed, 09 Dec 2026 17:09:33 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 417cf0bb-1db3-4a19-b757-7fa899866ddc
+                - 1a614c12-3dc4-48a0-a6de-be02c95e52be
         status: 200 OK
         code: 200
-        duration: 24.912449ms
+        duration: 142.3095ms
     - id: 8
       request:
         proto: HTTP/1.1
@@ -281,29 +329,35 @@ interactions:
             Content-Type:
                 - application/json
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: PATCH
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 499
-        body: '{"id":"053f21c0-d2ca-46e7-9d07-f22d19a6bf55", "name":"test-jobs-job-definition-basic-renamed", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "created_at":"2026-02-16T17:24:00.470628Z", "updated_at":"2026-02-16T17:24:01.796646Z", "cpu_limit":240, "memory_limit":128, "local_storage_capacity":1024, "image_uri":"docker.io/nginx:latest", "command":"", "environment_variables":{}, "job_timeout":"86400s", "description":"", "cron_schedule":null, "startup_command":[], "args":[], "region":"fr-par"}'
+        content_length: 577
+        body: '{"srn":"srn://jobs.scw.eu/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7","id":"6a1e0a6f-4e93-486d-81aa-14a252ba52b7","name":"test-jobs-job-definition-basic-renamed","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-09T17:09:32.265508Z","updated_at":"2026-12-09T17:09:34.166446Z","cpu_limit":240,"memory_limit":128,"local_storage_capacity":1024,"image_uri":"docker.io/nginx:latest","command":"","environment_variables":{},"job_timeout":"86400s","description":"","cron_schedule":null,"startup_command":[],"args":[],"region":"fr-par"}'
         headers:
             Content-Length:
-                - "499"
+                - "577"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:01 GMT
+                - Wed, 09 Dec 2026 17:09:34 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - b49484bb-d52a-48f0-aa90-92b0020312e4
+                - fdff9732-cc2b-4b6d-8a14-4ffb2f162590
         status: 200 OK
         code: 200
-        duration: 204.679362ms
+        duration: 203.821409ms
     - id: 9
       request:
         proto: HTTP/1.1
@@ -313,29 +367,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 499
-        body: '{"id":"053f21c0-d2ca-46e7-9d07-f22d19a6bf55", "name":"test-jobs-job-definition-basic-renamed", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "created_at":"2026-02-16T17:24:00.470628Z", "updated_at":"2026-02-16T17:24:01.796646Z", "cpu_limit":240, "memory_limit":128, "local_storage_capacity":1024, "image_uri":"docker.io/nginx:latest", "command":"", "environment_variables":{}, "job_timeout":"86400s", "description":"", "cron_schedule":null, "startup_command":[], "args":[], "region":"fr-par"}'
+        content_length: 577
+        body: '{"srn":"srn://jobs.scw.eu/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7","id":"6a1e0a6f-4e93-486d-81aa-14a252ba52b7","name":"test-jobs-job-definition-basic-renamed","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-09T17:09:32.265508Z","updated_at":"2026-12-09T17:09:34.166446Z","cpu_limit":240,"memory_limit":128,"local_storage_capacity":1024,"image_uri":"docker.io/nginx:latest","command":"","environment_variables":{},"job_timeout":"86400s","description":"","cron_schedule":null,"startup_command":[],"args":[],"region":"fr-par"}'
         headers:
             Content-Length:
-                - "499"
+                - "577"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:01 GMT
+                - Wed, 09 Dec 2026 17:09:34 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 4fad190c-810d-4545-b776-069904a15056
+                - 4162ffb5-e940-4400-81a0-880c9c4ec5dc
         status: 200 OK
         code: 200
-        duration: 100.921301ms
+        duration: 157.621481ms
     - id: 10
       request:
         proto: HTTP/1.1
@@ -345,32 +405,38 @@ interactions:
         host: api.scaleway.com
         form:
             job_definition_id:
-                - 053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - 6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/secrets?job_definition_id=053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/secrets?job_definition_id=6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 31
-        body: '{"secrets":[], "total_count":0}'
+        content_length: 30
+        body: '{"secrets":[],"total_count":0}'
         headers:
             Content-Length:
-                - "31"
+                - "30"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:02 GMT
+                - Wed, 09 Dec 2026 17:09:34 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "47"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 2ffa47da-9a7c-4d04-b759-e38943690f4b
+                - ecc097d5-fece-4053-8e29-831f40f5bf16
         status: 200 OK
         code: 200
-        duration: 23.068299ms
+        duration: 44.51971ms
     - id: 11
       request:
         proto: HTTP/1.1
@@ -380,29 +446,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 499
-        body: '{"id":"053f21c0-d2ca-46e7-9d07-f22d19a6bf55", "name":"test-jobs-job-definition-basic-renamed", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "created_at":"2026-02-16T17:24:00.470628Z", "updated_at":"2026-02-16T17:24:01.796646Z", "cpu_limit":240, "memory_limit":128, "local_storage_capacity":1024, "image_uri":"docker.io/nginx:latest", "command":"", "environment_variables":{}, "job_timeout":"86400s", "description":"", "cron_schedule":null, "startup_command":[], "args":[], "region":"fr-par"}'
+        content_length: 577
+        body: '{"srn":"srn://jobs.scw.eu/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7","id":"6a1e0a6f-4e93-486d-81aa-14a252ba52b7","name":"test-jobs-job-definition-basic-renamed","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-09T17:09:32.265508Z","updated_at":"2026-12-09T17:09:34.166446Z","cpu_limit":240,"memory_limit":128,"local_storage_capacity":1024,"image_uri":"docker.io/nginx:latest","command":"","environment_variables":{},"job_timeout":"86400s","description":"","cron_schedule":null,"startup_command":[],"args":[],"region":"fr-par"}'
         headers:
             Content-Length:
-                - "499"
+                - "577"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:02 GMT
+                - Wed, 09 Dec 2026 17:09:34 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "46"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 66bc91c0-0298-4441-8c28-aace5b4666ec
+                - 8a00863c-6a86-42bc-9f32-ca42ab9981b1
         status: 200 OK
         code: 200
-        duration: 27.737613ms
+        duration: 155.027014ms
     - id: 12
       request:
         proto: HTTP/1.1
@@ -412,29 +484,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 499
-        body: '{"id":"053f21c0-d2ca-46e7-9d07-f22d19a6bf55", "name":"test-jobs-job-definition-basic-renamed", "project_id":"fa1e3217-dc80-42ac-85c3-3f034b78b552", "created_at":"2026-02-16T17:24:00.470628Z", "updated_at":"2026-02-16T17:24:01.796646Z", "cpu_limit":240, "memory_limit":128, "local_storage_capacity":1024, "image_uri":"docker.io/nginx:latest", "command":"", "environment_variables":{}, "job_timeout":"86400s", "description":"", "cron_schedule":null, "startup_command":[], "args":[], "region":"fr-par"}'
+        content_length: 577
+        body: '{"srn":"srn://jobs.scw.eu/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7","id":"6a1e0a6f-4e93-486d-81aa-14a252ba52b7","name":"test-jobs-job-definition-basic-renamed","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-09T17:09:32.265508Z","updated_at":"2026-12-09T17:09:34.166446Z","cpu_limit":240,"memory_limit":128,"local_storage_capacity":1024,"image_uri":"docker.io/nginx:latest","command":"","environment_variables":{},"job_timeout":"86400s","description":"","cron_schedule":null,"startup_command":[],"args":[],"region":"fr-par"}'
         headers:
             Content-Length:
-                - "499"
+                - "577"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:02 GMT
+                - Wed, 09 Dec 2026 17:09:35 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 40f0f1d4-268e-4ebf-a98e-99f2ae49d987
+                - 7cc47ef9-7add-4b72-9a63-bc6bfa521aca
         status: 200 OK
         code: 200
-        duration: 36.206354ms
+        duration: 176.527748ms
     - id: 13
       request:
         proto: HTTP/1.1
@@ -444,32 +522,38 @@ interactions:
         host: api.scaleway.com
         form:
             job_definition_id:
-                - 053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - 6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/secrets?job_definition_id=053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/secrets?job_definition_id=6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 31
-        body: '{"secrets":[], "total_count":0}'
+        content_length: 30
+        body: '{"secrets":[],"total_count":0}'
         headers:
             Content-Length:
-                - "31"
+                - "30"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:02 GMT
+                - Wed, 09 Dec 2026 17:09:35 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - d58cabdf-dda8-49bf-816c-316b1b80f735
+                - b2cb2b69-7157-4d32-a490-161689ce769c
         status: 200 OK
         code: 200
-        duration: 23.381866ms
+        duration: 45.443026ms
     - id: 14
       request:
         proto: HTTP/1.1
@@ -479,8 +563,8 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: DELETE
       response:
         proto: HTTP/2.0
@@ -492,14 +576,20 @@ interactions:
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:02 GMT
+                - Wed, 09 Dec 2026 17:09:35 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "47"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 6ffd4840-7e7e-44b0-b382-62416672810a
+                - 35fe4a6d-4536-4850-8309-ea975dff7007
         status: 204 No Content
         code: 204
-        duration: 42.25895ms
+        duration: 237.276703ms
     - id: 15
       request:
         proto: HTTP/1.1
@@ -509,8 +599,8 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.25.5; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/053f21c0-d2ca-46e7-9d07-f22d19a6bf55
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/serverless-jobs/v1alpha2/regions/fr-par/job-definitions/6a1e0a6f-4e93-486d-81aa-14a252ba52b7
         method: DELETE
       response:
         proto: HTTP/2.0
@@ -524,11 +614,17 @@ interactions:
             Content-Type:
                 - application/json
             Date:
-                - Mon, 16 Feb 2026 17:24:02 GMT
+                - Wed, 09 Dec 2026 17:09:35 GMT
             Server:
                 - Scaleway API Gateway (fr-par-1;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 6a914a3a-02e6-4062-9603-15bb262ae033
+                - f95c0162-f0f8-4d54-94b8-1618218acc70
         status: 404 Not Found
         code: 404
-        duration: 21.761583ms
+        duration: 38.601616ms

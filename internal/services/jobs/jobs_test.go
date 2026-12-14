@@ -38,6 +38,7 @@ func TestAccJobDefinition_Basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckJobDefinitionExists(tt, "scaleway_job_definition.main"),
 					acctest.CheckResourceAttrUUID("scaleway_job_definition.main", "id"),
+					resource.TestCheckResourceAttrWith("scaleway_job_definition.main", "srn", acctest.CheckSRN("jobs", "job-definitions")),
 					resource.TestCheckResourceAttr("scaleway_job_definition.main", "name", "test-jobs-job-definition-basic"),
 					resource.TestCheckResourceAttr("scaleway_job_definition.main", "cpu_limit", "120"),
 					resource.TestCheckResourceAttr("scaleway_job_definition.main", "memory_limit", "256"),

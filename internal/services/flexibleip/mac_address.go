@@ -89,6 +89,11 @@ func macAddressSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "The date and time of the last update of the virtual MAC (Format ISO 8601)",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the flexible IP",
+		},
 		"zone": zonal.Schema(),
 	}
 }
@@ -194,6 +199,7 @@ func ResourceFlexibleIPMACRead(ctx context.Context, d *schema.ResourceData, m an
 	}
 
 	_ = d.Set("flexible_ip_id", zonal.NewIDString(zone, fip.ID))
+	_ = d.Set("srn", fip.Srn)
 
 	if fip.MacAddress != nil {
 		_ = d.Set("type", fip.MacAddress.MacType.String())

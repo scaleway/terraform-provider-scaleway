@@ -87,6 +87,53 @@ func TestAccDomainZone_RootZone(t *testing.T) {
 	})
 }
 
+// TestAccDomainZone_DeletedOutOfBand checks that a zone deleted outside Terraform is dropped
+// from state on refresh instead of failing the read with "no zone found with the name ...".
+func TestAccDomainZone_DeletedOutOfBand(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	testDNSZone := "tf-test-domain-zone-deleted-oob"
+
+	config := fmt.Sprintf(`
+		resource "scaleway_domain_zone" "test" {
+			domain     = "%s"
+			subdomain  = "%s"
+			project_id = "%s"
+		}
+	`, acctest.TestDomain, testDNSZone, testAccDomainZoneProjectID(tt))
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             testAccCheckDomainZoneDestroy(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDomainZoneExists(tt, "scaleway_domain_zone.test"),
+				),
+			},
+			{
+				PreConfig: func() {
+					domainAPI := domain.NewDomainAPI(tt.Meta)
+
+					_, err := domainAPI.DeleteDNSZone(&domainSDK.DeleteDNSZoneRequest{
+						ProjectID: testAccDomainZoneProjectID(tt),
+						DNSZone:   domain.BuildZoneName(testDNSZone, acctest.TestDomain),
+					})
+					if err != nil {
+						t.Fatalf("deleting dns zone out of band: %s", err)
+					}
+				},
+				// Refresh only (no apply): the read must drop the deleted zone from
+				// state without erroring, so the plan then wants to recreate it.
+				RefreshState:       true,
+				ExpectNonEmptyPlan: true,
+			},
+		},
+	})
+}
+
 func testAccCheckDomainZoneExists(tt *acctest.TestTools, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
