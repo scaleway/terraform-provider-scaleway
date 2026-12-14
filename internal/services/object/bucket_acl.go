@@ -46,6 +46,7 @@ var (
 	_ resource.Resource                = (*BucketACLResource)(nil)
 	_ resource.ResourceWithConfigure   = (*BucketACLResource)(nil)
 	_ resource.ResourceWithImportState = (*BucketACLResource)(nil)
+	_ resource.ResourceWithModifyPlan  = (*BucketACLResource)(nil)
 )
 
 func NewBucketACLResource() resource.Resource {
@@ -355,6 +356,41 @@ func (r *BucketACLResource) Configure(_ context.Context, req resource.ConfigureR
 	}
 
 	r.meta = m
+}
+
+func (r *BucketACLResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	// Skip if create/detroy
+	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
+		return
+	}
+
+	// Skip if no diff
+	if req.State.Raw.Equal(req.Plan.Raw) {
+		return
+	}
+
+	var state, plan bucketACLResourceModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if plan.AccessControlPolicy.IsUnknown() {
+		return
+	}
+
+	if !state.AccessControlPolicy.Equal(plan.AccessControlPolicy) {
+		resp.Diagnostics.AddAttributeWarning(
+			path.Root("access_control_policy"),
+			"Provider Upgrade Triggers a Diff in AccessControlPolicy",
+			"If you see a diff in your scaleway_object_bucket_acl despite not editing it, "+
+				"this is due to an internal update in the provider and will have no effects on "+
+				"your configuration. More information at "+
+				"https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/object_bucket_acl.",
+		)
+	}
 }
 
 func (r *BucketACLResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {

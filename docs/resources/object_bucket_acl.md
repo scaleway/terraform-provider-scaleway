@@ -13,6 +13,19 @@ Refer to the [dedicated documentation](https://www.scaleway.com/en/docs/object-s
 
 -> **Note:** [Account identifiers](https://docs.aws.amazon.com/general/latest/gr/acct-identifiers.html) are not supported by Scaleway.
 
+~> **Important:** The migration from the SDKv2 to the Plugin Framework made
+some changes in the resource management. See the two following points.
+
+* The field `access_control_policy` is no longer populated in state for
+`acl`-only configurations; any references to it must use explicit
+`access_control_policy`-configured resources or be removed. **This will
+trigger a one-time diff that you can ignore and apply.**
+
+* The `bucket` field is now populated with the full ID instead of the simple
+name. The exact value of the field will change, but this is completely
+transparent for users referencing this field in other resources of their
+configuration.
+
 ## Example Usage
 
 ```terraform
