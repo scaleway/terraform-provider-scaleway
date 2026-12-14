@@ -53,22 +53,23 @@ type DeploymentResource struct {
 type deploymentResourceModel struct {
 	Tags              types.List   `tfsdk:"tags"`
 	Endpoints         types.List   `tfsdk:"endpoints"`
-	Volume            types.Object `tfsdk:"volume"`
-	PrivateNetwork    types.Object `tfsdk:"private_network"`
+	Version           types.String `tfsdk:"version"`
+	Password          types.String `tfsdk:"password"`
 	ID                types.String `tfsdk:"id"`
 	Region            types.String `tfsdk:"region"`
 	ProjectID         types.String `tfsdk:"project_id"`
 	Name              types.String `tfsdk:"name"`
-	Version           types.String `tfsdk:"version"`
+	Volume            types.Object `tfsdk:"volume"`
 	NodeType          types.String `tfsdk:"node_type"`
 	UserName          types.String `tfsdk:"user_name"`
-	Password          types.String `tfsdk:"password"`
+	PrivateNetwork    types.Object `tfsdk:"private_network"`
 	PasswordWo        types.String `tfsdk:"password_wo"`
 	Status            types.String `tfsdk:"status"`
 	CreatedAt         types.String `tfsdk:"created_at"`
 	UpdatedAt         types.String `tfsdk:"updated_at"`
-	NodeCount         types.Int64  `tfsdk:"node_count"`
+	Srn               types.String `tfsdk:"srn"`
 	PasswordWoVersion types.Int64  `tfsdk:"password_wo_version"`
+	NodeCount         types.Int64  `tfsdk:"node_count"`
 }
 
 type deploymentResourceIdentityModel = framework.RegionalIdentity
@@ -309,6 +310,10 @@ func (r *DeploymentResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			"updated_at": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "Date and time of deployment last update (RFC 3339 format)",
+			},
+			"srn": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: "The Scaleway Resource Name (SRN) of the deployment",
 			},
 		},
 	}
@@ -890,6 +895,7 @@ func flattenDeployment(
 		NodeCount: types.Int64Value(int64(deployment.NodeCount)),
 		NodeType:  types.StringValue(deployment.NodeType),
 		Status:    types.StringValue(string(deployment.Status)),
+		Srn:       types.StringValue(deployment.Srn),
 	}
 
 	tagList, d := providertypes.FlattenStringList(ctx, "tags", deployment.Tags, reference)
