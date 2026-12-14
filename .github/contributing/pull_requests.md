@@ -32,6 +32,26 @@ Here's what to expect:
 * Pull requests that don't follow the guidelines will be commented with what they're missing.
   The person who submits the pull request or another community member will need to address those requests before they move forward.
 
+### Issues first
+
+Code contributions from external contributors start with an **issue**, not a
+pull request. Validating the problem against the project's direction *before*
+any code is written avoids wasted effort on both sides. This process does not
+apply to Scaleway team members.
+
+1. Open a [bug report](ISSUE_TEMPLATE/bug_report.md) or [feature request](ISSUE_TEMPLATE/feature_request.md).
+2. Wait for a maintainer to triage it. Issues we want community implementations for get the
+   `accepted` label; issues we will not take are closed with a short explanation.
+3. Open your pull request referencing the accepted issue with `Closes #N` or `Relates #N`.
+
+Pull requests from external contributors that do not reference an accepted
+issue are closed with a message referencing this guideline. You can reopen
+a closed pull request once it links to an accepted issue.
+
+You can optionally link a branch in your issue if you have a potential
+fix/implementation shape if pertinent to support the discussion. In this case,
+the issue being accepted isn't a guarantee of the code being accepted as is.
+
 ## Pull Request Lifecycle
 
 1. [Fork the GitHub repository](https://help.github.com/en/articles/fork-a-repo), modify the code, and [create a pull request](https://help.github.com/en/articles/creating-a-pull-request-from-a-fork).

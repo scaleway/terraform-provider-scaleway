@@ -46,3 +46,4 @@ In addition to all above arguments, the following attributes are exported:
 - `prefix` - The IP Prefix.
 - `reverse` - The reverse dns attached to this IP
 - `organization_id` - The organization ID the IP is associated with.
+- `srn` - The Scaleway Resource Name (SRN) of the IP.
