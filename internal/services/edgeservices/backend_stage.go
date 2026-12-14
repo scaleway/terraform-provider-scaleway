@@ -15,6 +15,7 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
 
 //go:embed descriptions/edge_services_backend_stage_resource.md
@@ -114,6 +115,13 @@ func backendStageSchema() map[string]*schema.Schema {
 								"zone": zonal.Schema(),
 							},
 						},
+					},
+					"health_check_mode": {
+						Type:             schema.TypeString,
+						Optional:         true,
+						Computed:         true,
+						Description:      "Health check mode used to probe the Load Balancer to determine whether it is reachable (`tcp` or `http`)",
+						ValidateDiagFunc: verify.ValidateEnum[edgeservices.ScalewayLBBackendConfigHealthCheckMode](),
 					},
 				},
 			},
