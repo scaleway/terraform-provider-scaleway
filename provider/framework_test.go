@@ -199,6 +199,14 @@ func hasSRNInFrameworkAttributes(attrs reflect.Value) bool {
 				}
 			}
 		}
+
+		nestedObject := derefSchemaValue(a.FieldByName("NestedObject"))
+
+		if nestedObject.IsValid() &&
+			(hasSRNInFrameworkAttributes(nestedObject.FieldByName("Attributes")) ||
+				hasSRNInFrameworkBlocks(nestedObject.FieldByName("Blocks"))) {
+			return true
+		}
 	}
 
 	return false
@@ -265,10 +273,9 @@ func TestProviderResourceHasSRNAttribute(t *testing.T) {
 
 func TestProviderDataSourceHasSRNAttribute(t *testing.T) {
 	exceptions := []string{
-		"scaleway_billing_budget",                    // wait for billing api srns
-		"scaleway_billing_budget_alert",              // wait for billing api srns
-		"scaleway_billing_budget_alert_notification", // wait for billing api srns
-		"scaleway_block_snapshots",
+		"scaleway_billing_budget",                     // wait for billing api srns
+		"scaleway_billing_budget_alert",               // wait for billing api srns
+		"scaleway_billing_budget_alert_notification",  // wait for billing api srns
 		"scaleway_cockpit_grafana_product_dashboard",  // no srn on dashboard in cockpit api
 		"scaleway_cockpit_grafana_product_dashboards", // no srn on dashboard in cockpit api
 		"scaleway_datalab",                            // wait for datalab api srns
