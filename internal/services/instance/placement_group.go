@@ -128,10 +128,10 @@ func ResourceInstancePlacementGroupCreate(ctx context.Context, d *schema.Resourc
 		return diag.FromErr(err)
 	}
 
-	return setPlacementGroupState(d, pg, nil)
+	return setPlacementGroupState(d, pg)
 }
 
-func setPlacementGroupState(d *schema.ResourceData, pg *instance.PlacementGroup, _ *instanceV1.PlacementGroup) diag.Diagnostics {
+func setPlacementGroupState(d *schema.ResourceData, pg *instance.PlacementGroup) diag.Diagnostics {
 	_ = d.Set("name", pg.Name)
 	_ = d.Set("zone", pg.Zone)
 	_ = d.Set("project_id", pg.ProjectID)
@@ -168,12 +168,7 @@ func ResourceInstancePlacementGroupRead(ctx context.Context, d *schema.ResourceD
 		return diag.FromErr(err)
 	}
 
-	pgV1, err := fetchPlacementGroupV1(ctx, d, m, pg.ID)
-	if err != nil {
-		return diag.FromErr(err)
-	}
-
-	return setPlacementGroupState(d, pg, pgV1)
+	return setPlacementGroupState(d, pg)
 }
 
 func ResourceInstancePlacementGroupUpdate(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {
@@ -230,21 +225,4 @@ func ResourceInstancePlacementGroupDelete(ctx context.Context, d *schema.Resourc
 	}
 
 	return nil
-}
-
-func fetchPlacementGroupV1(ctx context.Context, d *schema.ResourceData, m any, pgID string) (*instanceV1.PlacementGroup, error) {
-	instanceAPIV1, zone, err := newAPIWithZone(d, m)
-	if err != nil {
-		return nil, err
-	}
-
-	pgV1, err := instanceAPIV1.GetPlacementGroup(&instanceV1.GetPlacementGroupRequest{
-		Zone:             zone,
-		PlacementGroupID: pgID,
-	}, scw.WithContext(ctx))
-	if err != nil {
-		return nil, err
-	}
-
-	return pgV1.PlacementGroup, nil
 }
