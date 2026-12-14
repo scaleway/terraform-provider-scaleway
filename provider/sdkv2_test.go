@@ -303,41 +303,51 @@ func TestSDKProvider_ResourceDescriptionNotEmpty(t *testing.T) {
 	}
 }
 
+// hasSRNAttribute reports whether the schema has an "srn" attribute, either
+// at the top level or nested inside a resource block.
+func hasSRNAttribute(s map[string]*schema.Schema) bool {
+	for name, a := range s {
+		if name == "srn" {
+			return true
+		}
+
+		if nested, ok := a.Elem.(*schema.Resource); ok {
+			if hasSRNAttribute(nested.Schema) {
+				return true
+			}
+		}
+	}
+
+	return false
+}
+
 func TestSDKProvider_ResourceHasSRNAttribute(t *testing.T) {
 	exceptions := []string{
 		"scaleway_baremetal_server",
-		"scaleway_cockpit_token",
-		"scaleway_container_cron",
-		"scaleway_container_token",
+		"scaleway_cockpit_token",   // no srn on dashboard in cockpit api
+		"scaleway_container_token", // deprecated
 		"scaleway_domain_record",
 		"scaleway_domain_registration",
 		"scaleway_domain_zone",
-		"scaleway_edge_services_backend_stage",
-		"scaleway_edge_services_cache_stage",
-		"scaleway_edge_services_dns_stage",
-		"scaleway_edge_services_head_stage",
-		"scaleway_edge_services_pipeline",
-		"scaleway_edge_services_plan",
-		"scaleway_edge_services_route_stage",
-		"scaleway_edge_services_tls_stage",
-		"scaleway_edge_services_waf_stage",
-		"scaleway_flexible_ip_mac_address",
-		"scaleway_function_token",
-		"scaleway_iam_group_membership",
+		"scaleway_edge_services_backend_stage", // wait for edgeservices api srns
+		"scaleway_edge_services_cache_stage",   // wait for edgeservices api srns
+		"scaleway_edge_services_dns_stage",     // wait for edgeservices api srns
+		"scaleway_edge_services_head_stage",    // wait for edgeservices api srns
+		"scaleway_edge_services_pipeline",      // wait for edgeservices api srns
+		"scaleway_edge_services_plan",          // wait for edgeservices api srns
+		"scaleway_edge_services_route_stage",   // wait for edgeservices api srns
+		"scaleway_edge_services_tls_stage",     // wait for edgeservices api srns
+		"scaleway_edge_services_waf_stage",     // wait for edgeservices api srns
+		"scaleway_function_token",              // no srn on token in function api
+		"scaleway_iam_group_membership",        // custom provider resource. Could integrate group SRN, but not necessarily relevant.
 		"scaleway_inference_deployment",
 		"scaleway_inference_model",
-		"scaleway_instance_image",
-		"scaleway_instance_ip",
-		"scaleway_instance_ip_reverse_dns",
-		"scaleway_instance_security_group_rules",
-		"scaleway_instance_user_data",
+		"scaleway_instance_image",     // deprecated (image notion removed in instance api v2alpha1)
+		"scaleway_instance_user_data", // no srn on user-data in instance api v2alpha1
 		"scaleway_iot_device",
 		"scaleway_iot_hub",
 		"scaleway_iot_network",
 		"scaleway_iot_route",
-		"scaleway_ipam_ip_reverse_dns",
-		"scaleway_job_definition",
-		"scaleway_k8s_acl",
 		"scaleway_kafka_cluster",
 		"scaleway_lb",
 		"scaleway_lb_acl",
@@ -358,32 +368,31 @@ func TestSDKProvider_ResourceHasSRNAttribute(t *testing.T) {
 		"scaleway_mnq_sqs_queue",
 		"scaleway_mongodb_instance",
 		"scaleway_mongodb_snapshot",
-		"scaleway_mongodb_user",
-		"scaleway_object",
-		"scaleway_object_bucket",
-		"scaleway_object_bucket_acl",
-		"scaleway_object_bucket_lock_configuration",
-		"scaleway_object_bucket_server_side_encryption_configuration",
-		"scaleway_object_bucket_website_configuration",
+		"scaleway_mongodb_user",                                       // no srn on user in mongodb api
+		"scaleway_object",                                             // wait for object api srns
+		"scaleway_object_bucket",                                      // wait for object api srns
+		"scaleway_object_bucket_acl",                                  // wait for object api srns
+		"scaleway_object_bucket_lock_configuration",                   // wait for object api srns
+		"scaleway_object_bucket_server_side_encryption_configuration", // wait for object api srns
+		"scaleway_object_bucket_website_configuration",                // wait for object api srns
 		"scaleway_opensearch_deployment",
 		"scaleway_opensearch_user",
-		"scaleway_rdb_acl",
-		"scaleway_rdb_database",
-		"scaleway_rdb_database_backup",
-		"scaleway_rdb_instance",
-		"scaleway_rdb_privilege",
-		"scaleway_rdb_read_replica",
-		"scaleway_rdb_snapshot",
-		"scaleway_rdb_user",
+		"scaleway_rdb_acl",             // wait for RDB api srns
+		"scaleway_rdb_database",        // wait for RDB api srns
+		"scaleway_rdb_database_backup", // wait for RDB api srns
+		"scaleway_rdb_instance",        // wait for RDB api srns
+		"scaleway_rdb_privilege",       // wait for RDB api srns
+		"scaleway_rdb_read_replica",    // wait for RDB api srns
+		"scaleway_rdb_snapshot",        // wait for RDB api srns
+		"scaleway_rdb_user",            // wait for RDB api srns
 		"scaleway_registry_namespace",
-		"scaleway_tem_blocked_list",
-		"scaleway_tem_domain",
-		"scaleway_tem_domain_validation",
-		"scaleway_tem_webhook",
-		"scaleway_vpc_acl",
-		"scaleway_vpc_public_gateway_dhcp",
-		"scaleway_vpc_public_gateway_dhcp_reservation",
-		"scaleway_vpc_public_gateway_ip_reverse_dns",
+		"scaleway_tem_blocked_list",                    // wait for TEM api srns
+		"scaleway_tem_domain",                          // wait for TEM api srns
+		"scaleway_tem_domain_validation",               // wait for TEM api srns
+		"scaleway_tem_webhook",                         // wait for TEM api srns
+		"scaleway_vpc_acl",                             // no srn on ACL in VPC api
+		"scaleway_vpc_public_gateway_dhcp",             // deprecated
+		"scaleway_vpc_public_gateway_dhcp_reservation", // deprecated
 	}
 
 	p := provider.SDKProvider(nil)()
@@ -392,7 +401,7 @@ func TestSDKProvider_ResourceHasSRNAttribute(t *testing.T) {
 			continue
 		}
 
-		if _, ok := r.SchemaMap()["srn"]; !ok {
+		if !hasSRNAttribute(r.SchemaMap()) {
 			t.Errorf("Resource %s does not have an srn attribute", name)
 		}
 	}
@@ -400,43 +409,37 @@ func TestSDKProvider_ResourceHasSRNAttribute(t *testing.T) {
 
 func TestSDKProvider_DataSourceHasSRNAttribute(t *testing.T) {
 	exceptions := []string{
-		"scaleway_apple_silicon_os",
-		"scaleway_audit_trail_event",
-		"scaleway_availability_zones",
+		"scaleway_apple_silicon_os",   // no srn on os in applesilicon api
+		"scaleway_audit_trail_event",  // no srn on event in audittrail api
+		"scaleway_availability_zones", // skip: not a product
 		"scaleway_baremetal_offer",
 		"scaleway_baremetal_option",
 		"scaleway_baremetal_os",
 		"scaleway_baremetal_partition_schema",
 		"scaleway_baremetal_server",
-		"scaleway_billing_consumptions",
-		"scaleway_billing_invoices",
-		"scaleway_cockpit_config",
-		"scaleway_cockpit_preconfigured_alert",
-		"scaleway_cockpit_products",
-		"scaleway_config",
+		"scaleway_billing_consumptions",        // wait for billing api srns
+		"scaleway_billing_invoices",            // wait for billing api srns
+		"scaleway_cockpit_config",              // no srn on config in cockpit api
+		"scaleway_cockpit_preconfigured_alert", // no srn on preconfigured_alerts in cockpit api
+		"scaleway_cockpit_products",            // no srn on products in cockpit api
+		"scaleway_config",                      // skip: not a product
 		"scaleway_domain_record",
 		"scaleway_domain_registration",
 		"scaleway_domain_zone",
-		"scaleway_edge_services_backend_stage",
-		"scaleway_edge_services_cache_stage",
-		"scaleway_edge_services_dns_stage",
-		"scaleway_edge_services_pipeline",
-		"scaleway_edge_services_route_stage",
-		"scaleway_edge_services_tls_stage",
-		"scaleway_edge_services_waf_stage",
-		"scaleway_flexible_ips",
+		"scaleway_edge_services_backend_stage", // wait for edgeservices api srns
+		"scaleway_edge_services_cache_stage",   // wait for edgeservices api srns
+		"scaleway_edge_services_dns_stage",     // wait for edgeservices api srns
+		"scaleway_edge_services_pipeline",      // wait for edgeservices api srns
+		"scaleway_edge_services_route_stage",   // wait for edgeservices api srns
+		"scaleway_edge_services_tls_stage",     // wait for edgeservices api srns
+		"scaleway_edge_services_waf_stage",     // wait for edgeservices api srns
 		"scaleway_inference_model",
-		"scaleway_instance_image",
-		"scaleway_instance_ip",
-		"scaleway_instance_servers",
-		"scaleway_instance_server_type",
-		"scaleway_interlink_partners",
-		"scaleway_interlink_pops",
+		"scaleway_instance_image",       // deprecated (image notion removed in instance api v2alpha1)
+		"scaleway_instance_server_type", // no srn on server-type in instance api v2alpha1
 		"scaleway_iot_device",
 		"scaleway_iot_hub",
-		"scaleway_ipam_ips",
 		"scaleway_kafka_cluster",
-		"scaleway_key_manager_verify",
+		"scaleway_key_manager_verify", // no srn on verify in keymanager api
 		"scaleway_lb",
 		"scaleway_lb_acls",
 		"scaleway_lb_backend",
@@ -449,34 +452,32 @@ func TestSDKProvider_DataSourceHasSRNAttribute(t *testing.T) {
 		"scaleway_lb_route",
 		"scaleway_lb_routes",
 		"scaleway_lbs",
-		"scaleway_marketplace_image",
+		"scaleway_marketplace_image", // no srn on image in marketplace api
 		"scaleway_mnq_sns",
 		"scaleway_mnq_sqs",
-		"scaleway_mongodb_databases",
+		"scaleway_mongodb_databases", // no srn on databases in mongodb api
 		"scaleway_mongodb_instance",
-		"scaleway_object",
-		"scaleway_object_bucket",
-		"scaleway_object_bucket_server_side_encryption_configuration",
+		"scaleway_object",                                             // wait for object api srns
+		"scaleway_object_bucket",                                      // wait for object api srns
+		"scaleway_object_bucket_server_side_encryption_configuration", // wait for object api srns
 		"scaleway_opensearch_deployment",
-		"scaleway_rdb_acl",
-		"scaleway_rdb_database",
-		"scaleway_rdb_database_backup",
-		"scaleway_rdb_database_engines",
-		"scaleway_rdb_instance",
-		"scaleway_rdb_node_types",
-		"scaleway_rdb_privilege",
-		"scaleway_redis_cluster_versions",
-		"scaleway_redis_node_types",
+		"scaleway_rdb_acl",                // wait for RDB api srns
+		"scaleway_rdb_database",           // wait for RDB api srns
+		"scaleway_rdb_database_backup",    // wait for RDB api srns
+		"scaleway_rdb_database_engines",   // wait for RDB api srns
+		"scaleway_rdb_instance",           // wait for RDB api srns
+		"scaleway_rdb_node_types",         // wait for RDB api srns
+		"scaleway_rdb_privilege",          // wait for RDB api srns
+		"scaleway_redis_cluster_versions", // no srn on cluster-versions in redis api
+		"scaleway_redis_node_types",       // no srn on node-types in redis api
 		"scaleway_registry_image",
 		"scaleway_registry_image_tag",
 		"scaleway_registry_namespace",
-		"scaleway_sdb_sql_versions",
-		"scaleway_tem_domain",
-		"scaleway_tem_offer_subscription",
-		"scaleway_vpc_acl",
-		"scaleway_vpc_public_gateway_dhcp",
-		"scaleway_vpc_public_gateway_dhcp_reservation",
-		"scaleway_vpc_routes",
+		"scaleway_tem_domain",                          // wait for TEM api srns
+		"scaleway_tem_offer_subscription",              // wait for TEM api srns
+		"scaleway_vpc_acl",                             // no srn on acl in vpc api
+		"scaleway_vpc_public_gateway_dhcp",             // deprecated
+		"scaleway_vpc_public_gateway_dhcp_reservation", // deprecated
 		"scaleway_vpcs",
 	}
 
@@ -486,7 +487,7 @@ func TestSDKProvider_DataSourceHasSRNAttribute(t *testing.T) {
 			continue
 		}
 
-		if _, ok := d.SchemaMap()["srn"]; !ok {
+		if !hasSRNAttribute(d.SchemaMap()) {
 			t.Errorf("DataSource %s does not have an srn attribute", name)
 		}
 	}

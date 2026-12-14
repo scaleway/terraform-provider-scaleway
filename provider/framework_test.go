@@ -12,6 +12,7 @@ import (
 	ephemeralFramework "github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	providerFramework "github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/scaleway/terraform-provider-scaleway/v2/provider"
 	"github.com/stretchr/testify/assert"
 )
@@ -146,23 +147,103 @@ func TestProviderDataSourceDescriptionsAreNotEmpty(t *testing.T) {
 	}
 }
 
+// hasFrameworkSRNAttribute reports whether a framework schema has an "srn"
+// attribute, at the top level or nested.
+func hasFrameworkSRNAttribute(s any) bool {
+	v := reflect.ValueOf(s)
+	if v.Kind() == reflect.Ptr {
+		v = v.Elem()
+	}
+
+	if hasSRNInFrameworkAttributes(v.FieldByName("Attributes")) {
+		return true
+	}
+
+	return hasSRNInFrameworkBlocks(v.FieldByName("Blocks"))
+}
+
+func derefSchemaValue(v reflect.Value) reflect.Value {
+	for v.IsValid() && (v.Kind() == reflect.Interface || v.Kind() == reflect.Ptr) {
+		v = v.Elem()
+	}
+
+	return v
+}
+
+func hasSRNInFrameworkAttributes(attrs reflect.Value) bool {
+	if !attrs.IsValid() || attrs.Kind() != reflect.Map {
+		return false
+	}
+
+	for _, name := range attrs.MapKeys() {
+		if name.String() == "srn" {
+			return true
+		}
+
+		a := derefSchemaValue(attrs.MapIndex(name))
+
+		if field := a.FieldByName("AttributeTypes"); field.IsValid() && field.Kind() == reflect.Map {
+			for _, nestedName := range field.MapKeys() {
+				if nestedName.String() == "srn" {
+					return true
+				}
+			}
+		}
+
+		if field := a.FieldByName("ElementType"); field.IsValid() {
+			if ot, ok := field.Interface().(*basetypes.ObjectType); ok {
+				for nestedName := range ot.AttributeTypes() {
+					if nestedName == "srn" {
+						return true
+					}
+				}
+			}
+		}
+	}
+
+	return false
+}
+
+func hasSRNInFrameworkBlocks(blocks reflect.Value) bool {
+	if !blocks.IsValid() || blocks.Kind() != reflect.Map {
+		return false
+	}
+
+	for _, name := range blocks.MapKeys() {
+		if name.String() == "srn" {
+			return true
+		}
+
+		b := derefSchemaValue(blocks.MapIndex(name))
+
+		nestedObject := derefSchemaValue(b.FieldByName("NestedObject"))
+
+		if hasSRNInFrameworkAttributes(b.FieldByName("Attributes")) ||
+			hasSRNInFrameworkBlocks(b.FieldByName("Blocks")) ||
+			hasSRNInFrameworkAttributes(nestedObject.FieldByName("Attributes")) ||
+			hasSRNInFrameworkBlocks(nestedObject.FieldByName("Blocks")) {
+			return true
+		}
+	}
+
+	return false
+}
+
 func TestProviderResourceHasSRNAttribute(t *testing.T) {
 	exceptions := []string{
-		"scaleway_billing_budget",
-		"scaleway_billing_budget_alert",
-		"scaleway_billing_budget_alert_notification",
-		"scaleway_datalab",
-		"scaleway_iam_scim",
-		"scaleway_iam_scim_token",
-		"scaleway_key_manager_key_material",
-		"scaleway_mailbox",
-		"scaleway_mailbox_alias",
-		"scaleway_mailbox_domain",
-		"scaleway_mailbox_forwarding",
+		"scaleway_billing_budget",                    // wait for billing api srns
+		"scaleway_billing_budget_alert",              // wait for billing api srns
+		"scaleway_billing_budget_alert_notification", // wait for billing api srns
+		"scaleway_datalab",                           // wait for datalab api srns
+		"scaleway_iam_scim",                          // no srn on SCIM in IAM api
+		"scaleway_iam_scim_token",                    // no srn on SCIM in IAM api
+		"scaleway_mailbox",                           // wait for mailbox api srns
+		"scaleway_mailbox_alias",                     // wait for mailbox api srns
+		"scaleway_mailbox_domain",                    // wait for mailbox api srns
+		"scaleway_mailbox_forwarding",                // wait for mailbox api srns
 		"scaleway_messageq_deployment",
 		"scaleway_messageq_user",
-		"scaleway_object_bucket_policy",
-		"scaleway_vpc_object_storage_private_access",
+		"scaleway_object_bucket_policy", // wait for object api srns
 		"scaleway_webhosting",
 	}
 
@@ -177,34 +258,33 @@ func TestProviderResourceHasSRNAttribute(t *testing.T) {
 
 		schemaResp := &resource.SchemaResponse{}
 		r().Schema(t.Context(), resource.SchemaRequest{}, schemaResp)
-		_, ok := schemaResp.Schema.Attributes["srn"]
 
-		assert.True(t, ok, "Resource %s should have an srn attribute", mdResp.TypeName)
+		assert.True(t, hasFrameworkSRNAttribute(schemaResp.Schema), "Resource %s should have an srn attribute", mdResp.TypeName)
 	}
 }
 
 func TestProviderDataSourceHasSRNAttribute(t *testing.T) {
 	exceptions := []string{
-		"scaleway_billing_budget",
-		"scaleway_billing_budget_alert",
-		"scaleway_billing_budget_alert_notification",
+		"scaleway_billing_budget",                    // wait for billing api srns
+		"scaleway_billing_budget_alert",              // wait for billing api srns
+		"scaleway_billing_budget_alert_notification", // wait for billing api srns
 		"scaleway_block_snapshots",
-		"scaleway_cockpit_grafana_product_dashboard",
-		"scaleway_cockpit_grafana_product_dashboards",
-		"scaleway_datalab",
-		"scaleway_datalabs",
-		"scaleway_iam_scim",
-		"scaleway_iam_scim_token",
+		"scaleway_cockpit_grafana_product_dashboard",  // no srn on dashboard in cockpit api
+		"scaleway_cockpit_grafana_product_dashboards", // no srn on dashboard in cockpit api
+		"scaleway_datalab",                            // wait for datalab api srns
+		"scaleway_datalabs",                           // wait for datalab api srns
+		"scaleway_iam_scim",                           // no srn on SCIM in IAM api
+		"scaleway_iam_scim_token",                     // no srn on SCIM in IAM api
 		"scaleway_kafka_version",
-		"scaleway_mailbox",
+		"scaleway_mailbox", // wait for mailbox api srns
 		"scaleway_messageq_certificate_authority",
 		"scaleway_messageq_deployment",
 		"scaleway_messageq_node_type",
 		"scaleway_messageq_version",
-		"scaleway_object_bucket_policy",
-		"scaleway_rdb_instance_log",
-		"scaleway_rdb_instance_logs",
-		"scaleway_rdb_instance_logs_details",
+		"scaleway_object_bucket_policy",      // wait for object api srns
+		"scaleway_rdb_instance_log",          // wait for RDB api srns
+		"scaleway_rdb_instance_logs",         // wait for RDB api srns
+		"scaleway_rdb_instance_logs_details", // wait for RDB api srns
 		"scaleway_webhosting",
 		"scaleway_webhosting_offer",
 	}
@@ -220,9 +300,8 @@ func TestProviderDataSourceHasSRNAttribute(t *testing.T) {
 
 		schemaResp := &datasource.SchemaResponse{}
 		d().Schema(t.Context(), datasource.SchemaRequest{}, schemaResp)
-		_, ok := schemaResp.Schema.Attributes["srn"]
 
-		assert.True(t, ok, "DataSource %s should have an srn attribute", mdResp.TypeName)
+		assert.True(t, hasFrameworkSRNAttribute(schemaResp.Schema), "DataSource %s should have an srn attribute", mdResp.TypeName)
 	}
 }
 
