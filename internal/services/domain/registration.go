@@ -238,6 +238,11 @@ func registrationSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "ID of the task that created the domain.",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the primary domain.",
+		},
 	}
 }
 
@@ -704,6 +709,8 @@ func readRegistrationIntoState(ctx context.Context, d *schema.ResourceData, m an
 	if err != nil {
 		return diag.FromErr(err)
 	}
+
+	_ = d.Set("srn", firstResp.Srn)
 	// project_id is resolved from the API response; the import ID no longer carries it.
 	// A legacy "projectID/..." prefix is still tolerated as a fallback.
 	projectID := firstResp.ProjectID

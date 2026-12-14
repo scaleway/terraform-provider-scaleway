@@ -63,6 +63,10 @@ func TestAccDataSourceDomainRegistration_Basic(t *testing.T) {
 						"data.scaleway_domain_registration.test", "domain_names",
 						"scaleway_domain_registration.test", "domain_names",
 					),
+					resource.TestCheckResourceAttrPair(
+						"data.scaleway_domain_registration.test", "srn",
+						"scaleway_domain_registration.test", "srn",
+					),
 				),
 			},
 		},

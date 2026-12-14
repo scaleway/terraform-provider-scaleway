@@ -51,6 +51,7 @@ func TestAccDomainZone_Basic(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_domain_zone.test", "subdomain", testDNSZone),
 					resource.TestCheckResourceAttr("scaleway_domain_zone.test", "domain", acctest.TestDomain),
 					resource.TestCheckResourceAttr("scaleway_domain_zone.test", "status", "active"),
+					resource.TestCheckResourceAttrWith("scaleway_domain_zone.test", "srn", acctest.CheckSRN("dns", "zones")),
 				),
 			},
 		},
