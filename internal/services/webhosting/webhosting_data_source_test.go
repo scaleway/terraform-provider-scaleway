@@ -52,6 +52,8 @@ func TestAccDataSourceWebhosting_Basic(t *testing.T) {
 					testAccCheckWebhostingExists(tt, "scaleway_webhosting.main"),
 					resource.TestCheckResourceAttrPair("data.scaleway_webhosting.by_domain", "webhosting_id", "scaleway_webhosting.main", "id"),
 					resource.TestCheckResourceAttrPair("data.scaleway_webhosting.by_id", "domain", "scaleway_webhosting.main", "domain"),
+					resource.TestCheckResourceAttrWith("data.scaleway_webhosting.by_domain", "srn", acctest.CheckSRN("webhosting", "hostings")),
+					resource.TestCheckResourceAttrWith("data.scaleway_webhosting.by_id", "srn", acctest.CheckSRN("webhosting", "hostings")),
 				),
 			},
 		},
