@@ -324,11 +324,11 @@ func hasSRNAttribute(s map[string]*schema.Schema) bool {
 func TestSDKProvider_ResourceHasSRNAttribute(t *testing.T) {
 	exceptions := []string{
 		"scaleway_baremetal_server",
-		"scaleway_cockpit_token",   // no srn on dashboard in cockpit api
-		"scaleway_container_token", // deprecated
-		"scaleway_domain_record",
-		"scaleway_domain_registration",
-		"scaleway_domain_zone",
+		"scaleway_cockpit_token",               // no srn on dashboard in cockpit api
+		"scaleway_container_token",             // deprecated
+		"scaleway_domain_record",               // no srn on record in domain api
+		"scaleway_domain_registration",         // wait for domain api srns
+		"scaleway_domain_zone",                 // wait for domain api srns
 		"scaleway_edge_services_backend_stage", // wait for edgeservices api srns
 		"scaleway_edge_services_cache_stage",   // wait for edgeservices api srns
 		"scaleway_edge_services_dns_stage",     // wait for edgeservices api srns
@@ -348,7 +348,7 @@ func TestSDKProvider_ResourceHasSRNAttribute(t *testing.T) {
 		"scaleway_iot_hub",
 		"scaleway_iot_network",
 		"scaleway_iot_route",
-		"scaleway_kafka_cluster",
+		"scaleway_kafka_cluster", // wait for kafka api srns
 		"scaleway_lb",
 		"scaleway_lb_acl",
 		"scaleway_lb_backend",
@@ -415,7 +415,7 @@ func TestSDKProvider_DataSourceHasSRNAttribute(t *testing.T) {
 		"scaleway_baremetal_offer",
 		"scaleway_baremetal_option",
 		"scaleway_baremetal_os",
-		"scaleway_baremetal_partition_schema",
+		"scaleway_baremetal_partition_schema", // no srn on partition-schema in baremetal api
 		"scaleway_baremetal_server",
 		"scaleway_billing_consumptions",        // wait for billing api srns
 		"scaleway_billing_invoices",            // wait for billing api srns
@@ -423,9 +423,9 @@ func TestSDKProvider_DataSourceHasSRNAttribute(t *testing.T) {
 		"scaleway_cockpit_preconfigured_alert", // no srn on preconfigured_alerts in cockpit api
 		"scaleway_cockpit_products",            // no srn on products in cockpit api
 		"scaleway_config",                      // skip: not a product
-		"scaleway_domain_record",
-		"scaleway_domain_registration",
-		"scaleway_domain_zone",
+		"scaleway_domain_record",               // no srn on record in domain api
+		"scaleway_domain_registration",         // wait for domain api srns
+		"scaleway_domain_zone",                 // wait for domain api srns
 		"scaleway_edge_services_backend_stage", // wait for edgeservices api srns
 		"scaleway_edge_services_cache_stage",   // wait for edgeservices api srns
 		"scaleway_edge_services_dns_stage",     // wait for edgeservices api srns
@@ -438,7 +438,7 @@ func TestSDKProvider_DataSourceHasSRNAttribute(t *testing.T) {
 		"scaleway_instance_server_type", // no srn on server-type in instance api v2alpha1
 		"scaleway_iot_device",
 		"scaleway_iot_hub",
-		"scaleway_kafka_cluster",
+		"scaleway_kafka_cluster",      // wait for kafka api srns
 		"scaleway_key_manager_verify", // no srn on verify in keymanager api
 		"scaleway_lb",
 		"scaleway_lb_acls",

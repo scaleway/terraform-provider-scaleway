@@ -249,9 +249,7 @@ func TestProviderResourceHasSRNAttribute(t *testing.T) {
 		"scaleway_mailbox_alias",                     // wait for mailbox api srns
 		"scaleway_mailbox_domain",                    // wait for mailbox api srns
 		"scaleway_mailbox_forwarding",                // wait for mailbox api srns
-		"scaleway_messageq_deployment",
-		"scaleway_messageq_user",
-		"scaleway_object_bucket_policy", // wait for object api srns
+		"scaleway_object_bucket_policy",              // wait for object api srns
 		"scaleway_webhosting",
 	}
 
@@ -282,18 +280,15 @@ func TestProviderDataSourceHasSRNAttribute(t *testing.T) {
 		"scaleway_datalabs",                           // wait for datalab api srns
 		"scaleway_iam_scim",                           // no srn on SCIM in IAM api
 		"scaleway_iam_scim_token",                     // no srn on SCIM in IAM api
-		"scaleway_kafka_version",
-		"scaleway_mailbox", // wait for mailbox api srns
-		"scaleway_messageq_certificate_authority",
-		"scaleway_messageq_deployment",
-		"scaleway_messageq_node_type",
-		"scaleway_messageq_version",
-		"scaleway_object_bucket_policy",      // wait for object api srns
-		"scaleway_rdb_instance_log",          // wait for RDB api srns
-		"scaleway_rdb_instance_logs",         // wait for RDB api srns
-		"scaleway_rdb_instance_logs_details", // wait for RDB api srns
+		"scaleway_kafka_version",                      // wait for kafka api srns
+		"scaleway_mailbox",                            // wait for mailbox api srns
+		"scaleway_messageq_certificate_authority",     // no srn on certificate-authority in messageq api
+		"scaleway_object_bucket_policy",               // wait for object api srns
+		"scaleway_rdb_instance_log",                   // wait for RDB api srns
+		"scaleway_rdb_instance_logs",                  // wait for RDB api srns
+		"scaleway_rdb_instance_logs_details",          // wait for RDB api srns
 		"scaleway_webhosting",
-		"scaleway_webhosting_offer",
+		"scaleway_webhosting_offer", // no srn on offer in webhosting api
 	}
 
 	p := provider.NewFrameworkProvider(nil)()
