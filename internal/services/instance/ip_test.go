@@ -26,7 +26,9 @@ func TestAccIP_Basic(t *testing.T) {
 			{
 				Config: `
 						resource "scaleway_instance_ip" "base" {}
-						resource "scaleway_instance_ip" "scaleway" {}
+						resource "scaleway_instance_ip" "scaleway" {
+							depends_on = [scaleway_instance_ip.base]
+						}
 					`,
 				Check: resource.ComposeTestCheckFunc(
 					instancechecks.CheckIPExists(tt, "scaleway_instance_ip.base"),
