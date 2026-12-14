@@ -281,7 +281,6 @@ func TestAccServer_WithPlacementGroup(t *testing.T) {
 			{
 				Config: `
 					resource "scaleway_instance_placement_group" "ha" {
-						policy_mode = "enforced"
 						policy_type = "max_availability"
 					}
 
@@ -305,7 +304,6 @@ func TestAccServer_WithPlacementGroup(t *testing.T) {
 			{
 				Config: `
 					resource "scaleway_instance_placement_group" "ha" {
-						policy_mode = "enforced"
 						policy_type = "max_availability"
 					}
 
@@ -323,11 +321,9 @@ func TestAccServer_WithPlacementGroup(t *testing.T) {
 					instancechecks.IsServerPresent(tt, "scaleway_instance_server.ha.2"),
 					isPlacementGroupPresent(tt, "scaleway_instance_placement_group.ha"),
 					resource.TestCheckResourceAttr("scaleway_instance_placement_group.ha", "policy_respected", "true"),
-
-					// placement_group_policy_respected is deprecated and should always be false.
-					resource.TestCheckResourceAttr("scaleway_instance_server.ha.0", "placement_group_policy_respected", "false"),
-					resource.TestCheckResourceAttr("scaleway_instance_server.ha.1", "placement_group_policy_respected", "false"),
-					resource.TestCheckResourceAttr("scaleway_instance_server.ha.2", "placement_group_policy_respected", "false"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.ha.0", "placement_group_policy_respected", "true"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.ha.1", "placement_group_policy_respected", "true"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.ha.2", "placement_group_policy_respected", "true"),
 				),
 			},
 		},

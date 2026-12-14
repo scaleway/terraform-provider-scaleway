@@ -228,7 +228,6 @@ If you are working with cluster type `multicloud` please set the `zone` where yo
 resource "scaleway_instance_placement_group" "placement_group" {
   name        = "pool-placement-group"
   policy_type = "max_availability"
-  policy_mode = "optional"
   zone        = "nl-ams-1"
 }
 
