@@ -26,11 +26,15 @@ func TestAccIP_Basic(t *testing.T) {
 			{
 				Config: `
 						resource "scaleway_instance_ip" "base" {}
-						resource "scaleway_instance_ip" "scaleway" {}
+						resource "scaleway_instance_ip" "scaleway" {
+							depends_on = [scaleway_instance_ip.base]
+						}
 					`,
 				Check: resource.ComposeTestCheckFunc(
 					instancechecks.CheckIPExists(tt, "scaleway_instance_ip.base"),
 					instancechecks.CheckIPExists(tt, "scaleway_instance_ip.scaleway"),
+					resource.TestCheckResourceAttrWith("scaleway_instance_ip.base", "srn", acctest.CheckSRN("ipam", "ips")),
+					instancechecks.CheckIPBuiltSRNMatchesAPI(tt, "scaleway_instance_ip.base"),
 				),
 			},
 			{

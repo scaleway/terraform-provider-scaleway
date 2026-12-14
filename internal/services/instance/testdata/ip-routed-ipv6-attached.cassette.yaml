@@ -13,7 +13,7 @@ interactions:
             Content-Type:
                 - application/json
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
         url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips
         method: POST
       response:
@@ -21,30 +21,68 @@ interactions:
         proto_major: 2
         proto_minor: 0
         content_length: 374
-        body: '{"ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": null, "prefix": "2001:bc8:711:5392::/64", "reverse": null, "server": null, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "detached", "tags": [], "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}}'
+        body: '{"ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": null, "prefix": "2001:bc8:711:3bb1::/64", "reverse": null, "server": null, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "detached", "tags": [], "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}}'
         headers:
             Content-Length:
                 - "374"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:14 GMT
+                - Thu, 10 Dec 2026 19:28:09 GMT
             Location:
-                - https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2
+                - https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d6a14873-84d2-4438-975d-fbe44d958b5c
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "47"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - d939c9dd-b01a-4484-ad9a-79b9c95028fe
+                - bd569370-1210-4eb7-a7ce-9bb1a9249442
         status: 201 Created
         code: 201
-        duration: 364.428688ms
+        duration: 679.386374ms
     - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/metadata
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 59
+        body: '{"platform":"external","partition":"scw","domain":"scw.eu"}'
+        headers:
+            Content-Length:
+                - "59"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 19:28:09 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 6354b6c1-a7c2-4293-857c-c920d2c0fcaf
+        status: 200 OK
+        code: 200
+        duration: 28.486134ms
+    - id: 2
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -56,7 +94,7 @@ interactions:
                 - "1"
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
         url: https://api.scaleway.com/instance/v1/zones/fr-par-1/products/servers?page=1
         method: GET
       response:
@@ -71,25 +109,25 @@ interactions:
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:14 GMT
+                - Thu, 10 Dec 2026 19:28:09 GMT
             Link:
                 - </products/servers?page=2&per_page=50&>; rel="next",</products/servers?page=3&per_page=50&>; rel="last"
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "39"
+                - "48"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 21d0f6e6-f8c0-48a1-ad31-513a51de9298
+                - 18073b77-5817-44ac-a7b1-990f133561e7
             X-Total-Count:
                 - "124"
         status: 200 OK
         code: 200
-        duration: 46.051879ms
-    - id: 2
+        duration: 54.875784ms
+    - id: 3
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -101,7 +139,7 @@ interactions:
                 - "2"
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
         url: https://api.scaleway.com/instance/v1/zones/fr-par-1/products/servers?page=2
         method: GET
       response:
@@ -116,25 +154,25 @@ interactions:
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:14 GMT
+                - Thu, 10 Dec 2026 19:28:09 GMT
             Link:
                 - </products/servers?page=1&per_page=50&>; rel="first",</products/servers?page=1&per_page=50&>; rel="previous",</products/servers?page=3&per_page=50&>; rel="next",</products/servers?page=3&per_page=50&>; rel="last"
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "43"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 4c39d6f1-e91c-44c3-859d-3a79c494e190
+                - 15c9c571-8909-4bf9-958b-f3083a249f62
             X-Total-Count:
                 - "124"
         status: 200 OK
         code: 200
-        duration: 69.396653ms
-    - id: 3
+        duration: 50.541501ms
+    - id: 4
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -146,7 +184,7 @@ interactions:
                 - "3"
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
         url: https://api.scaleway.com/instance/v1/zones/fr-par-1/products/servers?page=3
         method: GET
       response:
@@ -161,25 +199,25 @@ interactions:
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:14 GMT
+                - Thu, 10 Dec 2026 19:28:09 GMT
             Link:
                 - </products/servers?page=1&per_page=50&>; rel="first",</products/servers?page=2&per_page=50&>; rel="previous",</products/servers?page=3&per_page=50&>; rel="last"
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "36"
+                - "46"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 2a9ba082-13c4-44c5-a535-7474de883cbd
+                - aee6055a-a4e7-4604-ae7f-7f80d18efe75
             X-Total-Count:
                 - "124"
         status: 200 OK
         code: 200
-        duration: 61.232261ms
-    - id: 4
+        duration: 54.255202ms
+    - id: 5
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -197,48 +235,48 @@ interactions:
                 - fr-par-1
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
         url: https://api.scaleway.com/marketplace/v2/local-images?image_label=ubuntu_noble&order_by=type_asc&type=instance_sbs&zone=fr-par-1
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 2850
-        body: '{"local_images":[{"id":"a85e8bd8-26d9-4093-933e-d94b0125d60f", "arch":"x86_64", "zone":"fr-par-1", "compatible_commercial_types":["DEV1-L", "DEV1-M", "DEV1-S", "DEV1-XL", "GP1-L", "GP1-M", "GP1-S", "GP1-XL", "GP1-XS", "START1-L", "START1-M", "START1-S", "START1-XS", "VC1L", "VC1M", "VC1S", "X64-120GB", "X64-15GB", "X64-30GB", "X64-60GB", "PRO2-XXS", "PRO2-XS", "PRO2-S", "PRO2-M", "PRO2-L", "STARDUST1-S", "PLAY2-MICRO", "PLAY2-NANO", "PLAY2-PICO", "POP2-2C-8G", "POP2-4C-16G", "POP2-8C-32G", "POP2-16C-64G", "POP2-32C-128G", "POP2-48C-192G", "POP2-64C-256G", "POP2-HM-2C-16G", "POP2-HM-4C-32G", "POP2-HM-8C-64G", "POP2-HM-16C-128G", "POP2-HM-32C-256G", "POP2-HM-48C-384G", "POP2-HM-64C-512G", "POP2-HC-2C-4G", "POP2-HC-4C-8G", "POP2-HC-8C-16G", "POP2-HC-16C-32G", "POP2-HC-32C-64G", "POP2-HC-48C-96G", "POP2-HC-64C-128G", "POP2-HN-3", "POP2-HN-5", "POP2-HN-10", "POP2-6C-24G", "POP2-12C-48G", "POP2-24C-96G", "POP2-HM-6C-48G", "POP2-HM-12C-96G", "POP2-HM-24C-192G", "POP2-HC-6C-12G", "POP2-HC-12C-24G", "POP2-HC-24C-48G", "BASIC1-X1C-2G", "BASIC1-X2C-2G", "BASIC1-X2C-4G", "BASIC1-X2C-8G", "BASIC1-X4C-8G", "BASIC1-X4C-16G", "BASIC1-X6C-12G", "BASIC1-X6C-48G", "BASIC1-X8C-16G", "BASIC1-X8C-32G", "BASIC1-X12C-24G", "BASIC1-X12C-48G", "BASIC1-X16C-32G", "BASIC1-X16C-64G", "BASIC3-X2C-4G", "BASIC3-X2C-8G", "BASIC3-X4C-8G", "BASIC3-X4C-16G", "BASIC3-X8C-16G", "BASIC3-X8C-32G", "BASIC3-X16C-32G", "BASIC3-X16C-64G", "BASIC3-X6C-12G", "BASIC3-X6C-24G", "BASIC3-X12C-24G", "BASIC3-X12C-48G", "STANDARD3-X2C-8G", "STANDARD3-X4C-16G", "STANDARD3-X8C-32G", "STANDARD3-X16C-64G", "STANDARD3-X32C-128G", "STANDARD3-X48C-192G", "STANDARD3-X64C-256G", "STANDARD3-X6C-24G", "STANDARD3-X12C-48G", "STANDARD3-X24C-96G", "MEMORY3-X2C-16G", "MEMORY3-X4C-32G", "MEMORY3-X8C-64G", "MEMORY3-X16C-128G", "MEMORY3-X32C-256G", "MEMORY3-X48C-384G", "MEMORY3-X6C-48G", "MEMORY3-X12C-96G", "MEMORY3-X24C-192G", "COMPUTE3-X2C-4G", "COMPUTE3-X4C-8G", "COMPUTE3-X8C-16G", "COMPUTE3-X16C-32G", "COMPUTE3-X32C-64G", "COMPUTE3-X48C-96G", "COMPUTE3-X64C-128G", "COMPUTE3-X6C-12G", "COMPUTE3-X12C-24G", "COMPUTE3-X24C-48G", "COMPUTE3-X96C-192G"], "label":"ubuntu_noble", "type":"instance_sbs"}, {"id":"e1f5dc07-2700-4eb9-ab7e-f4bcc5a2c324", "arch":"arm64", "zone":"fr-par-1", "compatible_commercial_types":["COPARM1-2C-8G", "COPARM1-4C-16G", "COPARM1-8C-32G", "COPARM1-16C-64G", "COPARM1-32C-128G", "BASIC2-A2C-4G", "BASIC2-A2C-8G", "BASIC2-A4C-8G", "BASIC2-A4C-16G", "BASIC2-A8C-16G", "BASIC2-A8C-32G", "BASIC2-A16C-32G", "BASIC2-A16C-64G", "BASIC2-A6C-12G", "BASIC2-A6C-24G", "BASIC2-A12C-24G", "BASIC2-A12C-48G", "STANDARD2-A6C-24G", "STANDARD2-A12C-48G", "STANDARD2-A2C-8G", "STANDARD2-A4C-16G", "STANDARD2-A8C-32G", "STANDARD2-A16C-64G", "STANDARD2-A32C-128G", "STANDARD2-A48C-192G", "STANDARD2-A64C-256G"], "label":"ubuntu_noble", "type":"instance_sbs"}], "total_count":2}'
+        content_length: 2696
+        body: '{"local_images":[{"id":"a85e8bd8-26d9-4093-933e-d94b0125d60f","arch":"x86_64","zone":"fr-par-1","compatible_commercial_types":["DEV1-L","DEV1-M","DEV1-S","DEV1-XL","GP1-L","GP1-M","GP1-S","GP1-XL","GP1-XS","START1-L","START1-M","START1-S","START1-XS","VC1L","VC1M","VC1S","X64-120GB","X64-15GB","X64-30GB","X64-60GB","PRO2-XXS","PRO2-XS","PRO2-S","PRO2-M","PRO2-L","STARDUST1-S","PLAY2-MICRO","PLAY2-NANO","PLAY2-PICO","POP2-2C-8G","POP2-4C-16G","POP2-8C-32G","POP2-16C-64G","POP2-32C-128G","POP2-48C-192G","POP2-64C-256G","POP2-HM-2C-16G","POP2-HM-4C-32G","POP2-HM-8C-64G","POP2-HM-16C-128G","POP2-HM-32C-256G","POP2-HM-48C-384G","POP2-HM-64C-512G","POP2-HC-2C-4G","POP2-HC-4C-8G","POP2-HC-8C-16G","POP2-HC-16C-32G","POP2-HC-32C-64G","POP2-HC-48C-96G","POP2-HC-64C-128G","POP2-HN-3","POP2-HN-5","POP2-HN-10","POP2-6C-24G","POP2-12C-48G","POP2-24C-96G","POP2-HM-6C-48G","POP2-HM-12C-96G","POP2-HM-24C-192G","POP2-HC-6C-12G","POP2-HC-12C-24G","POP2-HC-24C-48G","BASIC1-X1C-2G","BASIC1-X2C-2G","BASIC1-X2C-4G","BASIC1-X2C-8G","BASIC1-X4C-8G","BASIC1-X4C-16G","BASIC1-X6C-12G","BASIC1-X6C-48G","BASIC1-X8C-16G","BASIC1-X8C-32G","BASIC1-X12C-24G","BASIC1-X12C-48G","BASIC1-X16C-32G","BASIC1-X16C-64G","BASIC3-X2C-4G","BASIC3-X2C-8G","BASIC3-X4C-8G","BASIC3-X4C-16G","BASIC3-X8C-16G","BASIC3-X8C-32G","BASIC3-X16C-32G","BASIC3-X16C-64G","BASIC3-X6C-12G","BASIC3-X6C-24G","BASIC3-X12C-24G","BASIC3-X12C-48G","STANDARD3-X2C-8G","STANDARD3-X4C-16G","STANDARD3-X8C-32G","STANDARD3-X16C-64G","STANDARD3-X32C-128G","STANDARD3-X48C-192G","STANDARD3-X64C-256G","STANDARD3-X6C-24G","STANDARD3-X12C-48G","STANDARD3-X24C-96G","MEMORY3-X2C-16G","MEMORY3-X4C-32G","MEMORY3-X8C-64G","MEMORY3-X16C-128G","MEMORY3-X32C-256G","MEMORY3-X48C-384G","MEMORY3-X6C-48G","MEMORY3-X12C-96G","MEMORY3-X24C-192G","COMPUTE3-X2C-4G","COMPUTE3-X4C-8G","COMPUTE3-X8C-16G","COMPUTE3-X16C-32G","COMPUTE3-X32C-64G","COMPUTE3-X48C-96G","COMPUTE3-X64C-128G","COMPUTE3-X6C-12G","COMPUTE3-X12C-24G","COMPUTE3-X24C-48G","COMPUTE3-X96C-192G"],"label":"ubuntu_noble","type":"instance_sbs"},{"id":"e1f5dc07-2700-4eb9-ab7e-f4bcc5a2c324","arch":"arm64","zone":"fr-par-1","compatible_commercial_types":["COPARM1-2C-8G","COPARM1-4C-16G","COPARM1-8C-32G","COPARM1-16C-64G","COPARM1-32C-128G","BASIC2-A2C-4G","BASIC2-A2C-8G","BASIC2-A4C-8G","BASIC2-A4C-16G","BASIC2-A8C-16G","BASIC2-A8C-32G","BASIC2-A16C-32G","BASIC2-A16C-64G","BASIC2-A6C-12G","BASIC2-A6C-24G","BASIC2-A12C-24G","BASIC2-A12C-48G","STANDARD2-A6C-24G","STANDARD2-A12C-48G","STANDARD2-A2C-8G","STANDARD2-A4C-16G","STANDARD2-A8C-32G","STANDARD2-A16C-64G","STANDARD2-A32C-128G","STANDARD2-A48C-192G","STANDARD2-A64C-256G"],"label":"ubuntu_noble","type":"instance_sbs"}],"total_count":2}'
         headers:
             Content-Length:
-                - "2850"
+                - "2696"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:14 GMT
+                - Thu, 10 Dec 2026 19:28:09 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "45"
+                - "46"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 392d00a4-a983-4cd3-b418-5abaf99413cd
+                - 8dfda42e-400d-4c36-8388-8a09eb73f0fd
         status: 200 OK
         code: 200
-        duration: 62.97483ms
-    - id: 5
+        duration: 61.960576ms
+    - id: 6
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 290
+        content_length: 288
         host: api.scaleway.com
-        body: '{"name":"tf-srv-gallant-roentgen","dynamic_ip_required":false,"commercial_type":"PRO2-S","image":"a85e8bd8-26d9-4093-933e-d94b0125d60f","volumes":{"0":{"boot":false}},"public_ips":["e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"],"boot_type":"local","project":"105bdce1-64c0-48ab-899d-868455867ecf"}'
+        body: '{"name":"tf-srv-relaxed-curran","dynamic_ip_required":false,"commercial_type":"PRO2-S","image":"a85e8bd8-26d9-4093-933e-d94b0125d60f","volumes":{"0":{"boot":false}},"public_ips":["d6a14873-84d2-4438-975d-fbe44d958b5c"],"boot_type":"local","project":"105bdce1-64c0-48ab-899d-868455867ecf"}'
         headers:
             Content-Type:
                 - application/json
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
         url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers
         method: POST
       response:
@@ -246,67 +284,29 @@ interactions:
         proto_major: 2
         proto_minor: 0
         content_length: 2410
-        body: '{"server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-gallant-roentgen", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "4954426e-283d-4754-83a8-2836b2e80c67", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "stopped", "protected": false, "state_detail": "", "public_ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}, "public_ips": [{"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}], "mac_address": "de:00:00:bf:0f:50", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-11-10T11:22:15.431987+00:00", "modification_date": "2026-11-10T11:22:15.431987+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": null, "maintenances": [], "allowed_actions": ["poweron", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "f54b7668-d477-4670-897e-1f6176fc0748.pub.instances.scw.cloud"}}'
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "stopped", "protected": false, "state_detail": "", "public_ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}, "public_ips": [{"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:10.541208+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": null, "maintenances": [], "allowed_actions": ["poweron", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
         headers:
             Content-Length:
                 - "2410"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:15 GMT
+                - Thu, 10 Dec 2026 19:28:11 GMT
             Location:
-                - https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
+                - https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "39"
+                - "48"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - f362a331-d04b-4fe9-a7f3-57daab1e660b
+                - 413c133f-6446-4eb1-81da-e0e4cf644e4f
         status: 201 Created
         code: 201
-        duration: 922.304183ms
-    - id: 6
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        host: api.scaleway.com
-        headers:
-            User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
-        method: GET
-      response:
-        proto: HTTP/2.0
-        proto_major: 2
-        proto_minor: 0
-        content_length: 2410
-        body: '{"server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-gallant-roentgen", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "4954426e-283d-4754-83a8-2836b2e80c67", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "stopped", "protected": false, "state_detail": "", "public_ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}, "public_ips": [{"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}], "mac_address": "de:00:00:bf:0f:50", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-11-10T11:22:15.431987+00:00", "modification_date": "2026-11-10T11:22:15.431987+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": null, "maintenances": [], "allowed_actions": ["poweron", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "f54b7668-d477-4670-897e-1f6176fc0748.pub.instances.scw.cloud"}}'
-        headers:
-            Content-Length:
-                - "2410"
-            Content-Type:
-                - application/json
-            Date:
-                - Tue, 10 Nov 2026 11:22:15 GMT
-            Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
-            X-Ratelimit-Limit:
-                - 50, 50;w=1
-            X-Ratelimit-Remaining:
-                - "47"
-            X-Ratelimit-Reset:
-                - "1"
-            X-Request-Id:
-                - 7f05de5d-d81e-4a47-a4be-e8f5af407af9
-        status: 200 OK
-        code: 200
-        duration: 106.707615ms
+        duration: 1.525909159s
     - id: 7
       request:
         proto: HTTP/1.1
@@ -316,35 +316,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
         content_length: 2410
-        body: '{"server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-gallant-roentgen", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "4954426e-283d-4754-83a8-2836b2e80c67", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "stopped", "protected": false, "state_detail": "", "public_ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}, "public_ips": [{"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}], "mac_address": "de:00:00:bf:0f:50", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-11-10T11:22:15.431987+00:00", "modification_date": "2026-11-10T11:22:15.431987+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": null, "maintenances": [], "allowed_actions": ["poweron", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "f54b7668-d477-4670-897e-1f6176fc0748.pub.instances.scw.cloud"}}'
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "stopped", "protected": false, "state_detail": "", "public_ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}, "public_ips": [{"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:10.541208+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": null, "maintenances": [], "allowed_actions": ["poweron", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
         headers:
             Content-Length:
                 - "2410"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:16 GMT
+                - Thu, 10 Dec 2026 19:28:11 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "45"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 0c8def7c-2a81-46e8-8f54-654b740a55d3
+                - 3615fdd1-976f-4a7f-9424-329e99e52c23
         status: 200 OK
         code: 200
-        duration: 107.027907ms
+        duration: 139.838652ms
     - id: 8
       request:
         proto: HTTP/1.1
@@ -354,35 +354,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 811
-        body: '{"srn":"srn://block.scw.eu/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67", "id":"4954426e-283d-4754-83a8-2836b2e80c67", "name":"Ubuntu 24.04 Noble Numbat_sbs_volume_0", "type":"sbs_5k", "size":10000000000, "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "created_at":"2026-11-10T11:22:15.558750Z", "updated_at":"2026-11-10T11:22:15.558750Z", "references":[{"id":"d00a537d-0807-44f7-bd03-d311780b6341", "product_resource_type":"instance_server", "product_resource_id":"f54b7668-d477-4670-897e-1f6176fc0748", "created_at":"2026-11-10T11:22:15.558750Z", "type":"exclusive", "status":"attached"}], "parent_snapshot_id":"7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "status":"creating", "tags":[], "specs":{"perf_iops":5000, "class":"sbs"}, "last_detached_at":null, "kms_key_id":null, "zone":"fr-par-1"}'
+        content_length: 2410
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "stopped", "protected": false, "state_detail": "", "public_ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}, "public_ips": [{"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:10.541208+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": null, "maintenances": [], "allowed_actions": ["poweron", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
         headers:
             Content-Length:
-                - "811"
+                - "2410"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:16 GMT
+                - Thu, 10 Dec 2026 19:28:11 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "46"
+                - "48"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - b806444e-9c08-4537-8678-49067f2c79c8
+                - 4b2e582c-de52-4b7f-a12c-f3fcaf6917d5
         status: 200 OK
         code: 200
-        duration: 46.916486ms
+        duration: 108.8862ms
     - id: 9
       request:
         proto: HTTP/1.1
@@ -392,74 +392,36 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/metadata
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 59
-        body: '{"platform":"external","partition":"scw","domain":"scw.eu"}'
+        content_length: 788
+        body: '{"srn":"srn://block.scw.eu/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1","id":"563b1bd4-fd2e-48ae-9d54-acd43c1af7c1","name":"Ubuntu 24.04 Noble Numbat_sbs_volume_0","type":"sbs_5k","size":10000000000,"project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-10T19:28:10.908511Z","updated_at":"2026-12-10T19:28:11.035377Z","references":[{"id":"7c8ec85f-b00e-4e81-ae6f-fa557ea59bbf","product_resource_type":"instance_server","product_resource_id":"fcfd48c4-32b3-4e01-86b6-333ad2bc3834","created_at":"2026-12-10T19:28:10.908511Z","type":"exclusive","status":"attached"}],"parent_snapshot_id":"7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f","status":"in_use","tags":[],"specs":{"perf_iops":5000,"class":"sbs"},"last_detached_at":null,"kms_key_id":null,"zone":"fr-par-1"}'
         headers:
             Content-Length:
-                - "59"
+                - "788"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:16 GMT
+                - Thu, 10 Dec 2026 19:28:11 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "44"
+                - "47"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 2882f65e-3167-48c6-9a1e-b5caf99e9d8f
+                - 6b0d3c43-d59f-4e45-a7c4-4cb9890927d1
         status: 200 OK
         code: 200
-        duration: 22.342688ms
+        duration: 150.037063ms
     - id: 10
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        host: api.scaleway.com
-        headers:
-            User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67
-        method: GET
-      response:
-        proto: HTTP/2.0
-        proto_major: 2
-        proto_minor: 0
-        content_length: 809
-        body: '{"srn":"srn://block.scw.eu/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67", "id":"4954426e-283d-4754-83a8-2836b2e80c67", "name":"Ubuntu 24.04 Noble Numbat_sbs_volume_0", "type":"sbs_5k", "size":10000000000, "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "created_at":"2026-11-10T11:22:15.558750Z", "updated_at":"2026-11-10T11:22:16.408236Z", "references":[{"id":"d00a537d-0807-44f7-bd03-d311780b6341", "product_resource_type":"instance_server", "product_resource_id":"f54b7668-d477-4670-897e-1f6176fc0748", "created_at":"2026-11-10T11:22:15.558750Z", "type":"exclusive", "status":"attached"}], "parent_snapshot_id":"7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "status":"in_use", "tags":[], "specs":{"perf_iops":5000, "class":"sbs"}, "last_detached_at":null, "kms_key_id":null, "zone":"fr-par-1"}'
-        headers:
-            Content-Length:
-                - "809"
-            Content-Type:
-                - application/json
-            Date:
-                - Tue, 10 Nov 2026 11:22:21 GMT
-            Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
-            X-Ratelimit-Limit:
-                - 50, 50;w=1
-            X-Ratelimit-Remaining:
-                - "48"
-            X-Ratelimit-Reset:
-                - "1"
-            X-Request-Id:
-                - 15daecd7-333a-40fd-adeb-1ef5ebee7147
-        status: 200 OK
-        code: 200
-        duration: 50.008242ms
-    - id: 11
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -471,35 +433,73 @@ interactions:
             Content-Type:
                 - application/json
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748/action
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834/action
         method: POST
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
         content_length: 346
-        body: '{"task": {"id": "00000000-0000-0000-0000-000000000000", "description": "fake task", "status": "pending", "href_from": "/servers/f54b7668-d477-4670-897e-1f6176fc0748/action", "href_result": "/servers/f54b7668-d477-4670-897e-1f6176fc0748", "started_at": "2026-11-10T11:22:21.388095+00:00", "terminated_at": null, "progress": 0, "zone": "fr-par-1"}}'
+        body: '{"task": {"id": "00000000-0000-0000-0000-000000000000", "description": "fake task", "status": "pending", "href_from": "/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834/action", "href_result": "/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "started_at": "2026-12-10T19:28:11.960070+00:00", "terminated_at": null, "progress": 0, "zone": "fr-par-1"}}'
         headers:
             Content-Length:
                 - "346"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:21 GMT
+                - Thu, 10 Dec 2026 19:28:11 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "47"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - ea3e61b2-b5e2-4557-ba5f-73469d33f9d8
+                - e8b9c40c-7ff4-494d-85de-d4010a26db63
         status: 202 Accepted
         code: 202
-        duration: 197.688088ms
+        duration: 307.676387ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 2432
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "starting", "protected": false, "state_detail": "allocating node", "public_ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}, "public_ips": [{"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:11.717111+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": null, "maintenances": [], "allowed_actions": ["stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
+        headers:
+            Content-Length:
+                - "2432"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 19:28:12 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 573e349e-ada8-41c8-9a8b-724a6170d03e
+        status: 200 OK
+        code: 200
+        duration: 95.452704ms
     - id: 12
       request:
         proto: HTTP/1.1
@@ -509,35 +509,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 2432
-        body: '{"server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-gallant-roentgen", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "4954426e-283d-4754-83a8-2836b2e80c67", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "starting", "protected": false, "state_detail": "allocating node", "public_ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}, "public_ips": [{"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}], "mac_address": "de:00:00:bf:0f:50", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-11-10T11:22:15.431987+00:00", "modification_date": "2026-11-10T11:22:21.235671+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": null, "maintenances": [], "allowed_actions": ["stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "f54b7668-d477-4670-897e-1f6176fc0748.pub.instances.scw.cloud"}}'
+        content_length: 2565
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "running", "protected": false, "state_detail": "booting kernel", "public_ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}, "public_ips": [{"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:13.818663+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "96", "hypervisor_id": "401", "node_id": "5"}, "maintenances": [], "allowed_actions": ["poweroff", "terminate", "reboot", "stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
         headers:
             Content-Length:
-                - "2432"
+                - "2565"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:21 GMT
+                - Thu, 10 Dec 2026 19:28:17 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "46"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 286bef2e-dba1-4c23-92cb-fd03b4e263f2
+                - 88d662df-8ab8-486a-b1af-5e7069fc93cc
         status: 200 OK
         code: 200
-        duration: 100.066289ms
+        duration: 336.083816ms
     - id: 13
       request:
         proto: HTTP/1.1
@@ -547,35 +547,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 2566
-        body: '{"server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-gallant-roentgen", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "4954426e-283d-4754-83a8-2836b2e80c67", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "running", "protected": false, "state_detail": "booting kernel", "public_ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}, "public_ips": [{"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}], "mac_address": "de:00:00:bf:0f:50", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-11-10T11:22:15.431987+00:00", "modification_date": "2026-11-10T11:22:23.231534+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "59", "hypervisor_id": "801", "node_id": "39"}, "maintenances": [], "allowed_actions": ["poweroff", "terminate", "reboot", "stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "f54b7668-d477-4670-897e-1f6176fc0748.pub.instances.scw.cloud"}}'
+        content_length: 2565
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "running", "protected": false, "state_detail": "booting kernel", "public_ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}, "public_ips": [{"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:13.818663+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "96", "hypervisor_id": "401", "node_id": "5"}, "maintenances": [], "allowed_actions": ["poweroff", "terminate", "reboot", "stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
         headers:
             Content-Length:
-                - "2566"
+                - "2565"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:26 GMT
+                - Thu, 10 Dec 2026 19:28:17 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "43"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - dea4bf9e-f579-4aa6-92a9-f3b8e0b11767
+                - bb9bdf3e-69f6-428d-838a-8126dccc8d9b
         status: 200 OK
         code: 200
-        duration: 117.4942ms
+        duration: 116.959921ms
     - id: 14
       request:
         proto: HTTP/1.1
@@ -585,35 +585,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 2566
-        body: '{"server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-gallant-roentgen", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "4954426e-283d-4754-83a8-2836b2e80c67", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "running", "protected": false, "state_detail": "booting kernel", "public_ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}, "public_ips": [{"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}], "mac_address": "de:00:00:bf:0f:50", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-11-10T11:22:15.431987+00:00", "modification_date": "2026-11-10T11:22:23.231534+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "59", "hypervisor_id": "801", "node_id": "39"}, "maintenances": [], "allowed_actions": ["poweroff", "terminate", "reboot", "stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "f54b7668-d477-4670-897e-1f6176fc0748.pub.instances.scw.cloud"}}'
+        content_length: 143
+        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_volume", "resource_id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1"}'
         headers:
             Content-Length:
-                - "2566"
+                - "143"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:26 GMT
+                - Thu, 10 Dec 2026 19:28:17 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "47"
+                - "48"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 9c6b1442-78ef-4d5d-830f-582677e34fe8
-        status: 200 OK
-        code: 200
-        duration: 108.936077ms
+                - 803554a0-59fe-4604-847c-410a4886ef3e
+        status: 404 Not Found
+        code: 404
+        duration: 44.589673ms
     - id: 15
       request:
         proto: HTTP/1.1
@@ -623,35 +623,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 143
-        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_volume", "resource_id": "4954426e-283d-4754-83a8-2836b2e80c67"}'
+        content_length: 788
+        body: '{"srn":"srn://block.scw.eu/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1","id":"563b1bd4-fd2e-48ae-9d54-acd43c1af7c1","name":"Ubuntu 24.04 Noble Numbat_sbs_volume_0","type":"sbs_5k","size":10000000000,"project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-10T19:28:10.908511Z","updated_at":"2026-12-10T19:28:11.035377Z","references":[{"id":"7c8ec85f-b00e-4e81-ae6f-fa557ea59bbf","product_resource_type":"instance_server","product_resource_id":"fcfd48c4-32b3-4e01-86b6-333ad2bc3834","created_at":"2026-12-10T19:28:10.908511Z","type":"exclusive","status":"attached"}],"parent_snapshot_id":"7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f","status":"in_use","tags":[],"specs":{"perf_iops":5000,"class":"sbs"},"last_detached_at":null,"kms_key_id":null,"zone":"fr-par-1"}'
         headers:
             Content-Length:
-                - "143"
+                - "788"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:26 GMT
+                - Thu, 10 Dec 2026 19:28:17 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "49"
+                - "47"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - a9a69988-9b72-4942-815b-a8d4c2633635
-        status: 404 Not Found
-        code: 404
-        duration: 40.303573ms
+                - 19e2e160-95d6-4a4a-9d1a-e0006b2a34db
+        status: 200 OK
+        code: 200
+        duration: 49.719296ms
     - id: 16
       request:
         proto: HTTP/1.1
@@ -661,46 +661,8 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67
-        method: GET
-      response:
-        proto: HTTP/2.0
-        proto_major: 2
-        proto_minor: 0
-        content_length: 809
-        body: '{"srn":"srn://block.scw.eu/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67", "id":"4954426e-283d-4754-83a8-2836b2e80c67", "name":"Ubuntu 24.04 Noble Numbat_sbs_volume_0", "type":"sbs_5k", "size":10000000000, "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "created_at":"2026-11-10T11:22:15.558750Z", "updated_at":"2026-11-10T11:22:16.408236Z", "references":[{"id":"d00a537d-0807-44f7-bd03-d311780b6341", "product_resource_type":"instance_server", "product_resource_id":"f54b7668-d477-4670-897e-1f6176fc0748", "created_at":"2026-11-10T11:22:15.558750Z", "type":"exclusive", "status":"attached"}], "parent_snapshot_id":"7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "status":"in_use", "tags":[], "specs":{"perf_iops":5000, "class":"sbs"}, "last_detached_at":null, "kms_key_id":null, "zone":"fr-par-1"}'
-        headers:
-            Content-Length:
-                - "809"
-            Content-Type:
-                - application/json
-            Date:
-                - Tue, 10 Nov 2026 11:22:26 GMT
-            Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
-            X-Ratelimit-Limit:
-                - 50, 50;w=1
-            X-Ratelimit-Remaining:
-                - "46"
-            X-Ratelimit-Reset:
-                - "1"
-            X-Request-Id:
-                - b90f5a7b-cd24-4106-b8af-d5863eb98111
-        status: 200 OK
-        code: 200
-        duration: 47.767557ms
-    - id: 17
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        host: api.scaleway.com
-        headers:
-            User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748/user_data
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834/user_data
         method: GET
       response:
         proto: HTTP/2.0
@@ -714,21 +676,21 @@ interactions:
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:26 GMT
+                - Thu, 10 Dec 2026 19:28:17 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "48"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 6dfc7b4c-0714-4b33-8d9a-edef6f1bf2d5
+                - f8be89ff-cb26-402b-b937-0073f229e79c
         status: 200 OK
         code: 200
-        duration: 87.660777ms
-    - id: 18
+        duration: 77.011857ms
+    - id: 17
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -741,38 +703,76 @@ interactions:
             project_id:
                 - 105bdce1-64c0-48ab-899d-868455867ecf
             server_ids:
-                - f54b7668-d477-4670-897e-1f6176fc0748
+                - fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/private-network-interfaces?order_by=created_at_desc&project_id=105bdce1-64c0-48ab-899d-868455867ecf&server_ids=f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/private-network-interfaces?order_by=created_at_desc&project_id=105bdce1-64c0-48ab-899d-868455867ecf&server_ids=fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 50
-        body: '{"private_network_interfaces":[], "total_count":0}'
+        content_length: 49
+        body: '{"private_network_interfaces":[],"total_count":0}'
         headers:
             Content-Length:
-                - "50"
+                - "49"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:26 GMT
+                - Thu, 10 Dec 2026 19:28:17 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "45"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 2cd99e97-00ae-4719-a3fb-3055727f11e3
+                - 88143ab7-d28d-4664-ad56-e920bb5bc6d7
         status: 200 OK
         code: 200
-        duration: 61.093831ms
+        duration: 201.940176ms
+    - id: 18
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d6a14873-84d2-4438-975d-fbe44d958b5c
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 449
+        body: '{"ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": null, "prefix": "2001:bc8:711:3bb1::/64", "reverse": null, "server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran"}, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "attached", "tags": [], "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}}'
+        headers:
+            Content-Length:
+                - "449"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 19:28:18 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 40d9c6e6-63dd-422b-a297-0fe8e2af3426
+        status: 200 OK
+        code: 200
+        duration: 194.818657ms
     - id: 19
       request:
         proto: HTTP/1.1
@@ -782,24 +782,24 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d6a14873-84d2-4438-975d-fbe44d958b5c
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 451
-        body: '{"ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": null, "prefix": "2001:bc8:711:5392::/64", "reverse": null, "server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen"}, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "attached", "tags": [], "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}}'
+        content_length: 449
+        body: '{"ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": null, "prefix": "2001:bc8:711:3bb1::/64", "reverse": null, "server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran"}, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "attached", "tags": [], "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}}'
         headers:
             Content-Length:
-                - "451"
+                - "449"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:27 GMT
+                - Thu, 10 Dec 2026 19:28:18 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
@@ -807,10 +807,10 @@ interactions:
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - acaa47f4-3c49-40c3-93e4-e1f0dee567b0
+                - bd0b1132-9e62-4da3-a034-bfcbf18ab2d9
         status: 200 OK
         code: 200
-        duration: 88.653345ms
+        duration: 364.265355ms
     - id: 20
       request:
         proto: HTTP/1.1
@@ -820,35 +820,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 451
-        body: '{"ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": null, "prefix": "2001:bc8:711:5392::/64", "reverse": null, "server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen"}, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "attached", "tags": [], "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}}'
+        content_length: 2565
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "running", "protected": false, "state_detail": "booting kernel", "public_ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}, "public_ips": [{"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:13.818663+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "96", "hypervisor_id": "401", "node_id": "5"}, "maintenances": [], "allowed_actions": ["poweroff", "terminate", "reboot", "stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
         headers:
             Content-Length:
-                - "451"
+                - "2565"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:27 GMT
+                - Thu, 10 Dec 2026 19:28:18 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "45"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 2ff7f5b5-30be-48d1-ab1d-0615a406145a
+                - 2ba23f26-494a-41bb-b5ce-421074d0ec57
         status: 200 OK
         code: 200
-        duration: 76.183222ms
+        duration: 117.245176ms
     - id: 21
       request:
         proto: HTTP/1.1
@@ -858,24 +858,24 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 2566
-        body: '{"server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-gallant-roentgen", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "4954426e-283d-4754-83a8-2836b2e80c67", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "running", "protected": false, "state_detail": "booting kernel", "public_ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}, "public_ips": [{"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}], "mac_address": "de:00:00:bf:0f:50", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-11-10T11:22:15.431987+00:00", "modification_date": "2026-11-10T11:22:23.231534+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "59", "hypervisor_id": "801", "node_id": "39"}, "maintenances": [], "allowed_actions": ["poweroff", "terminate", "reboot", "stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "f54b7668-d477-4670-897e-1f6176fc0748.pub.instances.scw.cloud"}}'
+        content_length: 143
+        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_volume", "resource_id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1"}'
         headers:
             Content-Length:
-                - "2566"
+                - "143"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:27 GMT
+                - Thu, 10 Dec 2026 19:28:18 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
@@ -883,10 +883,10 @@ interactions:
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 02abfd88-8812-4cfb-aae8-1b21dee5e278
-        status: 200 OK
-        code: 200
-        duration: 119.192395ms
+                - 3ffcb09e-42a1-400e-aed0-69396007dcd6
+        status: 404 Not Found
+        code: 404
+        duration: 44.11252ms
     - id: 22
       request:
         proto: HTTP/1.1
@@ -896,35 +896,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 143
-        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_volume", "resource_id": "4954426e-283d-4754-83a8-2836b2e80c67"}'
+        content_length: 788
+        body: '{"srn":"srn://block.scw.eu/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1","id":"563b1bd4-fd2e-48ae-9d54-acd43c1af7c1","name":"Ubuntu 24.04 Noble Numbat_sbs_volume_0","type":"sbs_5k","size":10000000000,"project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-10T19:28:10.908511Z","updated_at":"2026-12-10T19:28:11.035377Z","references":[{"id":"7c8ec85f-b00e-4e81-ae6f-fa557ea59bbf","product_resource_type":"instance_server","product_resource_id":"fcfd48c4-32b3-4e01-86b6-333ad2bc3834","created_at":"2026-12-10T19:28:10.908511Z","type":"exclusive","status":"attached"}],"parent_snapshot_id":"7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f","status":"in_use","tags":[],"specs":{"perf_iops":5000,"class":"sbs"},"last_detached_at":null,"kms_key_id":null,"zone":"fr-par-1"}'
         headers:
             Content-Length:
-                - "143"
+                - "788"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:27 GMT
+                - Thu, 10 Dec 2026 19:28:19 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "43"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 82deeb1f-10a8-4a9e-8c36-3d2c3b44f7d5
-        status: 404 Not Found
-        code: 404
-        duration: 39.016271ms
+                - 88dad7b7-80d8-432a-9e76-923ce643c6e7
+        status: 200 OK
+        code: 200
+        duration: 49.972389ms
     - id: 23
       request:
         proto: HTTP/1.1
@@ -934,46 +934,8 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67
-        method: GET
-      response:
-        proto: HTTP/2.0
-        proto_major: 2
-        proto_minor: 0
-        content_length: 809
-        body: '{"srn":"srn://block.scw.eu/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67", "id":"4954426e-283d-4754-83a8-2836b2e80c67", "name":"Ubuntu 24.04 Noble Numbat_sbs_volume_0", "type":"sbs_5k", "size":10000000000, "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "created_at":"2026-11-10T11:22:15.558750Z", "updated_at":"2026-11-10T11:22:16.408236Z", "references":[{"id":"d00a537d-0807-44f7-bd03-d311780b6341", "product_resource_type":"instance_server", "product_resource_id":"f54b7668-d477-4670-897e-1f6176fc0748", "created_at":"2026-11-10T11:22:15.558750Z", "type":"exclusive", "status":"attached"}], "parent_snapshot_id":"7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "status":"in_use", "tags":[], "specs":{"perf_iops":5000, "class":"sbs"}, "last_detached_at":null, "kms_key_id":null, "zone":"fr-par-1"}'
-        headers:
-            Content-Length:
-                - "809"
-            Content-Type:
-                - application/json
-            Date:
-                - Tue, 10 Nov 2026 11:22:27 GMT
-            Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
-            X-Ratelimit-Limit:
-                - 50, 50;w=1
-            X-Ratelimit-Remaining:
-                - "48"
-            X-Ratelimit-Reset:
-                - "1"
-            X-Request-Id:
-                - 12652583-b145-40a6-9d3e-4609654b8268
-        status: 200 OK
-        code: 200
-        duration: 47.158721ms
-    - id: 24
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        host: api.scaleway.com
-        headers:
-            User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748/user_data
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834/user_data
         method: GET
       response:
         proto: HTTP/2.0
@@ -987,9 +949,9 @@ interactions:
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:27 GMT
+                - Thu, 10 Dec 2026 19:28:19 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
@@ -997,11 +959,11 @@ interactions:
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 321d5ad7-99ce-4070-a91d-e3c472b8423f
+                - 079aa4fa-351a-45e2-a06d-ec3b2e2d0671
         status: 200 OK
         code: 200
-        duration: 154.355075ms
-    - id: 25
+        duration: 68.560758ms
+    - id: 24
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -1014,38 +976,76 @@ interactions:
             project_id:
                 - 105bdce1-64c0-48ab-899d-868455867ecf
             server_ids:
-                - f54b7668-d477-4670-897e-1f6176fc0748
+                - fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/private-network-interfaces?order_by=created_at_desc&project_id=105bdce1-64c0-48ab-899d-868455867ecf&server_ids=f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/private-network-interfaces?order_by=created_at_desc&project_id=105bdce1-64c0-48ab-899d-868455867ecf&server_ids=fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 50
-        body: '{"private_network_interfaces":[], "total_count":0}'
+        content_length: 49
+        body: '{"private_network_interfaces":[],"total_count":0}'
         headers:
             Content-Length:
-                - "50"
+                - "49"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:27 GMT
+                - Thu, 10 Dec 2026 19:28:19 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "49"
+                - "48"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - fb9d07e5-4cb3-4d19-9c0f-d7b1112d3082
+                - 9961c6ff-0c99-42a1-bab5-cc72f9d75b38
         status: 200 OK
         code: 200
-        duration: 74.750106ms
+        duration: 208.795343ms
+    - id: 25
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d6a14873-84d2-4438-975d-fbe44d958b5c
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 449
+        body: '{"ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": null, "prefix": "2001:bc8:711:3bb1::/64", "reverse": null, "server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran"}, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "attached", "tags": [], "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}}'
+        headers:
+            Content-Length:
+                - "449"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 19:28:19 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "47"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 34dd141b-c5df-470d-baa3-13a56e24b99b
+        status: 200 OK
+        code: 200
+        duration: 215.986335ms
     - id: 26
       request:
         proto: HTTP/1.1
@@ -1055,35 +1055,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 451
-        body: '{"ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": null, "prefix": "2001:bc8:711:5392::/64", "reverse": null, "server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen"}, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "attached", "tags": [], "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}}'
+        content_length: 2565
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "running", "protected": false, "state_detail": "booting kernel", "public_ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}, "public_ips": [{"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:13.818663+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "96", "hypervisor_id": "401", "node_id": "5"}, "maintenances": [], "allowed_actions": ["poweroff", "terminate", "reboot", "stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
         headers:
             Content-Length:
-                - "451"
+                - "2565"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:28 GMT
+                - Thu, 10 Dec 2026 19:28:19 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "47"
+                - "46"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 721c2d67-0eb3-40e0-ac68-322d0e19a60c
+                - 4f6bb2b0-dfad-4c99-816d-8acaef6f2d17
         status: 200 OK
         code: 200
-        duration: 352.99835ms
+        duration: 273.329113ms
     - id: 27
       request:
         proto: HTTP/1.1
@@ -1093,35 +1093,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 2566
-        body: '{"server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-gallant-roentgen", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "4954426e-283d-4754-83a8-2836b2e80c67", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "running", "protected": false, "state_detail": "booting kernel", "public_ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}, "public_ips": [{"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}], "mac_address": "de:00:00:bf:0f:50", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-11-10T11:22:15.431987+00:00", "modification_date": "2026-11-10T11:22:23.231534+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "59", "hypervisor_id": "801", "node_id": "39"}, "maintenances": [], "allowed_actions": ["poweroff", "terminate", "reboot", "stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "f54b7668-d477-4670-897e-1f6176fc0748.pub.instances.scw.cloud"}}'
+        content_length: 143
+        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_volume", "resource_id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1"}'
         headers:
             Content-Length:
-                - "2566"
+                - "143"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:28 GMT
+                - Thu, 10 Dec 2026 19:28:20 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "38"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - ebbc5964-efed-4018-bf3d-b2539fa2b4a2
-        status: 200 OK
-        code: 200
-        duration: 377.421934ms
+                - a2a2a711-8e7e-4a4a-9431-aa07caae68b5
+        status: 404 Not Found
+        code: 404
+        duration: 81.559023ms
     - id: 28
       request:
         proto: HTTP/1.1
@@ -1131,24 +1131,24 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 143
-        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_volume", "resource_id": "4954426e-283d-4754-83a8-2836b2e80c67"}'
+        content_length: 788
+        body: '{"srn":"srn://block.scw.eu/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1","id":"563b1bd4-fd2e-48ae-9d54-acd43c1af7c1","name":"Ubuntu 24.04 Noble Numbat_sbs_volume_0","type":"sbs_5k","size":10000000000,"project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-10T19:28:10.908511Z","updated_at":"2026-12-10T19:28:11.035377Z","references":[{"id":"7c8ec85f-b00e-4e81-ae6f-fa557ea59bbf","product_resource_type":"instance_server","product_resource_id":"fcfd48c4-32b3-4e01-86b6-333ad2bc3834","created_at":"2026-12-10T19:28:10.908511Z","type":"exclusive","status":"attached"}],"parent_snapshot_id":"7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f","status":"in_use","tags":[],"specs":{"perf_iops":5000,"class":"sbs"},"last_detached_at":null,"kms_key_id":null,"zone":"fr-par-1"}'
         headers:
             Content-Length:
-                - "143"
+                - "788"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:28 GMT
+                - Thu, 10 Dec 2026 19:28:20 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
@@ -1156,10 +1156,10 @@ interactions:
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 0c2fa2d4-7e41-4470-8354-af25b9d36dd2
-        status: 404 Not Found
-        code: 404
-        duration: 46.620669ms
+                - 3c836e8a-d81c-481f-82fa-1be2378fbed5
+        status: 200 OK
+        code: 200
+        duration: 162.564759ms
     - id: 29
       request:
         proto: HTTP/1.1
@@ -1169,46 +1169,8 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67
-        method: GET
-      response:
-        proto: HTTP/2.0
-        proto_major: 2
-        proto_minor: 0
-        content_length: 809
-        body: '{"srn":"srn://block.scw.eu/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67", "id":"4954426e-283d-4754-83a8-2836b2e80c67", "name":"Ubuntu 24.04 Noble Numbat_sbs_volume_0", "type":"sbs_5k", "size":10000000000, "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "created_at":"2026-11-10T11:22:15.558750Z", "updated_at":"2026-11-10T11:22:16.408236Z", "references":[{"id":"d00a537d-0807-44f7-bd03-d311780b6341", "product_resource_type":"instance_server", "product_resource_id":"f54b7668-d477-4670-897e-1f6176fc0748", "created_at":"2026-11-10T11:22:15.558750Z", "type":"exclusive", "status":"attached"}], "parent_snapshot_id":"7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "status":"in_use", "tags":[], "specs":{"perf_iops":5000, "class":"sbs"}, "last_detached_at":null, "kms_key_id":null, "zone":"fr-par-1"}'
-        headers:
-            Content-Length:
-                - "809"
-            Content-Type:
-                - application/json
-            Date:
-                - Tue, 10 Nov 2026 11:22:28 GMT
-            Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
-            X-Ratelimit-Limit:
-                - 50, 50;w=1
-            X-Ratelimit-Remaining:
-                - "42"
-            X-Ratelimit-Reset:
-                - "1"
-            X-Request-Id:
-                - 3851e4f6-2362-4cfb-9452-bd70721cffc3
-        status: 200 OK
-        code: 200
-        duration: 43.558758ms
-    - id: 30
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        host: api.scaleway.com
-        headers:
-            User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748/user_data
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834/user_data
         method: GET
       response:
         proto: HTTP/2.0
@@ -1222,21 +1184,21 @@ interactions:
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:28 GMT
+                - Thu, 10 Dec 2026 19:28:20 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "48"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 00c4b908-9eb0-417b-a719-111dbc0f7c16
+                - 435d9f56-cfc2-44d3-8931-a37fcbfa46b1
         status: 200 OK
         code: 200
-        duration: 57.222817ms
-    - id: 31
+        duration: 89.851045ms
+    - id: 30
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -1249,38 +1211,76 @@ interactions:
             project_id:
                 - 105bdce1-64c0-48ab-899d-868455867ecf
             server_ids:
-                - f54b7668-d477-4670-897e-1f6176fc0748
+                - fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/private-network-interfaces?order_by=created_at_desc&project_id=105bdce1-64c0-48ab-899d-868455867ecf&server_ids=f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/private-network-interfaces?order_by=created_at_desc&project_id=105bdce1-64c0-48ab-899d-868455867ecf&server_ids=fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 50
-        body: '{"private_network_interfaces":[], "total_count":0}'
+        content_length: 49
+        body: '{"private_network_interfaces":[],"total_count":0}'
         headers:
             Content-Length:
-                - "50"
+                - "49"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:28 GMT
+                - Thu, 10 Dec 2026 19:28:20 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "49"
+                - "48"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - a8933fb5-c957-4da4-852c-55d0ac66156b
+                - ec54168e-e53a-464a-bb36-27aec42cbf9c
         status: 200 OK
         code: 200
-        duration: 61.098159ms
+        duration: 186.744226ms
+    - id: 31
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d6a14873-84d2-4438-975d-fbe44d958b5c
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 449
+        body: '{"ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": null, "prefix": "2001:bc8:711:3bb1::/64", "reverse": null, "server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran"}, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "attached", "tags": [], "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}}'
+        headers:
+            Content-Length:
+                - "449"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 19:28:20 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 41480b05-17d2-4d27-95de-77e85910ae98
+        status: 200 OK
+        code: 200
+        duration: 211.426331ms
     - id: 32
       request:
         proto: HTTP/1.1
@@ -1290,35 +1290,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 451
-        body: '{"ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": null, "prefix": "2001:bc8:711:5392::/64", "reverse": null, "server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen"}, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "attached", "tags": [], "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}}'
+        content_length: 2565
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "running", "protected": false, "state_detail": "booting kernel", "public_ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}, "public_ips": [{"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": "2001:bc8:711:3bb1:dc00:ff:fe50:6502", "dynamic": false, "gateway": "fe80::dc00:ff:fe50:6503", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:13.818663+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "96", "hypervisor_id": "401", "node_id": "5"}, "maintenances": [], "allowed_actions": ["poweroff", "terminate", "reboot", "stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
         headers:
             Content-Length:
-                - "451"
+                - "2565"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:29 GMT
+                - Thu, 10 Dec 2026 19:28:21 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "46"
+                - "47"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 294e7292-9172-44da-8e75-de219bad91d0
+                - f8413fa2-3977-430a-86a9-d7d3bb10e260
         status: 200 OK
         code: 200
-        duration: 526.141215ms
+        duration: 127.344004ms
     - id: 33
       request:
         proto: HTTP/1.1
@@ -1328,35 +1328,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 2566
-        body: '{"server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-gallant-roentgen", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "4954426e-283d-4754-83a8-2836b2e80c67", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "running", "protected": false, "state_detail": "booting kernel", "public_ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}, "public_ips": [{"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": "2001:bc8:711:5392:dc00:ff:febf:f50", "dynamic": false, "gateway": "fe80::dc00:ff:febf:f51", "netmask": "64", "family": "inet6", "provisioning_mode": "slaac", "tags": [], "state": "attached", "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}], "mac_address": "de:00:00:bf:0f:50", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-11-10T11:22:15.431987+00:00", "modification_date": "2026-11-10T11:22:23.231534+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "59", "hypervisor_id": "801", "node_id": "39"}, "maintenances": [], "allowed_actions": ["poweroff", "terminate", "reboot", "stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "f54b7668-d477-4670-897e-1f6176fc0748.pub.instances.scw.cloud"}}'
+        content_length: 143
+        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_volume", "resource_id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1"}'
         headers:
             Content-Length:
-                - "2566"
+                - "143"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:29 GMT
+                - Thu, 10 Dec 2026 19:28:21 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "44"
+                - "48"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 03a28696-8145-43dc-b0e9-4828fbe16174
-        status: 200 OK
-        code: 200
-        duration: 121.173102ms
+                - d8ba78f3-a7a2-4764-b6ab-5ea8f5da78c2
+        status: 404 Not Found
+        code: 404
+        duration: 50.556556ms
     - id: 34
       request:
         proto: HTTP/1.1
@@ -1366,35 +1366,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 143
-        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_volume", "resource_id": "4954426e-283d-4754-83a8-2836b2e80c67"}'
+        content_length: 788
+        body: '{"srn":"srn://block.scw.eu/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1","id":"563b1bd4-fd2e-48ae-9d54-acd43c1af7c1","name":"Ubuntu 24.04 Noble Numbat_sbs_volume_0","type":"sbs_5k","size":10000000000,"project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-10T19:28:10.908511Z","updated_at":"2026-12-10T19:28:11.035377Z","references":[{"id":"7c8ec85f-b00e-4e81-ae6f-fa557ea59bbf","product_resource_type":"instance_server","product_resource_id":"fcfd48c4-32b3-4e01-86b6-333ad2bc3834","created_at":"2026-12-10T19:28:10.908511Z","type":"exclusive","status":"attached"}],"parent_snapshot_id":"7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f","status":"in_use","tags":[],"specs":{"perf_iops":5000,"class":"sbs"},"last_detached_at":null,"kms_key_id":null,"zone":"fr-par-1"}'
         headers:
             Content-Length:
-                - "143"
+                - "788"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:29 GMT
+                - Thu, 10 Dec 2026 19:28:21 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "49"
+                - "47"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - ae12bb6d-11d8-4de9-9f2f-7efa637a9491
-        status: 404 Not Found
-        code: 404
-        duration: 37.941609ms
+                - bff0c590-1fce-43d6-84ea-5a13bc94b019
+        status: 200 OK
+        code: 200
+        duration: 48.651879ms
     - id: 35
       request:
         proto: HTTP/1.1
@@ -1404,46 +1404,8 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67
-        method: GET
-      response:
-        proto: HTTP/2.0
-        proto_major: 2
-        proto_minor: 0
-        content_length: 809
-        body: '{"srn":"srn://block.scw.eu/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67", "id":"4954426e-283d-4754-83a8-2836b2e80c67", "name":"Ubuntu 24.04 Noble Numbat_sbs_volume_0", "type":"sbs_5k", "size":10000000000, "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "created_at":"2026-11-10T11:22:15.558750Z", "updated_at":"2026-11-10T11:22:16.408236Z", "references":[{"id":"d00a537d-0807-44f7-bd03-d311780b6341", "product_resource_type":"instance_server", "product_resource_id":"f54b7668-d477-4670-897e-1f6176fc0748", "created_at":"2026-11-10T11:22:15.558750Z", "type":"exclusive", "status":"attached"}], "parent_snapshot_id":"7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "status":"in_use", "tags":[], "specs":{"perf_iops":5000, "class":"sbs"}, "last_detached_at":null, "kms_key_id":null, "zone":"fr-par-1"}'
-        headers:
-            Content-Length:
-                - "809"
-            Content-Type:
-                - application/json
-            Date:
-                - Tue, 10 Nov 2026 11:22:29 GMT
-            Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
-            X-Ratelimit-Limit:
-                - 50, 50;w=1
-            X-Ratelimit-Remaining:
-                - "49"
-            X-Ratelimit-Reset:
-                - "1"
-            X-Request-Id:
-                - 91492d60-b729-4461-b982-eb361b3e63da
-        status: 200 OK
-        code: 200
-        duration: 46.512986ms
-    - id: 36
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        host: api.scaleway.com
-        headers:
-            User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748/user_data
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834/user_data
         method: GET
       response:
         proto: HTTP/2.0
@@ -1457,21 +1419,21 @@ interactions:
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:29 GMT
+                - Thu, 10 Dec 2026 19:28:21 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "48"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 097f02d0-c3e6-4111-8f5e-bfc0cf3f0d88
+                - 425a4b7f-9251-47fd-aedf-32ee210ca7bf
         status: 200 OK
         code: 200
-        duration: 53.644233ms
-    - id: 37
+        duration: 180.071194ms
+    - id: 36
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -1484,39 +1446,39 @@ interactions:
             project_id:
                 - 105bdce1-64c0-48ab-899d-868455867ecf
             server_ids:
-                - f54b7668-d477-4670-897e-1f6176fc0748
+                - fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/private-network-interfaces?order_by=created_at_desc&project_id=105bdce1-64c0-48ab-899d-868455867ecf&server_ids=f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v2alpha1/zones/fr-par-1/private-network-interfaces?order_by=created_at_desc&project_id=105bdce1-64c0-48ab-899d-868455867ecf&server_ids=fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 50
-        body: '{"private_network_interfaces":[], "total_count":0}'
+        content_length: 49
+        body: '{"private_network_interfaces":[],"total_count":0}'
         headers:
             Content-Length:
-                - "50"
+                - "49"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:30 GMT
+                - Thu, 10 Dec 2026 19:28:21 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "48"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 269aeeeb-26c4-40ad-9182-c43d3b61350b
+                - 6f066f27-587a-46c7-b654-f283dbe2a458
         status: 200 OK
         code: 200
-        duration: 63.728607ms
-    - id: 38
+        duration: 65.944262ms
+    - id: 37
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -1525,36 +1487,36 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d6a14873-84d2-4438-975d-fbe44d958b5c
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 451
-        body: '{"ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": null, "prefix": "2001:bc8:711:5392::/64", "reverse": null, "server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen"}, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "attached", "tags": [], "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}}'
+        content_length: 449
+        body: '{"ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": null, "prefix": "2001:bc8:711:3bb1::/64", "reverse": null, "server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran"}, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "attached", "tags": [], "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}}'
         headers:
             Content-Length:
-                - "451"
+                - "449"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:30 GMT
+                - Thu, 10 Dec 2026 19:28:21 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "46"
+                - "48"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - c3e6709c-577a-4d4e-bc31-75643a856ea0
+                - 6d1b0153-5c38-4526-b739-2205765e64f8
         status: 200 OK
         code: 200
-        duration: 75.054929ms
-    - id: 39
+        duration: 195.214844ms
+    - id: 38
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -1566,35 +1528,73 @@ interactions:
             Content-Type:
                 - application/json
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d6a14873-84d2-4438-975d-fbe44d958b5c
         method: PATCH
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
         content_length: 374
-        body: '{"ip": {"id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2", "address": null, "prefix": "2001:bc8:711:5392::/64", "reverse": null, "server": null, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "detached", "tags": [], "ipam_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}}'
+        body: '{"ip": {"id": "d6a14873-84d2-4438-975d-fbe44d958b5c", "address": null, "prefix": "2001:bc8:711:3bb1::/64", "reverse": null, "server": null, "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "zone": "fr-par-1", "type": "routed_ipv6", "state": "detached", "tags": [], "ipam_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}}'
         headers:
             Content-Length:
                 - "374"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:30 GMT
+                - Thu, 10 Dec 2026 19:28:22 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "44"
+                - "47"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - b7ce6301-9fa2-4a04-b9ee-eacfd6c8c207
+                - 8e242e8a-b87c-4963-a3a2-4e6fff722e3e
         status: 200 OK
         code: 200
-        duration: 365.160414ms
+        duration: 530.854707ms
+    - id: 39
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 1965
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "running", "protected": false, "state_detail": "booting kernel", "public_ip": null, "public_ips": [], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:13.818663+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "96", "hypervisor_id": "401", "node_id": "5"}, "maintenances": [], "allowed_actions": ["poweroff", "terminate", "reboot", "stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
+        headers:
+            Content-Length:
+                - "1965"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 19:28:22 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - a9a42214-4a03-49ca-8d12-35a4d30fdf3c
+        status: 200 OK
+        code: 200
+        duration: 143.326136ms
     - id: 40
       request:
         proto: HTTP/1.1
@@ -1604,24 +1604,24 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 1970
-        body: '{"server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-gallant-roentgen", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "4954426e-283d-4754-83a8-2836b2e80c67", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "running", "protected": false, "state_detail": "booting kernel", "public_ip": null, "public_ips": [], "mac_address": "de:00:00:bf:0f:50", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-11-10T11:22:15.431987+00:00", "modification_date": "2026-11-10T11:22:23.231534+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "59", "hypervisor_id": "801", "node_id": "39"}, "maintenances": [], "allowed_actions": ["poweroff", "terminate", "reboot", "stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "f54b7668-d477-4670-897e-1f6176fc0748.pub.instances.scw.cloud"}}'
+        content_length: 1965
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "running", "protected": false, "state_detail": "booting kernel", "public_ip": null, "public_ips": [], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:13.818663+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "96", "hypervisor_id": "401", "node_id": "5"}, "maintenances": [], "allowed_actions": ["poweroff", "terminate", "reboot", "stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
         headers:
             Content-Length:
-                - "1970"
+                - "1965"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:31 GMT
+                - Thu, 10 Dec 2026 19:28:22 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
@@ -1629,49 +1629,11 @@ interactions:
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 12fcec73-1d50-4d46-8dcb-a73cce3122d7
+                - fd42e65b-35d7-4ccf-8d6d-2c1539e890f1
         status: 200 OK
         code: 200
-        duration: 107.300069ms
+        duration: 236.367666ms
     - id: 41
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        host: api.scaleway.com
-        headers:
-            User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
-        method: GET
-      response:
-        proto: HTTP/2.0
-        proto_major: 2
-        proto_minor: 0
-        content_length: 1970
-        body: '{"server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-gallant-roentgen", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "4954426e-283d-4754-83a8-2836b2e80c67", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "running", "protected": false, "state_detail": "booting kernel", "public_ip": null, "public_ips": [], "mac_address": "de:00:00:bf:0f:50", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-11-10T11:22:15.431987+00:00", "modification_date": "2026-11-10T11:22:23.231534+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "59", "hypervisor_id": "801", "node_id": "39"}, "maintenances": [], "allowed_actions": ["poweroff", "terminate", "reboot", "stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "f54b7668-d477-4670-897e-1f6176fc0748.pub.instances.scw.cloud"}}'
-        headers:
-            Content-Length:
-                - "1970"
-            Content-Type:
-                - application/json
-            Date:
-                - Tue, 10 Nov 2026 11:22:31 GMT
-            Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
-            X-Ratelimit-Limit:
-                - 50, 50;w=1
-            X-Ratelimit-Remaining:
-                - "49"
-            X-Ratelimit-Reset:
-                - "1"
-            X-Request-Id:
-                - 16d6836c-27b6-4ec2-bbd2-edaa11349994
-        status: 200 OK
-        code: 200
-        duration: 116.394982ms
-    - id: 42
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -1683,35 +1645,73 @@ interactions:
             Content-Type:
                 - application/json
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748/action
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834/action
         method: POST
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
         content_length: 346
-        body: '{"task": {"id": "00000000-0000-0000-0000-000000000000", "description": "fake task", "status": "pending", "href_from": "/servers/f54b7668-d477-4670-897e-1f6176fc0748/action", "href_result": "/servers/f54b7668-d477-4670-897e-1f6176fc0748", "started_at": "2026-11-10T11:22:31.350229+00:00", "terminated_at": null, "progress": 0, "zone": "fr-par-1"}}'
+        body: '{"task": {"id": "00000000-0000-0000-0000-000000000000", "description": "fake task", "status": "pending", "href_from": "/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834/action", "href_result": "/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "started_at": "2026-12-10T19:28:23.237218+00:00", "terminated_at": null, "progress": 0, "zone": "fr-par-1"}}'
         headers:
             Content-Length:
                 - "346"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:31 GMT
+                - Thu, 10 Dec 2026 19:28:23 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "47"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 6262f337-c47a-4231-b2a2-00141d8cc2b5
+                - a3c43082-f771-4ba8-86e9-387977ab306a
         status: 202 Accepted
         code: 202
-        duration: 220.897627ms
+        duration: 279.541926ms
+    - id: 42
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 1928
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "stopping", "protected": false, "state_detail": "terminating", "public_ip": null, "public_ips": [], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:23.013415+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "96", "hypervisor_id": "401", "node_id": "5"}, "maintenances": [], "allowed_actions": ["stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
+        headers:
+            Content-Length:
+                - "1928"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 19:28:23 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 521a6cd9-5857-47e3-b479-df614aee89db
+        status: 200 OK
+        code: 200
+        duration: 109.0232ms
     - id: 43
       request:
         proto: HTTP/1.1
@@ -1721,35 +1721,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 1933
-        body: '{"server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-gallant-roentgen", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "4954426e-283d-4754-83a8-2836b2e80c67", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "stopping", "protected": false, "state_detail": "terminating", "public_ip": null, "public_ips": [], "mac_address": "de:00:00:bf:0f:50", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-11-10T11:22:15.431987+00:00", "modification_date": "2026-11-10T11:22:31.180410+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "59", "hypervisor_id": "801", "node_id": "39"}, "maintenances": [], "allowed_actions": ["stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "f54b7668-d477-4670-897e-1f6176fc0748.pub.instances.scw.cloud"}}'
+        content_length: 1928
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "stopping", "protected": false, "state_detail": "terminating", "public_ip": null, "public_ips": [], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:23.013415+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "96", "hypervisor_id": "401", "node_id": "5"}, "maintenances": [], "allowed_actions": ["stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
         headers:
             Content-Length:
-                - "1933"
+                - "1928"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:31 GMT
+                - Thu, 10 Dec 2026 19:28:28 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "46"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 35a57415-2791-4a9c-96c0-7164ac330440
+                - c8e7396f-e07e-4798-9c86-0b4571a2c306
         status: 200 OK
         code: 200
-        duration: 110.655292ms
+        duration: 140.98858ms
     - id: 44
       request:
         proto: HTTP/1.1
@@ -1759,35 +1759,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 1933
-        body: '{"server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-gallant-roentgen", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "4954426e-283d-4754-83a8-2836b2e80c67", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "stopping", "protected": false, "state_detail": "terminating", "public_ip": null, "public_ips": [], "mac_address": "de:00:00:bf:0f:50", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-11-10T11:22:15.431987+00:00", "modification_date": "2026-11-10T11:22:31.180410+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "59", "hypervisor_id": "801", "node_id": "39"}, "maintenances": [], "allowed_actions": ["stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "f54b7668-d477-4670-897e-1f6176fc0748.pub.instances.scw.cloud"}}'
+        content_length: 1928
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "stopping", "protected": false, "state_detail": "terminating", "public_ip": null, "public_ips": [], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:23.013415+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "96", "hypervisor_id": "401", "node_id": "5"}, "maintenances": [], "allowed_actions": ["stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
         headers:
             Content-Length:
-                - "1933"
+                - "1928"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:36 GMT
+                - Thu, 10 Dec 2026 19:28:33 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "46"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 0eccb120-51a4-4b9b-9b68-c1877af416d8
+                - d0f3f6c1-fc84-4b07-8898-84f9d631e0b0
         status: 200 OK
         code: 200
-        duration: 121.796746ms
+        duration: 116.107084ms
     - id: 45
       request:
         proto: HTTP/1.1
@@ -1797,35 +1797,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 1933
-        body: '{"server": {"id": "f54b7668-d477-4670-897e-1f6176fc0748", "name": "tf-srv-gallant-roentgen", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-gallant-roentgen", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "4954426e-283d-4754-83a8-2836b2e80c67", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "stopping", "protected": false, "state_detail": "terminating", "public_ip": null, "public_ips": [], "mac_address": "de:00:00:bf:0f:50", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-11-10T11:22:15.431987+00:00", "modification_date": "2026-11-10T11:22:31.180410+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "59", "hypervisor_id": "801", "node_id": "39"}, "maintenances": [], "allowed_actions": ["stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "f54b7668-d477-4670-897e-1f6176fc0748.pub.instances.scw.cloud"}}'
+        content_length: 1928
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "stopping", "protected": false, "state_detail": "terminating", "public_ip": null, "public_ips": [], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:23.013415+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "96", "hypervisor_id": "401", "node_id": "5"}, "maintenances": [], "allowed_actions": ["stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
         headers:
             Content-Length:
-                - "1933"
+                - "1928"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:41 GMT
+                - Thu, 10 Dec 2026 19:28:38 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "47"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 35cc301b-c36c-4af4-85b3-ddc5d954d277
+                - 64b14e56-1553-4988-9d4d-c8fec727a7d4
         status: 200 OK
         code: 200
-        duration: 99.427637ms
+        duration: 104.769002ms
     - id: 46
       request:
         proto: HTTP/1.1
@@ -1835,35 +1835,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/f54b7668-d477-4670-897e-1f6176fc0748
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 143
-        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_server", "resource_id": "f54b7668-d477-4670-897e-1f6176fc0748"}'
+        content_length: 1928
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false, "volume_type": "sbs_volume", "id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1", "state": "available", "zone": "fr-par-1"}}, "tags": [], "state": "stopping", "protected": false, "state_detail": "terminating", "public_ip": null, "public_ips": [], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:23.013415+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "96", "hypervisor_id": "401", "node_id": "5"}, "maintenances": [], "allowed_actions": ["stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
         headers:
             Content-Length:
-                - "143"
+                - "1928"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:46 GMT
+                - Thu, 10 Dec 2026 19:28:43 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "48"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 2be804c8-b8fe-47ec-84e2-e775d5bca627
-        status: 404 Not Found
-        code: 404
-        duration: 68.50258ms
+                - 5db5ceea-108d-463f-a554-32edc777fb96
+        status: 200 OK
+        code: 200
+        duration: 86.596634ms
     - id: 47
       request:
         proto: HTTP/1.1
@@ -1873,35 +1873,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 143
-        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_volume", "resource_id": "4954426e-283d-4754-83a8-2836b2e80c67"}'
+        content_length: 1811
+        body: '{"server": {"id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834", "name": "tf-srv-relaxed-curran", "arch": "x86_64", "commercial_type": "PRO2-S", "boot_type": "local", "organization": "105bdce1-64c0-48ab-899d-868455867ecf", "project": "105bdce1-64c0-48ab-899d-868455867ecf", "hostname": "tf-srv-relaxed-curran", "image": {"id": "a85e8bd8-26d9-4093-933e-d94b0125d60f", "name": "Ubuntu 24.04 Noble Numbat", "organization": "51b656e3-4865-41e8-adbc-0c45bdd780db", "project": "51b656e3-4865-41e8-adbc-0c45bdd780db", "root_volume": {"volume_type": "sbs_snapshot", "id": "7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "size": 0, "name": ""}, "extra_volumes": {}, "public": true, "arch": "x86_64", "creation_date": "2026-11-05T15:10:13.146056+00:00", "modification_date": "2026-11-05T15:10:13.146056+00:00", "default_bootscript": null, "from_server": "", "state": "available", "tags": [], "zone": "fr-par-1"}, "volumes": {"0": {"boot": false}}, "tags": [], "state": "stopping", "protected": false, "state_detail": "terminating", "public_ip": null, "public_ips": [], "mac_address": "de:00:00:50:65:02", "routed_ip_enabled": true, "ipv6": null, "extra_networks": [], "dynamic_ip_required": false, "enable_ipv6": false, "private_ip": null, "creation_date": "2026-12-10T19:28:10.541208+00:00", "modification_date": "2026-12-10T19:28:23.013415+00:00", "bootscript": null, "security_group": {"id": "5881315f-2400-43a0-ac75-08adf6cb8c12", "name": "Default security group"}, "location": {"zone_id": "fr-par-1", "platform_id": "14", "cluster_id": "96", "hypervisor_id": "401", "node_id": "5"}, "maintenances": [], "allowed_actions": ["stop_in_place", "backup"], "placement_group": null, "private_nics": [], "zone": "fr-par-1", "filesystems": [], "end_of_service": false, "dns": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834.pub.instances.scw.cloud"}}'
         headers:
             Content-Length:
-                - "143"
+                - "1811"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:46 GMT
+                - Thu, 10 Dec 2026 19:28:48 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "48"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 9cce356f-b21f-4116-a2ec-c745a0d470ae
-        status: 404 Not Found
-        code: 404
-        duration: 41.554786ms
+                - 5418c7be-d8dc-488a-aced-d1c054db82c9
+        status: 200 OK
+        code: 200
+        duration: 126.211209ms
     - id: 48
       request:
         proto: HTTP/1.1
@@ -1911,35 +1911,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/servers/fcfd48c4-32b3-4e01-86b6-333ad2bc3834
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 602
-        body: '{"srn":"srn://block.scw.eu/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67", "id":"4954426e-283d-4754-83a8-2836b2e80c67", "name":"Ubuntu 24.04 Noble Numbat_sbs_volume_0", "type":"sbs_5k", "size":10000000000, "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "created_at":"2026-11-10T11:22:15.558750Z", "updated_at":"2026-11-10T11:22:46.397470Z", "references":[], "parent_snapshot_id":"7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f", "status":"available", "tags":[], "specs":{"perf_iops":5000, "class":"sbs"}, "last_detached_at":"2026-11-10T11:22:46.397470Z", "kms_key_id":null, "zone":"fr-par-1"}'
+        content_length: 143
+        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_server", "resource_id": "fcfd48c4-32b3-4e01-86b6-333ad2bc3834"}'
         headers:
             Content-Length:
-                - "602"
+                - "143"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:46 GMT
+                - Thu, 10 Dec 2026 19:28:54 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "47"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 82f6ef1c-222c-4ec3-b72d-6ef869187b83
-        status: 200 OK
-        code: 200
-        duration: 134.450864ms
+                - 2aa71eaa-f5ef-4f00-9cf8-993e1a3f0633
+        status: 404 Not Found
+        code: 404
+        duration: 71.962792ms
     - id: 49
       request:
         proto: HTTP/1.1
@@ -1949,33 +1949,35 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/4954426e-283d-4754-83a8-2836b2e80c67
-        method: DELETE
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1
+        method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        content_length: 0
-        body: ""
+        content_length: 143
+        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_volume", "resource_id": "563b1bd4-fd2e-48ae-9d54-acd43c1af7c1"}'
         headers:
+            Content-Length:
+                - "143"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:47 GMT
+                - Thu, 10 Dec 2026 19:28:54 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "44"
+                - "48"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 521a9578-1da7-4f04-9bff-639fcd875597
-        status: 204 No Content
-        code: 204
-        duration: 65.317858ms
+                - e62766ce-9883-4b50-b5a9-cb303d0bd661
+        status: 404 Not Found
+        code: 404
+        duration: 61.537363ms
     - id: 50
       request:
         proto: HTTP/1.1
@@ -1985,8 +1987,46 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 586
+        body: '{"srn":"srn://block.scw.eu/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1","id":"563b1bd4-fd2e-48ae-9d54-acd43c1af7c1","name":"Ubuntu 24.04 Noble Numbat_sbs_volume_0","type":"sbs_5k","size":10000000000,"project_id":"105bdce1-64c0-48ab-899d-868455867ecf","created_at":"2026-12-10T19:28:10.908511Z","updated_at":"2026-12-10T19:28:48.902594Z","references":[],"parent_snapshot_id":"7ac86f34-ff3a-46e6-9728-8b18d1d7ff0f","status":"available","tags":[],"specs":{"perf_iops":5000,"class":"sbs"},"last_detached_at":"2026-12-10T19:28:48.902594Z","kms_key_id":null,"zone":"fr-par-1"}'
+        headers:
+            Content-Length:
+                - "586"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 19:28:54 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - e5418847-6ae4-40b1-87be-1f8f7435c539
+        status: 200 OK
+        code: 200
+        duration: 157.721637ms
+    - id: 51
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/block/v1/zones/fr-par-1/volumes/563b1bd4-fd2e-48ae-9d54-acd43c1af7c1
         method: DELETE
       response:
         proto: HTTP/2.0
@@ -1998,21 +2038,21 @@ interactions:
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:47 GMT
+                - Thu, 10 Dec 2026 19:28:54 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "43"
+                - "47"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 40806be6-ac91-4b4a-9f1b-2fdb24c507d5
+                - 4b550089-0a09-4b32-b744-2ba4262db17d
         status: 204 No Content
         code: 204
-        duration: 307.63679ms
-    - id: 51
+        duration: 297.409318ms
+    - id: 52
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2021,32 +2061,68 @@ interactions:
         host: api.scaleway.com
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.39.1-0.20261109092512-5f7a51a2884a (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d6a14873-84d2-4438-975d-fbe44d958b5c
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 0
+        body: ""
+        headers:
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 19:28:54 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-2;edge02)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - a8a93d37-387d-49dc-808f-f7fe92dd257f
+        status: 204 No Content
+        code: 204
+        duration: 474.214256ms
+    - id: 53
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/instance/v1/zones/fr-par-1/ips/d6a14873-84d2-4438-975d-fbe44d958b5c
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
         content_length: 139
-        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_ip", "resource_id": "e6bdfdb9-c675-4eaa-83d1-5ef84bf9c3b2"}'
+        body: '{"type": "not_found", "message": "resource is not found", "resource": "instance_ip", "resource_id": "d6a14873-84d2-4438-975d-fbe44d958b5c"}'
         headers:
             Content-Length:
                 - "139"
             Content-Type:
                 - application/json
             Date:
-                - Tue, 10 Nov 2026 11:22:47 GMT
+                - Thu, 10 Dec 2026 19:28:55 GMT
             Server:
-                - Scaleway API Gateway (fr-par-1;edge02)
+                - Scaleway API Gateway (fr-par-2;edge02)
             X-Ratelimit-Limit:
                 - 50, 50;w=1
             X-Ratelimit-Remaining:
-                - "44"
+                - "49"
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
-                - 0a574af6-15d7-4a13-ac31-7ee4e0d9f140
+                - fba2b1cd-40f8-43b0-b976-1f02d09da88d
         status: 404 Not Found
         code: 404
-        duration: 71.470504ms
+        duration: 73.376922ms

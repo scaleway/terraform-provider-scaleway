@@ -151,6 +151,11 @@ func definitionSchema() map[string]*schema.Schema {
 				},
 			},
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the job definition",
+		},
 		"region":     regional.Schema(),
 		"project_id": account.ProjectIDSchema(),
 		"secret_reference": {
@@ -298,6 +303,7 @@ func ResourceJobDefinitionRead(ctx context.Context, d *schema.ResourceData, m an
 	_ = d.Set("region", definition.Region)
 	_ = d.Set("project_id", definition.ProjectID)
 	_ = d.Set("retry_policy", flattenJobDefinitionRetryPolicy(definition.RetryPolicy))
+	_ = d.Set("srn", definition.Srn)
 	_ = d.Set("secret_reference", flattenJobDefinitionSecret(rawSecretRefs.Secrets))
 
 	return nil

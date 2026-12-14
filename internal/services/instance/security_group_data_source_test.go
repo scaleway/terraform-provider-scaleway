@@ -2,11 +2,11 @@ package instance_test
 
 import (
 	"fmt"
-	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/acctest"
+	instancechecks "github.com/scaleway/terraform-provider-scaleway/v2/internal/services/instance/testfuncs"
 )
 
 func TestAccDataSourceSecurityGroup_Basic(t *testing.T) {
@@ -39,10 +39,12 @@ func TestAccDataSourceSecurityGroup_Basic(t *testing.T) {
 					}`, securityGroupName),
 				Check: resource.ComposeTestCheckFunc(
 					isSecurityGroupPresent(tt, "data.scaleway_instance_security_group.prod"),
-					resource.TestMatchResourceAttr("data.scaleway_instance_security_group.prod", "srn", regexp.MustCompile(`^srn://instance\..+/zones/.+/security-groups/.+$`)),
+					resource.TestCheckResourceAttrWith("data.scaleway_instance_security_group.prod", "srn", acctest.CheckSRN("instance", "security-groups")),
+					instancechecks.CheckSecurityGroupBuiltSRNMatchesAPI(tt, "data.scaleway_instance_security_group.prod"),
 					resource.TestCheckResourceAttr("data.scaleway_instance_security_group.prod", "name", securityGroupName),
 					isSecurityGroupPresent(tt, "data.scaleway_instance_security_group.stg"),
-					resource.TestMatchResourceAttr("data.scaleway_instance_security_group.stg", "srn", regexp.MustCompile(`^srn://instance\..+/zones/.+/security-groups/.+$`)),
+					resource.TestCheckResourceAttrWith("data.scaleway_instance_security_group.stg", "srn", acctest.CheckSRN("instance", "security-groups")),
+					instancechecks.CheckSecurityGroupBuiltSRNMatchesAPI(tt, "data.scaleway_instance_security_group.stg"),
 					resource.TestCheckResourceAttr("data.scaleway_instance_security_group.stg", "name", securityGroupName),
 				),
 			},
