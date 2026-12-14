@@ -55,6 +55,8 @@ In addition to all above arguments, the following attributes are exported:
 
 - `stock` - Stock status for this offer. Possible values are: `empty`, `low` or `available`.
 
+- `srn` - The Scaleway Resource Name (SRN) of the offer.
+
 The `cpu` block supports:
 
 - `name` - Name of the CPU.
