@@ -37,6 +37,7 @@ func TestAccModel_Basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckModelExists(tt, "scaleway_inference_model.test"),
 					resource.TestCheckResourceAttr("scaleway_inference_model.test", "name", modelName),
+					resource.TestCheckResourceAttrWith("scaleway_inference_model.test", "srn", acctest.CheckSRN("inference", "models")),
 				),
 			},
 		},
@@ -92,6 +93,10 @@ func TestAccModel_DeployModelOnServer(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
 
+	if !IsNodeTypeAvailable(nodeTypeH100, tt) {
+		t.Skip("node type is out of stock")
+	}
+
 	modelName := "TestAccModel_DeployModelOnServer"
 
 	resource.ParallelTest(t, resource.TestCase{
@@ -117,6 +122,7 @@ func TestAccModel_DeployModelOnServer(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDeploymentExists(tt, "scaleway_inference_deployment.main"),
 					resource.TestCheckResourceAttr("scaleway_inference_deployment.main", "model_name", modelName),
+					resource.TestCheckResourceAttrWith("scaleway_inference_deployment.main", "srn", acctest.CheckSRN("inference", "deployments")),
 				),
 			},
 		},

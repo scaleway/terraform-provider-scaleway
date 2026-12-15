@@ -27,6 +27,7 @@ func TestAccDataSourceModel_Basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckModelExists(tt, "data.scaleway_inference_model.my-model"),
 					resource.TestCheckResourceAttr("data.scaleway_inference_model.my-model", "name", modelName),
+					resource.TestCheckResourceAttrWith("data.scaleway_inference_model.my-model", "srn", acctest.CheckSRN("inference", "models")),
 				),
 			},
 		},
@@ -69,6 +70,7 @@ func TestAccDataSourceModel_Custom(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckModelExists(tt, "data.scaleway_inference_model.my-model"),
 					resource.TestCheckResourceAttr("data.scaleway_inference_model.my-model", "name", modelName),
+					resource.TestCheckResourceAttrWith("data.scaleway_inference_model.my-model", "srn", acctest.CheckSRN("inference", "models")),
 				),
 			},
 		},
