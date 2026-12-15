@@ -1,9 +1,13 @@
 package object
 
 import (
+	"context"
+	"fmt"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/scaleway/scaleway-sdk-go/scw"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -186,4 +190,67 @@ func TestBucketPolicyStatementsEquivalent(t *testing.T) {
 		`{"Sid":"app1_ro","Effect":"Deny"}`,
 	))
 	assert.False(t, bucketPolicyStatementsEquivalent(`not-json`, `{}`))
+}
+
+func TestBucketPolicyStatementReadFindsSidEndingWithUUID(t *testing.T) {
+	t.Parallel()
+
+	sid := "svc@11111111-1111-1111-1111-111111111111"
+	bucket := "my-bucket"
+
+	// Statement
+	doc, err := parseBucketPolicyDocument(fmt.Sprintf(
+		`{"Version":"2023-04-17","Statement":[{"Sid":%q,"Effect":"Allow"}]}`, sid,
+	))
+	require.NoError(t, err)
+
+	// State
+	r := &BucketPolicyStatementResource{}
+	target, err := r.resolveStatementTarget(context.Background(), &bucketPolicyStatementResourceModel{
+		ID:        types.StringValue(regional.NewIDString(scw.RegionFrPar, bucket) + "/" + sid),
+		Statement: types.StringValue(fmt.Sprintf(`{"Sid":%q,"Effect":"Allow"}`, sid)),
+	})
+	require.NoError(t, err)
+
+	// Make sure the statement is found in document using the State's Sid
+	if _, found := doc.findStatement(target.Sid); !found {
+		t.Fatalf(
+			"Read would remove the resource from state: no statement with Sid %q found (resolved Sid is %q)",
+			sid, target.Sid,
+		)
+	}
+}
+
+func TestBucketPolicyStatementDeleteRemovesSidEndingWithUUID(t *testing.T) {
+	t.Parallel()
+
+	sid := "svc@11111111-1111-1111-1111-111111111111"
+	bucket := "my-bucket"
+
+	doc, err := parseBucketPolicyDocument(fmt.Sprintf(
+		`{"Version":"2023-04-17","Statement":[{"Sid":"AdminAccess","Effect":"Allow"},{"Sid":%q,"Effect":"Allow"}]}`,
+		sid,
+	))
+	require.NoError(t, err)
+
+	r := &BucketPolicyStatementResource{}
+	target, err := r.resolveStatementTarget(context.Background(), &bucketPolicyStatementResourceModel{
+		ID:        types.StringValue(regional.NewIDString(scw.RegionFrPar, bucket) + "/" + sid),
+		Statement: types.StringValue(fmt.Sprintf(`{"Sid":%q,"Effect":"Allow"}`, sid)),
+	})
+	require.NoError(t, err)
+
+	// Make sure the statement is in target
+	assert.True(
+		t, doc.hasStatement(target.Sid),
+		"no statement with Sid %q found (resolved Sid is %q)",
+		sid, target.Sid,
+	)
+
+	doc.removeStatement(target.Sid)
+	assert.False(
+		t, doc.hasStatement(sid),
+		"statement with Sid %q must be removed by Delete",
+		sid,
+	)
 }

@@ -212,18 +212,11 @@ func (r *BucketPolicyStatementResource) Delete(
 		return
 	}
 
-	target, err := parseBucketPolicyStatementID(state.ID.ValueString())
+	target, err := r.resolveStatementTarget(ctx, &state)
 	if err != nil {
-		target, err = r.resolveStatementTarget(ctx, &state)
-		if err != nil {
-			resp.Diagnostics.AddError("Failed to resolve bucket policy statement state", err.Error())
+		resp.Diagnostics.AddError("Failed to resolve bucket policy statement state", err.Error())
 
-			return
-		}
-	}
-
-	if state.ProjectID.ValueString() != "" {
-		target.ProjectID = state.ProjectID.ValueString()
+		return
 	}
 
 	s3Client, err := NewS3ClientFromMetaWithProjectID(ctx, r.meta, target.Region.String(), target.ProjectID)
@@ -279,14 +272,11 @@ func (r *BucketPolicyStatementResource) Read(
 		return
 	}
 
-	target, err := parseBucketPolicyStatementID(state.ID.ValueString())
+	target, err := r.resolveStatementTarget(ctx, &state)
 	if err != nil {
-		target, err = r.resolveStatementTarget(ctx, &state)
-		if err != nil {
-			resp.Diagnostics.AddError("Failed to resolve bucket policy statement state", err.Error())
+		resp.Diagnostics.AddError("Failed to resolve bucket policy statement state", err.Error())
 
-			return
-		}
+		return
 	}
 
 	if state.ProjectID.IsNull() && target.ProjectID != "" {
@@ -508,15 +498,31 @@ func (r *BucketPolicyStatementResource) statementState(
 	return state, diags
 }
 
-// resolveStatementTarget extracts region, bucket, Sid and optional imported project ID
-// from the resource state when its ID cannot be parsed.
+// resolveStatementTarget resolves the region, bucket, Sid and project ID that
+// identify a statement, from the resource state. It is the single resolution
+// path used by Read and Delete and gives precedence to state values before
+// ID-parsed values.
 func (r *BucketPolicyStatementResource) resolveStatementTarget(
 	_ context.Context, state *bucketPolicyStatementResourceModel,
 ) (bucketPolicyStatementTarget, error) {
-	regionalID := regional.ExpandID(state.Bucket.ValueString())
-	target := bucketPolicyStatementTarget{
-		Bucket: regionalID.ID,
-		Region: regionalID.Region,
+	var target bucketPolicyStatementTarget
+
+	// Fall back to ID-parsed values
+	if idTarget, err := parseBucketPolicyStatementID(state.ID.ValueString()); err == nil {
+		target.Region = idTarget.Region
+		target.Bucket = idTarget.Bucket
+		target.Sid = idTarget.Sid
+		target.ProjectID = idTarget.ProjectID
+	}
+
+	// Replace with the "bucket" attribute for region, if prefix is present
+	if target.Bucket == "" {
+		regionalID := regional.ExpandID(state.Bucket.ValueString())
+		target.Bucket = regionalID.ID
+
+		if regionalID.Region != "" {
+			target.Region = regionalID.Region
+		}
 	}
 
 	if target.Region == "" {
@@ -528,19 +534,19 @@ func (r *BucketPolicyStatementResource) resolveStatementTarget(
 		target.Region = region
 	}
 
-	_, sid, err := parseStatementSid(state.Statement.ValueString())
-	if err != nil {
+	// The statement stored in state is the authoritative source for the Sid.
+	if _, sid, err := parseStatementSid(state.Statement.ValueString()); err == nil {
+		target.Sid = sid
+	} else if target.Sid == "" {
 		return bucketPolicyStatementTarget{}, err
 	}
 
-	target.Sid = sid
-
-	projectID, err := meta.ExtractFrameworkProjectID(state.ProjectID, r.meta.ScwClient())
-	if err != nil {
-		return bucketPolicyStatementTarget{}, err
+	// Replace project ID with the state value if present. Don't use
+	// "ExtractFrameworkProjectID" to avoid overwriting the ID-parsed value.
+	// If the resulting project ID is empty, it will be resolved later.
+	if projectID := state.ProjectID.ValueString(); projectID != "" {
+		target.ProjectID = projectID
 	}
-
-	target.ProjectID = projectID
 
 	return target, nil
 }
