@@ -44,6 +44,7 @@ func TestAccDataSourceImage_Basic(t *testing.T) {
 					resource.TestCheckResourceAttr("data.scaleway_registry_image.ubuntu", "tags.0", "bar"),
 					resource.TestCheckResourceAttr("data.scaleway_registry_image.ubuntu", "tags.1", "foo"),
 					resource.TestCheckResourceAttr("data.scaleway_registry_image.ubuntu", "tags.2", "latest"),
+					resource.TestCheckResourceAttrWith("data.scaleway_registry_image.ubuntu", "srn", acctest.CheckSRN("registry", "images")),
 
 					resource.TestCheckResourceAttr("data.scaleway_registry_image.ubuntu2", "name", "ubuntu"),
 					resource.TestCheckResourceAttr("data.scaleway_registry_image.ubuntu2", "id", "fr-par/"+ubuntuImageID),
@@ -53,6 +54,7 @@ func TestAccDataSourceImage_Basic(t *testing.T) {
 					resource.TestCheckResourceAttr("data.scaleway_registry_image.ubuntu2", "tags.0", "bar"),
 					resource.TestCheckResourceAttr("data.scaleway_registry_image.ubuntu2", "tags.1", "foo"),
 					resource.TestCheckResourceAttr("data.scaleway_registry_image.ubuntu2", "tags.2", "latest"),
+					resource.TestCheckResourceAttrWith("data.scaleway_registry_image.ubuntu2", "srn", acctest.CheckSRN("registry", "images")),
 				),
 			},
 		},

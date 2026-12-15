@@ -77,6 +77,7 @@ func TestAccDataSourceImageTag_Basic(t *testing.T) {
 					resource.TestCheckResourceAttrSet("data.scaleway_registry_image_tag.tag", "digest"),
 					resource.TestCheckResourceAttrSet("data.scaleway_registry_image_tag.tag", "created_at"),
 					resource.TestCheckResourceAttrSet("data.scaleway_registry_image_tag.tag", "updated_at"),
+					resource.TestCheckResourceAttrWith("data.scaleway_registry_image_tag.tag", "srn", acctest.CheckSRN("registry", "tags")),
 				),
 			},
 			{
