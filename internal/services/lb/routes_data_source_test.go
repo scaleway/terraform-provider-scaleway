@@ -79,6 +79,8 @@ func TestAccDataSourceRoutes_Basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet("data.scaleway_lb_routes.by_frontendID", "routes.0.id"),
 					resource.TestCheckResourceAttrSet("data.scaleway_lb_routes.by_frontendID", "routes.1.id"),
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_routes.by_frontendID", "routes.0.srn", acctest.CheckSRN("lb", "routes")),
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_routes.by_frontendID", "routes.1.srn", acctest.CheckSRN("lb", "routes")),
 				),
 			},
 		},

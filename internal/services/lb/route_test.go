@@ -46,6 +46,7 @@ func TestAccRoute_WithSNI(t *testing.T) {
 					}
 				`,
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("scaleway_lb_route.rt01", "srn", acctest.CheckSRN("lb", "routes")),
 					isRoutePresent(tt, "scaleway_lb_route.rt01"),
 					resource.TestCheckResourceAttr("scaleway_lb_route.rt01", "match_sni", "sni.scaleway.com"),
 					resource.TestCheckResourceAttr("scaleway_lb_route.rt01", "match_subdomains", "false"),

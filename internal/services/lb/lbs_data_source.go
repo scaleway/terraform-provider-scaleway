@@ -71,6 +71,11 @@ func lbsSchema() map[string]*schema.Schema {
 						Description: "Type of the load balancer",
 						Type:        schema.TypeString,
 					},
+					"srn": {
+						Computed:    true,
+						Description: "The Scaleway Resource Name (SRN) of the load balancer",
+						Type:        schema.TypeString,
+					},
 					"tags": {
 						Computed:    true,
 						Description: "List of tags assigned to the load balancer",
@@ -230,6 +235,7 @@ func DataSourceLbsRead(ctx context.Context, d *schema.ResourceData, m any) diag.
 		rawLb["name"] = loadbalancer.Name
 		rawLb["status"] = loadbalancer.Status
 		rawLb["type"] = loadbalancer.Type
+		rawLb["srn"] = loadbalancer.Srn
 		rawLb["frontend_count"] = loadbalancer.FrontendCount
 		rawLb["backend_count"] = loadbalancer.BackendCount
 		rawLb["private_network_count"] = loadbalancer.PrivateNetworkCount

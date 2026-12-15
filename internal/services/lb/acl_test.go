@@ -59,6 +59,7 @@ func TestAccAcl_Basic(t *testing.T) {
 					}
 				`,
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("scaleway_lb_acl.acl01", "srn", acctest.CheckSRN("lb", "acls")),
 					isACLPresent(tt, "scaleway_lb_acl.acl01"),
 					resource.TestCheckResourceAttrPair(
 						"scaleway_lb_acl.acl01", "frontend_id",

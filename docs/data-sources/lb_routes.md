@@ -35,6 +35,7 @@ In addition to all arguments above, the following attributes are exported:
 
 - `routes` - List of retrieved routes
     - `id` - The associated route ID.
+    - `srn` - The Scaleway Resource Name (SRN) of the route.
     - `backend_id` - The backend ID to redirect to
     - `created_at` - The date on which the route was created (RFC 3339 format).
     - `update_at` - The date on which the route was last updated (RFC 3339 format).
