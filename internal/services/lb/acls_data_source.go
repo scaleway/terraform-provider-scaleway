@@ -67,6 +67,11 @@ func aclsSchema() map[string]*schema.Schema {
 						Description: "ACL description.",
 						Type:        schema.TypeString,
 					},
+					"srn": {
+						Computed:    true,
+						Description: "The Scaleway Resource Name (SRN) of the ACL.",
+						Type:        schema.TypeString,
+					},
 					"match": {
 						Type:        schema.TypeList,
 						Description: "ACL Match configuration.",
@@ -200,6 +205,7 @@ func DataSourceLbACLsRead(ctx context.Context, d *schema.ResourceData, m any) di
 		rawACL["update_at"] = types.FlattenTime(acl.UpdatedAt)
 		rawACL["index"] = acl.Index
 		rawACL["description"] = acl.Description
+		rawACL["srn"] = acl.Srn
 		rawACL["action"] = flattenLbACLAction(acl.Action)
 		rawACL["match"] = flattenLbACLMatch(acl.Match)
 

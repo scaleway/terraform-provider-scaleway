@@ -45,6 +45,7 @@ In addition to all arguments above, the following attributes are exported:
 
 - `ips` - List of retrieved IPs
     - `id` - The ID of the associated IP.
+    - `srn` - The Scaleway Resource Name (SRN) of the IP.
     - `lb_id` - The ID of the associated Load BalancerD, if any
     - `ip_address` - The IP address
     - `zone` - The [zone](../guides/regions_and_zones.md#zones) of the Load Balancer.

@@ -38,6 +38,7 @@ In addition to all arguments above, the following attributes are exported:
 - `frontends` - List of retrieved frontends
     - `id` - The ID of the associated frontend.
       ~> **Important:** LB frontend IDs are [zoned](../guides/regions_and_zones.md#resource-ids), which means they are of the form `{zone}/{id}`, e.g. `fr-par-1/11111111-1111-1111-1111-111111111111`
+    - `srn` - The Scaleway Resource Name (SRN) of the frontend.
     - `inbound_port` - TCP port the frontend listens to.
     - `created_at` - The date on which the frontend was created (RFC 3339 format).
     - `update_at` - The date on which the frontend was last updated (RFC 3339 format).

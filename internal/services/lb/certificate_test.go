@@ -52,6 +52,7 @@ func TestAccCertificate_Basic(t *testing.T) {
 					}
 				`,
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("scaleway_lb_certificate.cert01", "srn", acctest.CheckSRN("lb", "certificates")),
 					resource.TestCheckResourceAttr("scaleway_lb_certificate.cert01", "name", "test-cert"),
 					resource.TestCheckResourceAttr("scaleway_lb_certificate.cert01", "letsencrypt.#", "1"),
 				),

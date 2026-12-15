@@ -52,6 +52,11 @@ func routesSchema() map[string]*schema.Schema {
 						Description: "UUID of the backend to use for this route.",
 						Type:        schema.TypeString,
 					},
+					"srn": {
+						Computed:    true,
+						Description: "The Scaleway Resource Name (SRN) of the route.",
+						Type:        schema.TypeString,
+					},
 					"match_sni": {
 						Computed:    true,
 						Description: "Server Name Indication (SNI) value to match. Value to match in the Server Name Indication TLS extension (SNI) field from an incoming connection made via an SSL/TLS transport layer. This field should be set for routes on TCP Load Balancers. ",
@@ -112,6 +117,7 @@ func DataSourceLbRoutesRead(ctx context.Context, d *schema.ResourceData, m any) 
 		rawRoute["id"] = zonal.NewID(zone, route.ID).String()
 		rawRoute["frontend_id"] = route.FrontendID
 		rawRoute["backend_id"] = route.BackendID
+		rawRoute["srn"] = route.Srn
 		rawRoute["created_at"] = types.FlattenTime(route.CreatedAt)
 		rawRoute["update_at"] = types.FlattenTime(route.UpdatedAt)
 		rawRoute["match_sni"] = types.FlattenStringPtr(route.Match.Sni)

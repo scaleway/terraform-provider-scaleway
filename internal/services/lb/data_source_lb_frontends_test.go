@@ -77,9 +77,13 @@ func TestAccDataSourceFrontends_Basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet("data.scaleway_lb_frontends.byLBID", "frontends.0.id"),
 					resource.TestCheckResourceAttrSet("data.scaleway_lb_frontends.byLBID", "frontends.1.id"),
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_frontends.byLBID", "frontends.0.srn", acctest.CheckSRN("lb", "frontends")),
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_frontends.byLBID", "frontends.1.srn", acctest.CheckSRN("lb", "frontends")),
 
 					resource.TestCheckResourceAttrSet("data.scaleway_lb_frontends.byLBID_and_name", "frontends.0.id"),
 					resource.TestCheckResourceAttrSet("data.scaleway_lb_frontends.byLBID_and_name", "frontends.1.id"),
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_frontends.byLBID_and_name", "frontends.0.srn", acctest.CheckSRN("lb", "frontends")),
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_frontends.byLBID_and_name", "frontends.1.srn", acctest.CheckSRN("lb", "frontends")),
 				),
 			},
 		},

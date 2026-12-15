@@ -68,9 +68,13 @@ func TestAccDataSourceBackends_Basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet("data.scaleway_lb_backends.byLBID", "backends.0.id"),
 					resource.TestCheckResourceAttrSet("data.scaleway_lb_backends.byLBID", "backends.1.id"),
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_backends.byLBID", "backends.0.srn", acctest.CheckSRN("lb", "backends")),
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_backends.byLBID", "backends.1.srn", acctest.CheckSRN("lb", "backends")),
 
 					resource.TestCheckResourceAttrSet("data.scaleway_lb_backends.byLBID_and_name", "backends.0.id"),
 					resource.TestCheckResourceAttrSet("data.scaleway_lb_backends.byLBID_and_name", "backends.1.id"),
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_backends.byLBID_and_name", "backends.0.srn", acctest.CheckSRN("lb", "backends")),
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_backends.byLBID_and_name", "backends.1.srn", acctest.CheckSRN("lb", "backends")),
 				),
 			},
 		},

@@ -36,6 +36,7 @@ func TestAccDataSourceLb_Basic(t *testing.T) {
 					}
 				`,
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("data.scaleway_lb.testByID", "srn", acctest.CheckSRN("lb", "lbs")),
 					isLbPresent(tt, "data.scaleway_lb.testByID"),
 					isLbPresent(tt, "data.scaleway_lb.testByName"),
 					resource.TestCheckResourceAttrPair(
