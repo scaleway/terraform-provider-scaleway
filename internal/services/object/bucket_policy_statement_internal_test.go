@@ -1,7 +1,6 @@
 package object
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
@@ -207,7 +206,7 @@ func TestBucketPolicyStatementReadFindsSidEndingWithUUID(t *testing.T) {
 
 	// State
 	r := &BucketPolicyStatementResource{}
-	target, err := r.resolveStatementTarget(context.Background(), &bucketPolicyStatementResourceModel{
+	target, err := r.resolveStatementTarget(t.Context(), &bucketPolicyStatementResourceModel{
 		ID:        types.StringValue(regional.NewIDString(scw.RegionFrPar, bucket) + "/" + sid),
 		Statement: types.StringValue(fmt.Sprintf(`{"Sid":%q,"Effect":"Allow"}`, sid)),
 	})
@@ -235,7 +234,7 @@ func TestBucketPolicyStatementDeleteRemovesSidEndingWithUUID(t *testing.T) {
 	require.NoError(t, err)
 
 	r := &BucketPolicyStatementResource{}
-	target, err := r.resolveStatementTarget(context.Background(), &bucketPolicyStatementResourceModel{
+	target, err := r.resolveStatementTarget(t.Context(), &bucketPolicyStatementResourceModel{
 		ID:        types.StringValue(regional.NewIDString(scw.RegionFrPar, bucket) + "/" + sid),
 		Statement: types.StringValue(fmt.Sprintf(`{"Sid":%q,"Effect":"Allow"}`, sid)),
 	})
@@ -403,12 +402,14 @@ func TestBucketPolicyStatementEquivalentPlanModifierFieldLists(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			// Mimic the framework, which initializes the response PlanValue from
 			// the request PlanValue before running the modifier.
 			resp := &planmodifier.StringResponse{PlanValue: types.StringValue(tt.plan)}
 
 			modifier := bucketPolicyStatementEquivalentPlanModifier{}
-			modifier.PlanModifyString(context.Background(), planmodifier.StringRequest{
+			modifier.PlanModifyString(t.Context(), planmodifier.StringRequest{
 				PlanValue:  types.StringValue(tt.plan),
 				StateValue: types.StringValue(tt.state),
 			}, resp)
