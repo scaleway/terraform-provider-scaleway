@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/scaleway/scaleway-sdk-go/scw"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
@@ -253,4 +254,178 @@ func TestBucketPolicyStatementDeleteRemovesSidEndingWithUUID(t *testing.T) {
 		"statement with Sid %q must be removed by Delete",
 		sid,
 	)
+}
+
+func TestBucketPolicyStatementsEquivalentFieldLists(t *testing.T) {
+	t.Parallel()
+
+	// List element order inside a Condition is semantically irrelevant.
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Condition":{"StringEquals":{"s3:prefix":["logs","data"]}}}`,
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Condition":{"StringEquals":{"s3:prefix":["data","logs"]}}}`,
+	))
+
+	// A single-valued Condition list is equivalent to its scalar form.
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Condition":{"StringEquals":{"s3:prefix":"logs"}}}`,
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Condition":{"StringEquals":{"s3:prefix":["logs"]}}}`,
+	))
+
+	// Action: element order and scalar-vs-single-element-list.
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Allow","Action":["s3:GetObject","s3:ListBucket"]}`,
+		`{"Sid":"s1","Effect":"Allow","Action":["s3:ListBucket","s3:GetObject"]}`,
+	))
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:PutObject"}`,
+		`{"Sid":"s1","Effect":"Allow","Action":["s3:PutObject"]}`,
+	))
+
+	// NotAction: element order and scalar-vs-single-element-list.
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:*","NotAction":["s3:DeleteBucket","s3:DeleteObject"]}`,
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:*","NotAction":["s3:DeleteObject","s3:DeleteBucket"]}`,
+	))
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:*","NotAction":"s3:DeleteBucket"}`,
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:*","NotAction":["s3:DeleteBucket"]}`,
+	))
+
+	// Resource: element order and scalar-vs-single-element-list.
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Resource":["bucket","bucket/*"]}`,
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Resource":["bucket/*","bucket"]}`,
+	))
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Resource":"bucket/*"}`,
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Resource":["bucket/*"]}`,
+	))
+
+	// NotResource: element order and scalar-vs-single-element-list.
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Deny","Action":"s3:*","NotResource":["bucket","bucket/*"]}`,
+		`{"Sid":"s1","Effect":"Deny","Action":"s3:*","NotResource":["bucket/*","bucket"]}`,
+	))
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Deny","Action":"s3:*","NotResource":"bucket/*"}`,
+		`{"Sid":"s1","Effect":"Deny","Action":"s3:*","NotResource":["bucket/*"]}`,
+	))
+
+	// Principal: element order and scalar-vs-single-element-list.
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Principal":{"SCW":["application_id:app2","application_id:app1"]}}`,
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Principal":{"SCW":["application_id:app1","application_id:app2"]}}`,
+	))
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Principal":{"SCW":"application_id:app1"}}`,
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Principal":{"SCW":["application_id:app1"]}}`,
+	))
+
+	// NotPrincipal: scalar-vs-single-element-list.
+	assert.True(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Deny","Action":"s3:*","NotPrincipal":{"SCW":"application_id:app1"}}`,
+		`{"Sid":"s1","Effect":"Deny","Action":"s3:*","NotPrincipal":{"SCW":["application_id:app1"]}}`,
+	))
+
+	// Different values are still not equivalent.
+	assert.False(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Allow","Action":["s3:GetObject"]}`,
+		`{"Sid":"s1","Effect":"Allow","Action":["s3:PutObject"]}`,
+	))
+	assert.False(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Resource":"bucket/*"}`,
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Resource":"bucket"}`,
+	))
+	assert.False(t, bucketPolicyStatementsEquivalent(
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Principal":{"SCW":"application_id:app1"}}`,
+		`{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Principal":{"SCW":"application_id:app2"}}`,
+	))
+}
+
+func TestBucketPolicyStatementEquivalentPlanModifierFieldLists(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name       string
+		state      string
+		plan       string
+		equivalent bool
+	}{
+		{
+			name:       "Condition list order",
+			state:      `{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Condition":{"StringEquals":{"s3:prefix":["logs","data"]}}}`,
+			plan:       `{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Condition":{"StringEquals":{"s3:prefix":["data","logs"]}}}`,
+			equivalent: true,
+		},
+		{
+			name:       "Condition scalar vs single-element list",
+			state:      `{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Condition":{"StringEquals":{"s3:prefix":"logs"}}}`,
+			plan:       `{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Condition":{"StringEquals":{"s3:prefix":["logs"]}}}`,
+			equivalent: true,
+		},
+		{
+			name:       "Action and Resource list order",
+			state:      `{"Sid":"s1","Effect":"Allow","Action":["s3:ListBucket","s3:GetObject"],"Resource":["bucket/*","bucket"]}`,
+			plan:       `{"Sid":"s1","Effect":"Allow","Action":["s3:GetObject","s3:ListBucket"],"Resource":["bucket","bucket/*"]}`,
+			equivalent: true,
+		},
+		{
+			name:       "Action and Resource scalar vs list",
+			state:      `{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Resource":"bucket/*"}`,
+			plan:       `{"Sid":"s1","Effect":"Allow","Action":["s3:GetObject"],"Resource":["bucket/*"]}`,
+			equivalent: true,
+		},
+		{
+			name:       "NotAction and NotResource list order",
+			state:      `{"Sid":"s1","Effect":"Deny","NotAction":["s3:DeleteObject","s3:DeleteBucket"],"NotResource":["bucket","bucket/*"]}`,
+			plan:       `{"Sid":"s1","Effect":"Deny","NotAction":["s3:DeleteBucket","s3:DeleteObject"],"NotResource":["bucket/*","bucket"]}`,
+			equivalent: true,
+		},
+		{
+			name:       "Principal and NotPrincipal scalar vs list",
+			state:      `{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Principal":{"SCW":"application_id:app1"},"NotPrincipal":{"SCW":"application_id:app2"}}`,
+			plan:       `{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Principal":{"SCW":["application_id:app1"]},"NotPrincipal":{"SCW":["application_id:app2"]}}`,
+			equivalent: true,
+		},
+		{
+			name:       "Principal list order",
+			state:      `{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Principal":{"SCW":["application_id:app2","application_id:app1"]}}`,
+			plan:       `{"Sid":"s1","Effect":"Allow","Action":"s3:GetObject","Principal":{"SCW":["application_id:app1","application_id:app2"]}}`,
+			equivalent: true,
+		},
+		{
+			name:       "different Action value",
+			state:      `{"Sid":"s1","Effect":"Allow","Action":["s3:GetObject"]}`,
+			plan:       `{"Sid":"s1","Effect":"Allow","Action":["s3:PutObject"]}`,
+			equivalent: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Mimic the framework, which initializes the response PlanValue from
+			// the request PlanValue before running the modifier.
+			resp := &planmodifier.StringResponse{PlanValue: types.StringValue(tt.plan)}
+
+			modifier := bucketPolicyStatementEquivalentPlanModifier{}
+			modifier.PlanModifyString(context.Background(), planmodifier.StringRequest{
+				PlanValue:  types.StringValue(tt.plan),
+				StateValue: types.StringValue(tt.state),
+			}, resp)
+
+			if tt.equivalent {
+				assert.True(t,
+					resp.PlanValue.Equal(types.StringValue(tt.state)),
+					"%s: the plan modifier must suppress the diff for an equivalent statement; "+
+						"got plan value %q, expected state value %q",
+					tt.name, resp.PlanValue.ValueString(), tt.state)
+			} else {
+				assert.True(t,
+					resp.PlanValue.Equal(types.StringValue(tt.plan)),
+					"%s: the plan modifier must not suppress the diff for a different statement; "+
+						"got plan value %q, expected plan value %q",
+					tt.name, resp.PlanValue.ValueString(), tt.plan)
+			}
+		})
+	}
 }
