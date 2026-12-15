@@ -5,6 +5,7 @@ page_title: "Scaleway: scaleway_baremetal_server"
 
 # Resource: scaleway_baremetal_server
 
+Creates and manages Scaleway Bare Metal Servers.
 
 
 
@@ -506,6 +507,7 @@ In addition to all arguments above, the following attributes are exported:
     - `version` - The type of the IPv6.
 - `domain` - The domain of the server.
 - `organization_id` - The organization ID the server is associated with.
+- `srn` - The Scaleway Resource Name (SRN) of the server.
 
 ## Import
 

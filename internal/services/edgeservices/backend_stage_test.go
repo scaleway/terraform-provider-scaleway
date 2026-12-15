@@ -170,6 +170,7 @@ func TestAccEdgeServicesBackend_LB(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_edge_services_backend_stage.main", "lb_backend_config.0.lb_config.0.is_ssl", "true"),
 					resource.TestCheckResourceAttr("scaleway_edge_services_backend_stage.main", "lb_backend_config.0.lb_config.0.has_websocket", "false"),
 					resource.TestCheckResourceAttr("scaleway_edge_services_backend_stage.main", "lb_backend_config.0.lb_config.0.zone", "fr-par-1"),
+					resource.TestCheckResourceAttr("scaleway_edge_services_backend_stage.main", "lb_backend_config.0.health_check_mode", "tcp"),
 					resource.TestCheckResourceAttrSet("scaleway_edge_services_backend_stage.main", "created_at"),
 					resource.TestCheckResourceAttrSet("scaleway_edge_services_backend_stage.main", "updated_at"),
 				),
@@ -244,6 +245,7 @@ func TestAccEdgeServicesBackend_LB(t *testing.T) {
 						  is_ssl        = true
 						  has_websocket = true
 					    }
+					    health_check_mode = "http"
 					  }
 					}
 				`,
@@ -261,6 +263,7 @@ func TestAccEdgeServicesBackend_LB(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_edge_services_backend_stage.main", "lb_backend_config.0.lb_config.0.is_ssl", "true"),
 					resource.TestCheckResourceAttr("scaleway_edge_services_backend_stage.main", "lb_backend_config.0.lb_config.0.has_websocket", "true"),
 					resource.TestCheckResourceAttr("scaleway_edge_services_backend_stage.main", "lb_backend_config.0.lb_config.0.zone", "fr-par-1"),
+					resource.TestCheckResourceAttr("scaleway_edge_services_backend_stage.main", "lb_backend_config.0.health_check_mode", "http"),
 					resource.TestCheckResourceAttrSet("scaleway_edge_services_backend_stage.main", "created_at"),
 					resource.TestCheckResourceAttrSet("scaleway_edge_services_backend_stage.main", "updated_at"),
 				),

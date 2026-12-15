@@ -38,6 +38,26 @@ func newAPIWithZone(d *schema.ResourceData, m any) (*instance.API, scw.Zone, err
 	return instanceAPI, zone, nil
 }
 
+// BuildSRN returns the SRN for an instance v1 resource. It prefers the
+// server-provided value when non-empty; otherwise it constructs it from the
+// API metadata domain, the product, the zone, and the id.
+func BuildSRN(client *scw.Client, product, resourceType string, zone scw.Zone, id, srn string) (string, error) {
+	if srn != "" {
+		return srn, nil
+	}
+
+	if zone == "" || id == "" {
+		return "", nil
+	}
+
+	apiMeta, err := client.GetAPIMetadata()
+	if err != nil {
+		return "", fmt.Errorf("could not fetch API metadata to build SRN for %s %s in zone %s: %w", product, id, zone, err)
+	}
+
+	return fmt.Sprintf("srn://%s.%s/zones/%s/%s/%s", product, apiMeta.Domain, zone, resourceType, id), nil
+}
+
 // newAPIV2WithZone returns a new instance API v2 and the zone for a Create request
 func newAPIV2WithZone(d *schema.ResourceData, m any) (*instanceV2.API, scw.Zone, error) {
 	instanceAPI := instanceV2.NewAPI(meta.ExtractScwClient(m))
@@ -486,40 +506,12 @@ func formatImageLabel(imageUUID string) string {
 	return strings.ReplaceAll(imageUUID, "-", "_")
 }
 
-func IsIPReverseDNSResolveError(err error) bool {
-	invalidArgError := &scw.InvalidArgumentsError{}
-
-	if !errors.As(err, &invalidArgError) {
-		return false
-	}
-
-	for _, fields := range invalidArgError.Details {
-		if fields.ArgumentName == "reverse" {
-			return true
-		}
-	}
-
-	return false
-}
-
 func retryUpdateReverseDNS(ctx context.Context, instanceAPI *instance.API, req *instance.UpdateIPRequest, timeout time.Duration) error {
-	timeoutChannel := time.After(timeout)
+	return transport.RetryOnReverseDNSError(ctx, timeout, instancehelpers.DefaultInstanceRetryInterval, func(ctx context.Context) error {
+		_, err := instanceAPI.UpdateIP(req, scw.WithContext(ctx))
 
-	for {
-		select {
-		case <-time.After(instancehelpers.DefaultInstanceRetryInterval):
-			_, err := instanceAPI.UpdateIP(req, scw.WithContext(ctx))
-			if err != nil && IsIPReverseDNSResolveError(err) {
-				continue
-			}
-
-			return err
-		case <-timeoutChannel:
-			_, err := instanceAPI.UpdateIP(req, scw.WithContext(ctx))
-
-			return err
-		}
-	}
+		return err
+	})
 }
 
 // instanceIPHasMigrated check if instance migrate from ip_id to ip_ids

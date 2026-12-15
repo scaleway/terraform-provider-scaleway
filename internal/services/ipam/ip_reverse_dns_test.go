@@ -87,6 +87,7 @@ func TestAccIPAMIPReverseDNS_Basic(t *testing.T) {
 				`, testDNSZone),
 				Check: resource.ComposeTestCheckFunc(
 					testCheckResourceAttrExpectedIPAddress("scaleway_ipam_ip_reverse_dns.base"),
+					resource.TestCheckResourceAttrWith("scaleway_ipam_ip_reverse_dns.base", "srn", acctest.CheckSRN("ipam", "ips")),
 					resource.TestCheckResourceAttr("scaleway_ipam_ip_reverse_dns.base", "hostname", testDNSZone),
 				),
 			},

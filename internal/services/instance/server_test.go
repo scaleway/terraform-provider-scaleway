@@ -2,6 +2,7 @@ package instance_test
 
 import (
 	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -35,6 +36,7 @@ func TestAccServer_Minimal(t *testing.T) {
 					}`,
 				Check: resource.ComposeTestCheckFunc(
 					instancechecks.IsServerPresent(tt, "scaleway_instance_server.base"),
+					resource.TestMatchResourceAttr("scaleway_instance_server.base", "srn", regexp.MustCompile(`^srn://instance\..+/zones/.+/servers/.+$`)),
 					resource.TestCheckResourceAttr("scaleway_instance_server.base", "name", "tf-acc-server-minimal"),
 					resource.TestCheckResourceAttr("scaleway_instance_server.base", "image", "ubuntu_focal"),
 					resource.TestCheckResourceAttr("scaleway_instance_server.base", "type", "DEV1-S"),
@@ -79,6 +81,7 @@ func TestAccServer_Basic(t *testing.T) {
 					}`,
 				Check: resource.ComposeTestCheckFunc(
 					instancechecks.IsServerPresent(tt, "scaleway_instance_server.base"),
+					instancechecks.CheckServerBuiltSRNMatchesAPI(tt, "scaleway_instance_server.base"),
 					arePrivateNICsPresent(tt, "scaleway_instance_server.base"),
 					resource.TestCheckResourceAttr("scaleway_instance_server.base", "name", "tf-acc-server-basic"),
 					resource.TestCheckResourceAttr("scaleway_instance_server.base", "type", "DEV1-S"),
@@ -278,7 +281,6 @@ func TestAccServer_WithPlacementGroup(t *testing.T) {
 			{
 				Config: `
 					resource "scaleway_instance_placement_group" "ha" {
-						policy_mode = "enforced"
 						policy_type = "max_availability"
 					}
 
@@ -302,7 +304,6 @@ func TestAccServer_WithPlacementGroup(t *testing.T) {
 			{
 				Config: `
 					resource "scaleway_instance_placement_group" "ha" {
-						policy_mode = "enforced"
 						policy_type = "max_availability"
 					}
 
@@ -320,11 +321,9 @@ func TestAccServer_WithPlacementGroup(t *testing.T) {
 					instancechecks.IsServerPresent(tt, "scaleway_instance_server.ha.2"),
 					isPlacementGroupPresent(tt, "scaleway_instance_placement_group.ha"),
 					resource.TestCheckResourceAttr("scaleway_instance_placement_group.ha", "policy_respected", "true"),
-
-					// placement_group_policy_respected is deprecated and should always be false.
-					resource.TestCheckResourceAttr("scaleway_instance_server.ha.0", "placement_group_policy_respected", "false"),
-					resource.TestCheckResourceAttr("scaleway_instance_server.ha.1", "placement_group_policy_respected", "false"),
-					resource.TestCheckResourceAttr("scaleway_instance_server.ha.2", "placement_group_policy_respected", "false"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.ha.0", "placement_group_policy_respected", "true"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.ha.1", "placement_group_policy_respected", "true"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.ha.2", "placement_group_policy_respected", "true"),
 				),
 			},
 		},

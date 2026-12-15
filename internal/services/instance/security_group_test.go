@@ -54,6 +54,8 @@ func TestAccSecurityGroup_Basic(t *testing.T) {
 					}`,
 				Check: resource.ComposeTestCheckFunc(
 					isSecurityGroupPresent(tt, "scaleway_instance_security_group.base"),
+					resource.TestCheckResourceAttrWith("scaleway_instance_security_group.base", "srn", acctest.CheckSRN("instance", "security-groups")),
+					instancechecks.CheckSecurityGroupBuiltSRNMatchesAPI(tt, "scaleway_instance_security_group.base"),
 					resource.TestCheckResourceAttr("scaleway_instance_security_group.base", "name", "sg-name"),
 					resource.TestCheckResourceAttr("scaleway_instance_security_group.base", "inbound_default_policy", "drop"),
 					resource.TestCheckResourceAttr("scaleway_instance_security_group.base", "outbound_default_policy", "accept"),

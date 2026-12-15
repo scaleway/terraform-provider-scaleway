@@ -25,7 +25,7 @@ func TestAccDeployment_Basic(t *testing.T) {
 	acctest.SkipUnlessDefaultProjectID(t, tt)
 
 	latestVersion := fetchLatestVersion(tt)
-	nodeType := fetchAvailableNodeType(tt)
+	nodeType := fetchEligibleNodeType(tt)
 
 	resource.ParallelTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,
@@ -55,6 +55,7 @@ resource "scaleway_messageq_deployment" "main" {
 					resource.TestCheckResourceAttr("scaleway_messageq_deployment.main", "volume.type", "sbs_5k"),
 					resource.TestCheckResourceAttr("scaleway_messageq_deployment.main", "volume.size_in_gb", "5"),
 					resource.TestCheckResourceAttr("scaleway_messageq_deployment.main", "endpoints.#", "1"),
+					resource.TestCheckResourceAttrWith("scaleway_messageq_deployment.main", "srn", acctest.CheckSRN("messageq", "deployments")),
 				),
 			},
 			{
@@ -97,7 +98,7 @@ func TestAccDeployment_Upgrade(t *testing.T) {
 	acctest.SkipUnlessDefaultProjectID(t, tt)
 
 	latestVersion := fetchLatestVersion(tt)
-	nodeType := fetchAvailableNodeType(tt)
+	nodeType := fetchEligibleNodeType(tt)
 	resourceID := ""
 
 	resource.ParallelTest(t, resource.TestCase{
@@ -157,7 +158,7 @@ func TestAccDeployment_WithPrivateNetwork(t *testing.T) {
 	acctest.SkipUnlessDefaultProjectID(t, tt)
 
 	latestVersion := fetchLatestVersion(tt)
-	nodeType := fetchAvailableNodeType(tt)
+	nodeType := fetchEligibleNodeType(tt)
 
 	resource.ParallelTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,
@@ -289,7 +290,7 @@ func TestAccDeployment_UpdatePrivateNetwork(t *testing.T) {
 	acctest.SkipUnlessDefaultProjectID(t, tt)
 
 	latestVersion := fetchLatestVersion(tt)
-	nodeType := fetchAvailableNodeType(tt)
+	nodeType := fetchEligibleNodeType(tt)
 
 	resource.ParallelTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,

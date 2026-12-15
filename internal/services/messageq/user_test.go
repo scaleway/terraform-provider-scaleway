@@ -22,7 +22,7 @@ func TestAccUser_Basic(t *testing.T) {
 	acctest.SkipUnlessDefaultProjectID(t, tt)
 
 	latestVersion := fetchLatestVersion(tt)
-	nodeType := fetchAvailableNodeType(tt)
+	nodeType := fetchEligibleNodeType(tt)
 
 	resource.ParallelTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,
@@ -57,6 +57,7 @@ resource "scaleway_messageq_user" "app" {
 					isUserPresent(tt, "scaleway_messageq_user.app"),
 					resource.TestCheckResourceAttr("scaleway_messageq_user.app", "name", "app-user"),
 					resource.TestCheckResourceAttrSet("scaleway_messageq_user.app", "deployment_id"),
+					resource.TestCheckResourceAttrWith("scaleway_messageq_user.app", "srn", acctest.CheckSRN("messageq", "users")),
 				),
 			},
 			{
@@ -102,7 +103,7 @@ func TestAccUser_PasswordWO(t *testing.T) {
 	acctest.SkipUnlessDefaultProjectID(t, tt)
 
 	latestVersion := fetchLatestVersion(tt)
-	nodeType := fetchAvailableNodeType(tt)
+	nodeType := fetchEligibleNodeType(tt)
 
 	resource.ParallelTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,

@@ -143,9 +143,6 @@ func TestAccProvider_SSHKeys(t *testing.T) {
 func TestSDKProvider_ResourceIdentityNotEmpty(t *testing.T) {
 	exceptions := []string{
 		"scaleway_account_ssh_key",
-		"scaleway_autoscaling_instance_group",
-		"scaleway_autoscaling_instance_policy",
-		"scaleway_autoscaling_instance_template",
 		"scaleway_baremetal_server",
 		"scaleway_block_snapshot",
 		"scaleway_block_volume",
@@ -227,7 +224,6 @@ func TestSDKProvider_DataSourceExistForEachResource(t *testing.T) {
 	exceptions := []string{
 		"scaleway_apple_silicon_runner",
 		"scaleway_apple_silicon_server",
-		"scaleway_autoscaling_instance_template",
 		"scaleway_cockpit_alert_manager",
 		"scaleway_cockpit_token",
 		"scaleway_container_cron",

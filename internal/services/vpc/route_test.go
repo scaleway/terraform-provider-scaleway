@@ -9,6 +9,7 @@ import (
 	vpcSDK "github.com/scaleway/scaleway-sdk-go/api/vpc/v2"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/acctest"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/httperrors"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/vpc"
 )
 
@@ -106,7 +107,7 @@ func TestAccVPCRoute_Basic(t *testing.T) {
 					}
 					
 					resource "scaleway_instance_private_nic" "pnic02" {
-					  private_network_id = scaleway_vpc_private_network.pn01.id
+					  private_network_id = scaleway_vpc_private_network.pn02.id
 					  server_id          = scaleway_instance_server.server02.id
 					}
 					
@@ -135,6 +136,84 @@ func TestAccVPCRoute_Basic(t *testing.T) {
 				ResourceName:      "scaleway_vpc_route.rt01",
 				ImportState:       true,
 				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccVPCRoute_UpdateNexthopResourceOnly(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	baseConfig := `
+		resource "scaleway_vpc" "vpc01" {
+		  name = "tf-vpc-route-nh"
+		}
+
+		resource "scaleway_vpc_private_network" "pn01" {
+		  name = "tf-pn-route-nh"
+		  ipv4_subnet {
+			subnet = "172.16.32.0/22"
+		  }
+		  vpc_id = scaleway_vpc.vpc01.id
+		}
+
+		resource "scaleway_instance_server" "server01" {
+		  name  = "tf-route-first"
+		  type  = "PLAY2-MICRO"
+		  image = "openvpn"
+		}
+
+		resource "scaleway_instance_private_nic" "pnic01" {
+		  private_network_id = scaleway_vpc_private_network.pn01.id
+		  server_id          = scaleway_instance_server.server01.id
+		}
+
+		resource "scaleway_instance_server" "server02" {
+		  name  = "tf-route-second"
+		  type  = "PLAY2-MICRO"
+		  image = "openvpn"
+		}
+
+		resource "scaleway_instance_private_nic" "pnic02" {
+		  private_network_id = scaleway_vpc_private_network.pn01.id
+		  server_id          = scaleway_instance_server.server02.id
+		}
+	`
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             isRouteDestroyed(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: baseConfig + `
+					resource "scaleway_vpc_route" "rt01" {
+					  vpc_id                     = scaleway_vpc.vpc01.id
+					  destination                = "10.0.0.0/24"
+					  nexthop_resource_id        = scaleway_instance_private_nic.pnic01.id
+					  nexthop_private_network_id = scaleway_vpc_private_network.pn01.id
+					}
+				`,
+				Check: resource.ComposeTestCheckFunc(
+					isRoutePresent(tt, "scaleway_vpc_route.rt01"),
+					resource.TestCheckResourceAttrPair("scaleway_vpc_route.rt01", "nexthop_private_network_id", "scaleway_vpc_private_network.pn01", "id"),
+				),
+			},
+			{
+				// Only nexthop_resource_id changes: the update must still send the private network ID
+				Config: baseConfig + `
+					resource "scaleway_vpc_route" "rt01" {
+					  vpc_id                     = scaleway_vpc.vpc01.id
+					  destination                = "10.0.0.0/24"
+					  nexthop_resource_id        = scaleway_instance_private_nic.pnic02.id
+					  nexthop_private_network_id = scaleway_vpc_private_network.pn01.id
+					}
+				`,
+				Check: resource.ComposeTestCheckFunc(
+					isRoutePresent(tt, "scaleway_vpc_route.rt01"),
+					resource.TestCheckResourceAttrPair("scaleway_vpc_route.rt01", "nexthop_private_network_id", "scaleway_vpc_private_network.pn01", "id"),
+					isRouteNexthopResource("scaleway_vpc_route.rt01", "scaleway_instance_private_nic.pnic02"),
+				),
 			},
 		},
 	})
@@ -209,6 +288,32 @@ func isRoutePresent(tt *acctest.TestTools, n string) resource.TestCheckFunc {
 		})
 		if err != nil {
 			return err
+		}
+
+		return nil
+	}
+}
+
+// isRouteNexthopResource checks that the route's nexthop_resource_id matches the ID of the given private NIC
+func isRouteNexthopResource(routeName, privateNICName string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		route, ok := s.RootModule().Resources[routeName]
+		if !ok {
+			return fmt.Errorf("resource not found: %s", routeName)
+		}
+
+		privateNIC, ok := s.RootModule().Resources[privateNICName]
+		if !ok {
+			return fmt.Errorf("resource not found: %s", privateNICName)
+		}
+
+		_, _, privateNICID, err := locality.ParseLocalizedNestedID(privateNIC.Primary.ID)
+		if err != nil {
+			return err
+		}
+
+		if got := route.Primary.Attributes["nexthop_resource_id"]; got != privateNICID {
+			return fmt.Errorf("expected nexthop_resource_id to be %s, got %s", privateNICID, got)
 		}
 
 		return nil

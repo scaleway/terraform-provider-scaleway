@@ -131,6 +131,7 @@ func TestAccDataSourceRoutes_Basic(t *testing.T) {
 					`,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("data.scaleway_vpc_routes.routes_by_vpc_id", "routes.#", "6"),
+					resource.TestCheckResourceAttrWith("data.scaleway_vpc_routes.routes_by_vpc_id", "routes.0.srn", acctest.CheckSRN("vpc", "routes")),
 					resource.TestCheckResourceAttr("data.scaleway_vpc_routes.routes_by_ipv6", "routes.#", "2"),
 					resource.TestCheckResourceAttr("data.scaleway_vpc_routes.routes_by_pn_id", "routes.#", "3"),
 				),

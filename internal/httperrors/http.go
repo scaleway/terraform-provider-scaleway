@@ -81,3 +81,21 @@ func Is409(err error) bool {
 func Is410(err error) bool {
 	return IsStatusCodeError(err, http.StatusGone)
 }
+
+// IsReverseDNSResolveError returns true if err is an invalid argument error on the reverse field,
+// which is returned when the reverse DNS does not resolve to the IP yet
+func IsReverseDNSResolveError(err error) bool {
+	invalidArgError := &scw.InvalidArgumentsError{}
+
+	if !errors.As(err, &invalidArgError) {
+		return false
+	}
+
+	for _, fields := range invalidArgError.Details {
+		if fields.ArgumentName == "reverse" {
+			return true
+		}
+	}
+
+	return false
+}

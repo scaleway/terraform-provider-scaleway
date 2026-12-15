@@ -40,7 +40,7 @@ func FindExact[T any](slice []T, finder func(T) bool, searchName string) (T, err
 // SingularDataSourceFindError returns a standard error message for a singular data source's non-nil resource find error.
 func SingularDataSourceFindError(resourceType string, err error) error {
 	if notFound(err) {
-		if errors.Is(err, &TooManyResultsError{}) {
+		if _, ok := errors.AsType[*TooManyResultsError](err); ok {
 			return fmt.Errorf("multiple %[1]ss matched; use additional constraints to reduce matches to a single %[1]s", resourceType)
 		}
 
@@ -66,12 +66,6 @@ type TooManyResultsError struct {
 
 func (e *TooManyResultsError) Error() string {
 	return fmt.Sprintf("too many results: wanted 1, got %d", e.Count)
-}
-
-func (e *TooManyResultsError) Is(err error) bool {
-	_, ok := err.(*TooManyResultsError)
-
-	return ok
 }
 
 func (e *TooManyResultsError) As(target any) bool {
