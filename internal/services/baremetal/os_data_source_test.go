@@ -24,7 +24,7 @@ func TestAccDataSourceOS_Basic(t *testing.T) {
 				Config: `
 					data "scaleway_baremetal_os" "by_name" {
 						name = "Ubuntu"
-						version = "20.04 LTS (Focal Fossa)"
+						version = "24.04 LTS (Noble Numbat)"
 					}
 					
 					data "scaleway_baremetal_os" "by_id" {
@@ -42,6 +42,9 @@ func TestAccDataSourceOS_Basic(t *testing.T) {
 					resource.TestCheckResourceAttrSet("data.scaleway_baremetal_os.by_id", "name"),
 					resource.TestCheckResourceAttrSet("data.scaleway_baremetal_os.by_id", "version"),
 					resource.TestCheckResourceAttrSet("data.scaleway_baremetal_os.by_id", "os_id"),
+
+					resource.TestCheckResourceAttrWith("data.scaleway_baremetal_os.by_name", "srn", acctest.CheckSRN("elastic-metal", "os")),
+					resource.TestCheckResourceAttrWith("data.scaleway_baremetal_os.by_id", "srn", acctest.CheckSRN("elastic-metal", "os")),
 				),
 			},
 		},

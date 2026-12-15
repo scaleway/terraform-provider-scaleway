@@ -45,6 +45,11 @@ func optionSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "Is false if the option could not be added or removed",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the option",
+		},
 		"zone": zonal.Schema(),
 	}
 }
@@ -96,6 +101,7 @@ func dataSourceOptionRead(ctx context.Context, d *schema.ResourceData, m any) di
 	_ = d.Set("zone", zone)
 	_ = d.Set("name", match.Name)
 	_ = d.Set("manageable", match.Manageable)
+	_ = d.Set("srn", match.Srn)
 
 	return nil
 }
