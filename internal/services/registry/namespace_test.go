@@ -35,6 +35,7 @@ func TestAccNamespace_Basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					isNamespacePresent(tt, "scaleway_registry_namespace.cr01"),
 					resource.TestCheckResourceAttr("scaleway_registry_namespace.cr01", "name", "test-cr-ns-01"),
+					resource.TestCheckResourceAttrWith("scaleway_registry_namespace.cr01", "srn", acctest.CheckSRN("registry", "namespaces")),
 					acctest.CheckResourceAttrUUID("scaleway_registry_namespace.cr01", "id"),
 				),
 			},
@@ -51,6 +52,7 @@ func TestAccNamespace_Basic(t *testing.T) {
 					isNamespacePresent(tt, "scaleway_registry_namespace.cr01"),
 					resource.TestCheckResourceAttr("scaleway_registry_namespace.cr01", "description", "test registry namespace 01"),
 					resource.TestCheckResourceAttr("scaleway_registry_namespace.cr01", "is_public", "true"),
+					resource.TestCheckResourceAttrWith("scaleway_registry_namespace.cr01", "srn", acctest.CheckSRN("registry", "namespaces")),
 					acctest.CheckResourceAttrUUID("scaleway_registry_namespace.cr01", "id"),
 				),
 			},

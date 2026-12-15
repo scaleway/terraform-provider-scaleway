@@ -55,3 +55,4 @@ In addition to all above arguments, the following attributes are exported:
 - `updated_at` - The date and time of the last update to the registry image tag.
 
 - `organization_id` - The organization ID the image tag is associated with.
+- `srn` - The Scaleway Resource Name (SRN) of the registry image tag

@@ -46,6 +46,7 @@ In addition to all arguments above, the following attributes are exported:
 
 - `endpoint` - Endpoint reachable by Docker.
 - `organization_id` - The Organization ID the namespace is associated with.
+- `srn` - The Scaleway Resource Name (SRN) of the namespace
 
 ## Import
 
