@@ -49,6 +49,7 @@ In addition to all arguments above, the following attributes are exported:
     - `zone` - The [zone](../guides/regions_and_zones.md#zones) of the Load Balancer.
     - `name` - The name of the Load Balancer.
     - `type` - The offer type of the Load Balancer.
+    - `srn` - The Scaleway Resource Name (SRN) of the Load Balancer.
     - `instances` - List of underlying Instances.
     - `ips` - List of IPs attached to the Load Balancer.
     - `frontend_count` - Number of frontends the Load Balancer has.

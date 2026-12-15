@@ -350,6 +350,11 @@ If this behaviour is wanted, please set 'reinstall_on_ssh_key_changes' argument 
 			Description:  "Configuration data to pass to cloud-init such as a YAML cloud config data or a user-data script",
 			ValidateFunc: validation.StringLenBetween(0, 127998),
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the server",
+		},
 	}
 }
 
@@ -580,6 +585,7 @@ func ResourceServerRead(ctx context.Context, d *schema.ResourceData, m any) diag
 	_ = d.Set("ipv4", flattenIPv4s(server.IPs))
 	_ = d.Set("ipv6", flattenIPv6s(server.IPs))
 	_ = d.Set("protected", server.Protected)
+	_ = d.Set("srn", server.Srn)
 
 	var cloudInit string
 	if server.UserData != nil {

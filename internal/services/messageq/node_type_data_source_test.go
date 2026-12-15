@@ -28,6 +28,7 @@ data "scaleway_messageq_node_type" "main" {
 					resource.TestCheckResourceAttrSet("data.scaleway_messageq_node_type.main", "vcpus"),
 					resource.TestCheckResourceAttrSet("data.scaleway_messageq_node_type.main", "memory_size_in_gb"),
 					resource.TestCheckResourceAttrSet("data.scaleway_messageq_node_type.main", "stock_status"),
+					resource.TestCheckResourceAttrWith("data.scaleway_messageq_node_type.main", "srn", acctest.CheckSRN("messageq", "node-types")),
 				),
 			},
 		},

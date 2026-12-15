@@ -99,10 +99,5 @@ func DataSourcePlacementGroupRead(ctx context.Context, d *schema.ResourceData, m
 		return diag.FromErr(err)
 	}
 
-	pgV1, err := fetchPlacementGroupV1(ctx, d, m, pg.ID)
-	if err != nil {
-		return diag.FromErr(err)
-	}
-
-	return setPlacementGroupState(d, pg, pgV1)
+	return setPlacementGroupState(d, pg)
 }

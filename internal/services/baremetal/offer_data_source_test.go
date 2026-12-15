@@ -44,6 +44,7 @@ func TestAccDataSourceOffer_Basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					isOfferPresent(tt, "data.scaleway_baremetal_offer.test1"),
 					resource.TestCheckResourceAttr("data.scaleway_baremetal_offer.test1", "name", OfferName),
+					resource.TestCheckResourceAttrWith("data.scaleway_baremetal_offer.test1", "srn", acctest.CheckSRN("elastic-metal", "offers")),
 					isOfferPresent(tt, "data.scaleway_baremetal_offer.test2"),
 					resource.TestCheckResourceAttrPair("data.scaleway_baremetal_offer.test2", "offer_id", "data.scaleway_baremetal_offer.test1", "offer_id"),
 					resource.TestCheckResourceAttr("data.scaleway_baremetal_offer.test2", "name", OfferName),

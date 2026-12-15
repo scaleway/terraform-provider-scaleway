@@ -186,6 +186,11 @@ func policySchema() map[string]*schema.Schema {
 						Description: "Conditions of the policy",
 						Optional:    true,
 					},
+					"deny": {
+						Type:        schema.TypeBool,
+						Optional:    true,
+						Description: "Select whether the rule should remove the permissions instead of granting them",
+					},
 				},
 			},
 		},

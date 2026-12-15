@@ -52,6 +52,7 @@ type userResourceModel struct {
 	Name              types.String `tfsdk:"name"`
 	Password          types.String `tfsdk:"password"`
 	PasswordWo        types.String `tfsdk:"password_wo"`
+	Srn               types.String `tfsdk:"srn"`
 	PasswordWoVersion types.Int64  `tfsdk:"password_wo_version"`
 }
 
@@ -132,6 +133,10 @@ func (r *UserResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 					stringplanmodifier.RequiresReplace(),
 					stringplanmodifier.UseStateForUnknown(),
 				},
+			},
+			"srn": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: "The Scaleway Resource Name (SRN) of the user",
 			},
 		},
 	}
@@ -249,6 +254,7 @@ func (r *UserResource) Create(ctx context.Context, req resource.CreateRequest, r
 		Password:          plan.Password,
 		PasswordWoVersion: plan.PasswordWoVersion,
 		PasswordWo:        types.StringNull(),
+		Srn:               types.StringValue(user.Srn),
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
@@ -359,6 +365,7 @@ func (r *UserResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 		Password:          state.Password,
 		PasswordWoVersion: state.PasswordWoVersion,
 		PasswordWo:        types.StringNull(),
+		Srn:               types.StringValue(user.Srn),
 	}
 
 	if newState.DeploymentID.IsNull() || newState.DeploymentID.IsUnknown() || newState.DeploymentID.ValueString() == "" {
@@ -472,6 +479,7 @@ func (r *UserResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		Password:          plan.Password,
 		PasswordWoVersion: plan.PasswordWoVersion,
 		PasswordWo:        types.StringNull(),
+		Srn:               types.StringValue(listRes.Users[0].Srn),
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &newState)...)

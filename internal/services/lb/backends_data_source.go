@@ -58,6 +58,11 @@ func backendsSchema() map[string]*schema.Schema {
 						Description: "ID of the load balancer the backend is associated with",
 						Type:        schema.TypeString,
 					},
+					"srn": {
+						Computed:    true,
+						Description: "The Scaleway Resource Name (SRN) of the backend.",
+						Type:        schema.TypeString,
+					},
 					"forward_protocol": {
 						Computed:    true,
 						Description: "Protocol to be used by the backend when forwarding traffic to backend servers",
@@ -279,6 +284,7 @@ func DataSourceLbBackendsRead(ctx context.Context, d *schema.ResourceData, m any
 		rawBackend["id"] = zonal.NewID(zone, backend.ID).String()
 		rawBackend["name"] = backend.Name
 		rawBackend["lb_id"] = zonal.NewIDString(zone, backend.LB.ID)
+		rawBackend["srn"] = backend.Srn
 		rawBackend["created_at"] = types.FlattenTime(backend.CreatedAt)
 		rawBackend["update_at"] = types.FlattenTime(backend.UpdatedAt)
 		rawBackend["forward_protocol"] = backend.ForwardProtocol

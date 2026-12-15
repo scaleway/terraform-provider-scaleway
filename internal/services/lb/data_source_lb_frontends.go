@@ -67,6 +67,11 @@ func frontendsSchema() map[string]*schema.Schema {
 						Type:        schema.TypeString,
 						Description: "The load-balancer ID",
 					},
+					"srn": {
+						Computed:    true,
+						Type:        schema.TypeString,
+						Description: "The Scaleway Resource Name (SRN) of the frontend.",
+					},
 					"timeout_client": {
 						Computed:    true,
 						Type:        schema.TypeString,
@@ -141,6 +146,7 @@ func DataSourceLbFrontendsRead(ctx context.Context, d *schema.ResourceData, m an
 		rawFrontend["id"] = zonal.NewIDString(zone, frontend.ID)
 		rawFrontend["name"] = frontend.Name
 		rawFrontend["lb_id"] = zonal.NewIDString(zone, frontend.LB.ID)
+		rawFrontend["srn"] = frontend.Srn
 		rawFrontend["created_at"] = types.FlattenTime(frontend.CreatedAt)
 		rawFrontend["update_at"] = types.FlattenTime(frontend.UpdatedAt)
 		rawFrontend["inbound_port"] = frontend.InboundPort

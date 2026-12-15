@@ -51,5 +51,14 @@ func DataSourceDatabaseRead(ctx context.Context, d *schema.ResourceData, m any) 
 		return diag.FromErr(err)
 	}
 
-	return readDatabaseIntoState(ctx, d, m)
+	diags := readDatabaseIntoState(ctx, d, m)
+	if diags.HasError() {
+		return diags
+	}
+
+	if d.Id() == "" {
+		return diag.Errorf("database %s not found", dbName.(string))
+	}
+
+	return diags
 }

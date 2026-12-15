@@ -44,6 +44,7 @@ data "scaleway_kafka_version" "by_name" {
 - `available_settings` (Attributes List) The cluster configuration settings available for clusters running this version. (see [below for nested schema](#nestedatt--available_settings))
 - `end_of_life_at` (String) The end-of-life date of the version (RFC 3339 format).
 - `id` (String) The ID of the version, in the `{region}/{version}` format.
+- `srn` (String) The Scaleway Resource Name (SRN) of the version
 
 <a id="nestedatt--available_settings"></a>
 ### Nested Schema for `available_settings`

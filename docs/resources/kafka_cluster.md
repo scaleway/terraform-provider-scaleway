@@ -137,6 +137,7 @@ In addition to all arguments above, the following attributes are exported:
 - `status` - The status of the cluster (e.g., "ready", "creating", "configuring").
 - `created_at` - Date and time of cluster creation (RFC 3339 format).
 - `updated_at` - Date and time of cluster last update (RFC 3339 format).
+- `srn` - The Scaleway Resource Name (SRN) of the Kafka cluster.
 
 ### Public Network (Computed)
 

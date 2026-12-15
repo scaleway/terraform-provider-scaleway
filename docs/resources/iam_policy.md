@@ -111,6 +111,22 @@ resource "scaleway_iam_policy" "main" {
 }
 ```
 
+### Create a policy that denies permissions
+
+A policy rule can be set to remove the permissions instead of granting them.
+
+```terraform
+resource "scaleway_iam_policy" "main" {
+  name         = "my deny policy"
+  no_principal = true
+  rule {
+    organization_id      = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+    permission_set_names = ["AllProductsFullAccess"]
+    deny                 = true
+  }
+}
+```
+
 ## Argument Reference
 
 The following arguments are supported:
@@ -135,6 +151,7 @@ The following arguments are supported:
 
     - `permission_set_names` - Names of permission sets bind to the rule.
     - `condition` - (Optional) The condition of the rule.
+    - `deny` - (Optional) Select whether the rule should remove the permissions instead of granting them. Defaults to `false`.
 
   **_TIP:_** You can use the Scaleway CLI to list the permissions details. e.g:
 
