@@ -63,3 +63,5 @@ In addition to all arguments above, the following attributes are exported:
 - `dnssec` - Whether DNSSEC is enabled.
 
 - `ds_record` - DNSSEC DS record configuration.
+
+- `srn` - The Scaleway Resource Name (SRN) of the primary domain.

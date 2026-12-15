@@ -37,6 +37,7 @@ func TestAccDataSourceDomainZone_Basic(t *testing.T) {
 					resource.TestCheckResourceAttr("data.scaleway_domain_zone.test", "subdomain", testDNSZone),
 					resource.TestCheckResourceAttr("data.scaleway_domain_zone.test", "domain", acctest.TestDomain),
 					resource.TestCheckResourceAttr("data.scaleway_domain_zone.test", "status", "active"),
+					resource.TestCheckResourceAttrWith("data.scaleway_domain_zone.test", "srn", acctest.CheckSRN("dns", "zones")),
 					resource.TestCheckResourceAttrPair(
 						"data.scaleway_domain_zone.test", "project_id",
 						"scaleway_domain_zone.main", "project_id",

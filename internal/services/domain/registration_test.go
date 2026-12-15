@@ -93,6 +93,7 @@ func TestAccDomainRegistration_SingleDomainWithUpdate(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_domain_registration.test", "auto_renew", "true"),
 					resource.TestCheckResourceAttr("scaleway_domain_registration.test", "dnssec", "true"),
 					resource.TestCheckResourceAttrSet("scaleway_domain_registration.test", "task_id"),
+					resource.TestCheckResourceAttrWith("scaleway_domain_registration.test", "srn", acctest.CheckSRN("domain", "domains")),
 				),
 			},
 		},
