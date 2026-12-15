@@ -57,6 +57,7 @@ In addition to all arguments above, the following attributes are exported:
 - `created_at` - The date and time the Network was created.
 - `endpoint` - The endpoint to use when interacting with the network.
 - `secret` - The endpoint key to keep secret.
+- `srn` - The Scaleway Resource Name (SRN) of the IoT Network
 
 ## Import
 
