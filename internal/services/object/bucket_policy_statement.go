@@ -525,6 +525,7 @@ func (r *BucketPolicyStatementResource) resolveStatementTarget(
 		}
 	}
 
+	// If "region" is still empty, set the default value
 	if target.Region == "" {
 		region, err := meta.ExtractFrameworkRegion(state.Region, r.meta.ScwClient())
 		if err != nil {
@@ -536,6 +537,13 @@ func (r *BucketPolicyStatementResource) resolveStatementTarget(
 
 	// The statement stored in state is the authoritative source for the Sid.
 	if _, sid, err := parseStatementSid(state.Statement.ValueString()); err == nil {
+		if target.Sid != "" && sid != target.Sid {
+			// If the Sid changed (or the "@<UUID>" was removed by the parse
+			// function), forget the ID-parsed project ID.
+			// Compute it again from the new Sid value if present.
+			target.ProjectID = sidProjectID(sid)
+		}
+
 		target.Sid = sid
 	} else if target.Sid == "" {
 		return bucketPolicyStatementTarget{}, err
@@ -831,6 +839,18 @@ func stringListItems(items []any) ([]string, bool) {
 	return result, true
 }
 
+// sidProjectID returns the project ID carried by a trailing "@<UUID>" suffix of
+// a statement Sid. Returns an empty string if no such suffix is present.
+func sidProjectID(sid string) string {
+	if index := strings.LastIndex(sid, "@"); index >= 0 &&
+		len(sid) > index &&
+		validation.IsUUID(sid[index+1:]) {
+		return sid[index+1:]
+	}
+
+	return ""
+}
+
 // parseBucketPolicyStatementID parses a `{region}/{bucket}/{sid}` identifier.
 // The optional project ID is appended after an `@`, as for other Object Storage resources.
 // A project ID is a UUID; any other `@` suffix is considered part of the Sid.
@@ -839,15 +859,9 @@ func parseBucketPolicyStatementID(id string) (bucketPolicyStatementTarget, error
 		return bucketPolicyStatementTarget{}, errors.New("id is empty")
 	}
 
-	projectID := ""
-
-	if index := strings.LastIndex(id, "@"); index >= 0 {
-		suffix := id[index+1:]
-		if validation.IsUUID(suffix) {
-			projectID = suffix
-			id = id[:index]
-		}
-		// else "@suffix" is part of the statement id
+	projectID := sidProjectID(id)
+	if projectID != "" {
+		id = strings.TrimSuffix(id, "@"+projectID)
 	}
 
 	parts := strings.SplitN(id, "/", 3)

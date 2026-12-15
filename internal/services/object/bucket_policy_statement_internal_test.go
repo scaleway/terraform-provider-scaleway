@@ -219,6 +219,51 @@ func TestBucketPolicyStatementReadFindsSidEndingWithUUID(t *testing.T) {
 			sid, target.Sid,
 		)
 	}
+
+	assert.Equal(t, "11111111-1111-1111-1111-111111111111", target.ProjectID)
+}
+
+func TestBucketPolicyStatementProjectFromStateSid(t *testing.T) {
+	t.Parallel()
+
+	// Check that the state is authoritative on the project ID's value
+	const stateSuffix = "22222222-2222-2222-2222-222222222222"
+	const parsedSuffix = "11111111-1111-1111-1111-111111111111"
+
+	tests := []struct {
+		name     string
+		idSuffix string
+	}{
+		{
+			name:     "state Sid wins over disagreeing ID suffix",
+			idSuffix: parsedSuffix,
+		},
+		{
+			name:     "project recovered when the ID has no suffix",
+			idSuffix: "",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			id := regional.NewIDString(scw.RegionFrPar, "my-bucket") + "/svc"
+			if tt.idSuffix != "" {
+				id += "@" + tt.idSuffix
+			}
+
+			r := &BucketPolicyStatementResource{}
+			target, err := r.resolveStatementTarget(t.Context(), &bucketPolicyStatementResourceModel{
+				ID:        types.StringValue(id),
+				Statement: types.StringValue(fmt.Sprintf(`{"Sid":"svc@%s","Effect":"Allow"}`, stateSuffix)),
+			})
+			require.NoError(t, err)
+
+			assert.Equal(t, "svc@"+stateSuffix, target.Sid)
+			assert.Equal(t, stateSuffix, target.ProjectID)
+		})
+	}
 }
 
 func TestBucketPolicyStatementDeleteRemovesSidEndingWithUUID(t *testing.T) {
@@ -253,6 +298,8 @@ func TestBucketPolicyStatementDeleteRemovesSidEndingWithUUID(t *testing.T) {
 		"statement with Sid %q must be removed by Delete",
 		sid,
 	)
+
+	assert.Equal(t, "11111111-1111-1111-1111-111111111111", target.ProjectID)
 }
 
 func TestBucketPolicyStatementsEquivalentFieldLists(t *testing.T) {
