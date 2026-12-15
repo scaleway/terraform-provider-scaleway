@@ -54,6 +54,7 @@ resource "scaleway_opensearch_user" "main" {
 					resource.TestCheckResourceAttr("scaleway_opensearch_user.main", "name", "app_user"),
 					resource.TestCheckResourceAttrSet("scaleway_opensearch_user.main", "deployment_id"),
 					resource.TestCheckResourceAttrSet("scaleway_opensearch_user.main", "region"),
+					resource.TestCheckResourceAttrWith("scaleway_opensearch_user.main", "srn", acctest.CheckSRN("searchdb", "users")),
 				),
 			},
 			{

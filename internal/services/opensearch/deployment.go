@@ -195,6 +195,11 @@ func deploymentSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "The status of the deployment",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the deployment",
+		},
 		"created_at": {
 			Type:        schema.TypeString,
 			Computed:    true,
@@ -322,6 +327,7 @@ func setDeploymentState(d *schema.ResourceData, deployment *searchdbapi.Deployme
 	setDeploymentNodeCountState(d, deployment)
 	_ = d.Set("node_type", deployment.NodeType)
 	_ = d.Set("status", string(deployment.Status))
+	_ = d.Set("srn", deployment.Srn)
 
 	if deployment.CreatedAt != nil {
 		_ = d.Set("created_at", deployment.CreatedAt.Format(time.RFC3339))
