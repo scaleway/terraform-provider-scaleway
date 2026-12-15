@@ -332,6 +332,7 @@ In addition to all arguments above, the following attributes are exported:
 - `is_snapshot_schedule_enabled` - Whether automatic snapshot scheduling is enabled.
 - `tls_certificate` - The PEM-encoded TLS certificate for the MongoDB® instance, if available.
 - `settings` - Map of engine settings applied to the instance (read-only).
+- `srn` - The Scaleway Resource Name (SRN) of the MongoDB® instance.
 
 ## Import
 

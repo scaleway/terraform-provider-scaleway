@@ -91,6 +91,11 @@ func snapshotSchema() map[string]*schema.Schema {
 			Required:         true,
 			ValidateDiagFunc: verify.IsDate(),
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the MongoDB snapshot",
+		},
 		"region": regional.Schema(),
 	}
 }
@@ -157,6 +162,7 @@ func ResourceSnapshotRead(ctx context.Context, d *schema.ResourceData, m any) di
 	_ = d.Set("node_type", snapshot.NodeType)
 	_ = d.Set("volume_type", snapshot.VolumeType)
 	_ = d.Set("expires_at", types.FlattenTime(snapshot.ExpiresAt))
+	_ = d.Set("srn", snapshot.Srn)
 	_ = d.Set("created_at", types.FlattenTime(snapshot.CreatedAt))
 	_ = d.Set("updated_at", types.FlattenTime(snapshot.UpdatedAt))
 	_ = d.Set("region", snapshot.Region.String())

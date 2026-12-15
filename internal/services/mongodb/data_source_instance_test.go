@@ -51,6 +51,8 @@ func TestAccDataSourceMongoDBInstance_Lookups(t *testing.T) {
 					resource.TestCheckResourceAttr("data.scaleway_mongodb_instance.test_by_name", "version", "7.0"),
 					resource.TestCheckResourceAttr("data.scaleway_mongodb_instance.test_by_name", "node_type", "mgdb-play2-nano"),
 					resource.TestCheckResourceAttr("data.scaleway_mongodb_instance.test_by_name", "node_number", "1"),
+					resource.TestCheckResourceAttrWith("data.scaleway_mongodb_instance.test_by_name", "srn", acctest.CheckSRN("mongodb", "instances")),
+					resource.TestCheckResourceAttrWith("data.scaleway_mongodb_instance.test_by_id", "srn", acctest.CheckSRN("mongodb", "instances")),
 					checkMongoDBDatabasesMatchAPI(tt, "data.scaleway_mongodb_databases.main"),
 				),
 			},
