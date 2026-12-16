@@ -112,6 +112,13 @@ func testAccCheckWebhostingDestroy(tt *acctest.TestTools) resource.TestCheckFunc
 
 				switch {
 				case err == nil:
+					// A hosting engaged in a commitment cannot be deleted before
+					// the commitment ends; the resource only schedules its
+					// deletion. Treat a still-committed hosting as destroyed.
+					if res != nil && res.Commitment != nil {
+						continue
+					}
+
 					if res != nil && res.Status != webhostingSDK.HostingStatusUnknownStatus {
 						return retry.RetryableError(fmt.Errorf("hosting (%s) still exists", rs.Primary.ID))
 					}

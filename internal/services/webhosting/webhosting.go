@@ -2,8 +2,11 @@ package webhosting
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -614,12 +617,43 @@ func (r *WebhostingResource) Delete(
 		HostingID: id,
 	}, scw.WithContext(ctx))
 	if err != nil && !httperrors.Is404(err) {
+		// A hosting engaged in a commitment cannot be deleted before the
+		// commitment period ends. Instead of failing, schedule its deletion at
+		// the end of the commitment and drop it from the state, mirroring the
+		// domain registration resource which disables auto-renew on delete.
+		if isActiveCommitmentError(err) {
+			_, err = r.api.UpdateHosting(&webhosting.HostingAPIUpdateHostingRequest{
+				Region:                       region,
+				HostingID:                    id,
+				DeleteHostingAfterCommitment: scw.BoolPtr(true),
+			}, scw.WithContext(ctx))
+			if err != nil {
+				resp.Diagnostics.AddError("Failed to schedule webhosting deletion after commitment", err.Error())
+
+				return
+			}
+
+			return
+		}
+
 		resp.Diagnostics.AddError("Failed to delete webhosting", err.Error())
 
 		return
 	}
 
 	_, _ = waitForHosting(ctx, r.api, region, id, defaultHostingTimeout)
+}
+
+// isActiveCommitmentError reports whether err is the API error returned when
+// deleting a hosting that is still engaged in a commitment period.
+func isActiveCommitmentError(err error) bool {
+	responseError := &scw.ResponseError{}
+	if !errors.As(err, &responseError) {
+		return false
+	}
+
+	return responseError.StatusCode == http.StatusBadRequest &&
+		strings.Contains(responseError.Message, "commitment")
 }
 
 // flattenWebhosting builds the framework state model from an API Hosting response.
