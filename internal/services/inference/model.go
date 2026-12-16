@@ -163,6 +163,11 @@ func modelSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "Total size, in bytes, of the model files",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the model",
+		},
 		"region": regional.Schema(),
 	}
 }
@@ -246,6 +251,7 @@ func ResourceModelRead(ctx context.Context, d *schema.ResourceData, m any) diag.
 	_ = d.Set("updated_at", types.FlattenTime(model.UpdatedAt))
 	_ = d.Set("has_eula", model.HasEula)
 	_ = d.Set("nodes_support", flattenNodeSupport(model.NodesSupport))
+	_ = d.Set("srn", model.Srn)
 
 	return nil
 }
