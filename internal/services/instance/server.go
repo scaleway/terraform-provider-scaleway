@@ -205,6 +205,15 @@ func serverSchema() map[string]*schema.Schema {
 						Optional:    true,
 						Description: "SBS Volume IOPS, only with volume_type as sbs_volume",
 					},
+					"tags": {
+						Type: schema.TypeList,
+						Elem: &schema.Schema{
+							Type: schema.TypeString,
+						},
+						Optional:    true,
+						Computed:    true,
+						Description: "Tags of the root volume",
+					},
 				},
 			},
 		},
@@ -553,6 +562,11 @@ func ResourceInstanceServerCreate(ctx context.Context, d *schema.ResourceData, m
 	}
 
 	err = renameRootVolumeIfNeeded(d, api, zone, res.Server.Volumes)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	err = updateRootVolumeTagsIfNeeded(ctx, d, api, zone, res.Server.Volumes)
 	if err != nil {
 		return diag.FromErr(err)
 	}
@@ -1216,6 +1230,11 @@ func ResourceInstanceServerUpdate(ctx context.Context, d *schema.ResourceData, m
 		return diag.FromErr(err)
 	}
 
+	err = updateRootVolumeTagsIfNeeded(ctx, d, api, zone, server.Volumes)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
 	return append(warnings, ResourceInstanceServerRead(ctx, d, m)...)
 }
 
@@ -1777,6 +1796,24 @@ func renameRootVolumeIfNeeded(d *schema.ResourceData, api *instancehelpers.Block
 				return err
 			}
 		}
+	}
+
+	return nil
+}
+
+// updateRootVolumeTagsIfNeeded sets the root volume tags, as the API does not accept tags in the volume templates of a server creation.
+func updateRootVolumeTagsIfNeeded(ctx context.Context, d *schema.ResourceData, api *instancehelpers.BlockAndInstanceAPI, zone scw.Zone, volumes map[string]*instanceSDK.VolumeServer) error {
+	if volumes == nil || volumes["0"] == nil || !d.HasChange("root_volume.0.tags") {
+		return nil
+	}
+
+	err := api.UpdateUnknownVolumeTags(&instancehelpers.UpdateUnknownVolumeTagsRequest{
+		Zone:     zone,
+		VolumeID: volumes["0"].ID,
+		Tags:     types.ExpandUpdatedStringsPtr(d.Get("root_volume.0.tags")),
+	}, scw.WithContext(ctx))
+	if err != nil {
+		return fmt.Errorf("failed to update root volume tags: %w", err)
 	}
 
 	return nil
