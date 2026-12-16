@@ -238,20 +238,31 @@ func hasSRNInFrameworkBlocks(blocks reflect.Value) bool {
 }
 
 func TestProviderResourceHasSRNAttribute(t *testing.T) {
-	exceptions := []string{
-		"scaleway_billing_budget",                    // wait for billing api srns
-		"scaleway_billing_budget_alert",              // wait for billing api srns
-		"scaleway_billing_budget_alert_notification", // wait for billing api srns
-		"scaleway_datalab",                           // wait for datalab api srns
-		"scaleway_iam_scim",                          // no srn on SCIM in IAM api
-		"scaleway_iam_scim_token",                    // no srn on SCIM in IAM api
-		"scaleway_mailbox",                           // wait for mailbox api srns
-		"scaleway_mailbox_alias",                     // wait for mailbox api srns
-		"scaleway_mailbox_domain",                    // wait for mailbox api srns
-		"scaleway_mailbox_forwarding",                // wait for mailbox api srns
-		"scaleway_object_bucket_policy",              // wait for object api srns
-		"scaleway_webhosting",
+	// Resources for which the namespace already implements srn, but
+	// srns are specifically not present for these resources in their API:
+	noSrnOnResources := []string{
+		"scaleway_iam_scim",
+		"scaleway_iam_scim_token",
 	}
+
+	// APIs are not yet populating any srns:
+	waitingForAPI := []string{
+		"scaleway_billing_budget",
+		"scaleway_billing_budget_alert",
+		"scaleway_billing_budget_alert_notification",
+		"scaleway_datalab",
+		"scaleway_mailbox",
+		"scaleway_mailbox_alias",
+		"scaleway_mailbox_domain",
+		"scaleway_mailbox_forwarding",
+		"scaleway_object_bucket_policy",
+	}
+
+	inProgress := []string{
+		"scaleway_webhosting", // #4764
+	}
+
+	exceptions := slices.Concat(noSrnOnResources, waitingForAPI, inProgress)
 
 	p := provider.NewFrameworkProvider(nil)()
 	for _, r := range p.Resources(t.Context()) {
@@ -270,26 +281,36 @@ func TestProviderResourceHasSRNAttribute(t *testing.T) {
 }
 
 func TestProviderDataSourceHasSRNAttribute(t *testing.T) {
-	exceptions := []string{
-		"scaleway_billing_budget",                     // wait for billing api srns
-		"scaleway_billing_budget_alert",               // wait for billing api srns
-		"scaleway_billing_budget_alert_notification",  // wait for billing api srns
-		"scaleway_cockpit_grafana_product_dashboard",  // no srn on dashboard in cockpit api
-		"scaleway_cockpit_grafana_product_dashboards", // no srn on dashboard in cockpit api
-		"scaleway_datalab",                            // wait for datalab api srns
-		"scaleway_datalabs",                           // wait for datalab api srns
-		"scaleway_iam_scim",                           // no srn on SCIM in IAM api
-		"scaleway_iam_scim_token",                     // no srn on SCIM in IAM api
-		"scaleway_kafka_version",                      // wait for kafka api srns
-		"scaleway_mailbox",                            // wait for mailbox api srns
-		"scaleway_messageq_certificate_authority",     // no srn on certificate-authority in messageq api
-		"scaleway_object_bucket_policy",               // wait for object api srns
-		"scaleway_rdb_instance_log",                   // wait for RDB api srns
-		"scaleway_rdb_instance_logs",                  // wait for RDB api srns
-		"scaleway_rdb_instance_logs_details",          // wait for RDB api srns
-		"scaleway_webhosting",
-		"scaleway_webhosting_offer", // no srn on offer in webhosting api
+	// Resources for which the namespace already implements srn, but
+	// srns are specifically not present for these resources in their API:
+	noSrnOnResources := []string{
+		"scaleway_cockpit_grafana_product_dashboard",
+		"scaleway_cockpit_grafana_product_dashboards",
+		"scaleway_iam_scim",
+		"scaleway_iam_scim_token",
+		"scaleway_messageq_certificate_authority",
+		"scaleway_webhosting_offer",
 	}
+
+	// APIs are not yet populating any srns:
+	waitingForAPI := []string{
+		"scaleway_billing_budget",
+		"scaleway_billing_budget_alert",
+		"scaleway_billing_budget_alert_notification",
+		"scaleway_datalab",
+		"scaleway_datalabs",
+		"scaleway_mailbox",
+		"scaleway_object_bucket_policy",
+		"scaleway_rdb_instance_log",
+		"scaleway_rdb_instance_logs",
+		"scaleway_rdb_instance_logs_details",
+	}
+
+	inProgress := []string{
+		"scaleway_webhosting", // #4764
+	}
+
+	exceptions := slices.Concat(noSrnOnResources, waitingForAPI, inProgress)
 
 	p := provider.NewFrameworkProvider(nil)()
 	for _, d := range p.DataSources(t.Context()) {
