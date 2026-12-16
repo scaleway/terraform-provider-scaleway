@@ -58,6 +58,7 @@ In addition to all above arguments, the following attributes are exported:
 - `volume_type` - The type of volume attached to the MongoDB® instance.
 - `volume_size_in_gb` - The size of the attached volume, in GB.
 - `public_network` - The details of the public network configuration, if applicable.
+- `srn` - The Scaleway Resource Name (SRN) of the MongoDB® instance.
 
 ## Import
 
