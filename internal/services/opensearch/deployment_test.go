@@ -53,6 +53,7 @@ resource "scaleway_opensearch_deployment" "main" {
 					resource.TestCheckResourceAttr("scaleway_opensearch_deployment.main", "volume.0.type", "sbs_5k"),
 					resource.TestCheckResourceAttr("scaleway_opensearch_deployment.main", "volume.0.size_in_gb", "5"),
 					resource.TestCheckResourceAttr("scaleway_opensearch_deployment.main", "endpoints.#", "1"),
+					resource.TestCheckResourceAttrWith("scaleway_opensearch_deployment.main", "srn", acctest.CheckSRN("searchdb", "deployments")),
 				),
 			},
 			{

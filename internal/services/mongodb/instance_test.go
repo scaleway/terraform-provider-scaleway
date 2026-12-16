@@ -40,6 +40,7 @@ func TestAccMongoDBInstance_VersionUpgrade(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					isMongoDBInstancePresent(tt, "scaleway_mongodb_instance.main"),
 					resource.TestCheckResourceAttr("scaleway_mongodb_instance.main", "version", "7.0"),
+					resource.TestCheckResourceAttrWith("scaleway_mongodb_instance.main", "srn", acctest.CheckSRN("mongodb", "instances")),
 				),
 			},
 			{

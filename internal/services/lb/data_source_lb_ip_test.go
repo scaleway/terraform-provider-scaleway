@@ -39,6 +39,7 @@ func TestAccDataSourceIP_Basic(t *testing.T) {
 					}
 				`,
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_ip.test2", "srn", acctest.CheckSRN("lb", "ips")),
 					isIPPresent(tt, "data.scaleway_lb_ip.test"),
 					resource.TestCheckResourceAttrPair("data.scaleway_lb_ip.test", "ip_address", "scaleway_lb_ip.test", "ip_address"),
 					resource.TestCheckResourceAttrPair("data.scaleway_lb_ip.test2", "ip_address", "scaleway_lb_ip.test", "ip_address"),

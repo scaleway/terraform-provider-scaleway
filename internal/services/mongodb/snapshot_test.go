@@ -20,7 +20,7 @@ func TestAccMongoDBSnapshot_Lifecycle(t *testing.T) {
 	expiresAt := time.Now().AddDate(0, 6, 0).UTC().Format(time.RFC3339)
 	if !*acctest.UpdateCassettes {
 		// Hardcoded value must match expires_at in the cassette request body.
-		expiresAt = "2027-03-10T23:59:59Z"
+		expiresAt = "2027-06-15T15:29:08Z"
 	}
 
 	resource.ParallelTest(t, resource.TestCase{
@@ -47,6 +47,7 @@ func TestAccMongoDBSnapshot_Lifecycle(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("scaleway_mongodb_snapshot.main", "name", "test-snapshot"),
 					resource.TestCheckResourceAttr("scaleway_mongodb_snapshot.main", "expires_at", expiresAt),
+					resource.TestCheckResourceAttrWith("scaleway_mongodb_snapshot.main", "srn", acctest.CheckSRN("mongodb", "snapshots")),
 				),
 			},
 			{

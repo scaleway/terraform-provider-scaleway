@@ -125,6 +125,11 @@ func deploymentSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "The date and time of the last update of the deployment",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the deployment",
+		},
 		"private_endpoint": {
 			Type:         schema.TypeList,
 			Optional:     true,
@@ -321,6 +326,7 @@ func ResourceDeploymentRead(ctx context.Context, d *schema.ResourceData, m any) 
 	_ = d.Set("tags", types.ExpandUpdatedStringsPtr(deployment.Tags))
 	_ = d.Set("created_at", types.FlattenTime(deployment.CreatedAt))
 	_ = d.Set("updated_at", types.FlattenTime(deployment.UpdatedAt))
+	_ = d.Set("srn", deployment.Srn)
 
 	var privateEndpoints []map[string]any
 

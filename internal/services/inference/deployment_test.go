@@ -21,6 +21,10 @@ func TestAccDeployment_Basic(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
 
+	if !IsNodeTypeAvailable(nodeType, tt) {
+		t.Skip("node type is out of stock")
+	}
+
 	resource.ParallelTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,
 		CheckDestroy:             inferencetestfuncs.IsDeploymentDestroyed(tt),
@@ -45,6 +49,7 @@ func TestAccDeployment_Basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDeploymentExists(tt, "scaleway_inference_deployment.main"),
 					resource.TestCheckResourceAttr("scaleway_inference_deployment.main", "name", "test-inference-deployment-basic"),
+					resource.TestCheckResourceAttrWith("scaleway_inference_deployment.main", "srn", acctest.CheckSRN("inference", "deployments")),
 				),
 			},
 		},

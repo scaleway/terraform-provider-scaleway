@@ -4,7 +4,10 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/querycheck"
+	"github.com/hashicorp/terraform-plugin-testing/querycheck/queryfilter"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/acctest"
 	accounttestfuncs "github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account/testfuncs"
 )
@@ -70,6 +73,7 @@ func TestAccListMongoDBInstances_Basic(t *testing.T) {
 				Config: `
 					list "scaleway_mongodb_instance" "by_name" {
 					  provider = scaleway
+					  include_resource = true
 
 					  config {
 					    regions     = ["fr-par"]
@@ -80,6 +84,13 @@ func TestAccListMongoDBInstances_Basic(t *testing.T) {
 				`,
 				QueryResultChecks: []querycheck.QueryResultCheck{
 					querycheck.ExpectLength("list.scaleway_mongodb_instance.by_name", 1),
+					querycheck.ExpectResourceKnownValues(
+						"scaleway_mongodb_instance.by_name",
+						queryfilter.ByDisplayName(knownvalue.StringExact("test-mongodb-list-1")),
+						[]querycheck.KnownValueCheck{
+							{Path: tfjsonpath.New("srn"), KnownValue: knownvalue.StringFunc(acctest.CheckSRN("mongodb", "instances"))},
+						},
+					),
 				},
 			},
 			{

@@ -78,6 +78,11 @@ func ipsSchema() map[string]*schema.Schema {
 						Description: "Reverse DNS associated with this IP address",
 						Type:        schema.TypeString,
 					},
+					"srn": {
+						Computed:    true,
+						Description: "The Scaleway Resource Name (SRN) of the IP.",
+						Type:        schema.TypeString,
+					},
 					"tags": {
 						Computed:    true,
 						Description: "List of tags associated with this IP",
@@ -134,6 +139,7 @@ func DataSourceLbIPsRead(ctx context.Context, d *schema.ResourceData, m any) dia
 		rawIP["ip_address"] = ip.IPAddress
 		rawIP["lb_id"] = types.FlattenStringPtr(ip.LBID)
 		rawIP["reverse"] = ip.Reverse
+		rawIP["srn"] = ip.Srn
 		rawIP["zone"] = string(zone)
 		rawIP["organization_id"] = ip.OrganizationID
 		rawIP["project_id"] = ip.ProjectID

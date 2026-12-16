@@ -7,1030 +7,811 @@ interactions:
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
+        form:
+            order_by:
+                - version_asc
+            page:
+                - "1"
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
         url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/versions?order_by=version_asc&page=1
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 115
-        uncompressed: false
-        body: '{"total_count":1,"versions":[{"beta":false,"disabled":false,"end_of_life":"2027-06-06T00:00:00Z","version":"2.0"}]}'
+        content_length: 198
+        body: '{"versions":[{"version":"2.0", "end_of_life":"2027-06-06T00:00:00Z", "disabled":false, "beta":false, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/versions/2.0"}], "total_count":1}'
         headers:
             Content-Length:
-                - "115"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "198"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:09:28 GMT
+                - Tue, 15 Dec 2026 14:24:39 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - e91ff70f-21f1-4e89-89a0-c280e4ea694c
+                - 4e0a1f7a-9c0f-4842-b976-e5bca506fe01
         status: 200 OK
         code: 200
-        duration: 56.470124ms
+        duration: 177.791058ms
     - id: 1
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
+        form:
+            order_by:
+                - name_asc
+            page:
+                - "1"
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
         url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/node-types?order_by=name_asc&page=1
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 1910
-        uncompressed: false
-        body: '{"node_types":[{"available_volume_types":[{"chunk_size_bytes":5000000000,"description":"Block Storage NVMe with 5K IOPS","max_size_bytes":10000000000000,"min_size_bytes":5000000000,"type":"sbs_5k"}],"beta":true,"description":"Dedicated node type","disabled":false,"instance_range":"DEDICATED","memory_bytes":8000000000,"name":"SEARCHDB-DEDICATED2-2C-8G","stock_status":"available","vcpus":2},{"available_volume_types":[{"chunk_size_bytes":5000000000,"description":"Block Storage NVMe with 5K IOPS","max_size_bytes":10000000000000,"min_size_bytes":5000000000,"type":"sbs_5k"}],"beta":true,"description":"Dedicated node type","disabled":false,"instance_range":"DEDICATED","memory_bytes":16000000000,"name":"SEARCHDB-DEDICATED2-4C-16G","stock_status":"available","vcpus":4},{"available_volume_types":[{"chunk_size_bytes":5000000000,"description":"Block Storage NVMe with 5K IOPS","max_size_bytes":10000000000000,"min_size_bytes":5000000000,"type":"sbs_5k"}],"beta":true,"description":"Dedicated node type","disabled":false,"instance_range":"DEDICATED","memory_bytes":32000000000,"name":"SEARCHDB-DEDICATED2-8C-32G","stock_status":"available","vcpus":8},{"available_volume_types":[{"chunk_size_bytes":5000000000,"description":"Block Storage NVMe with 5K IOPS","max_size_bytes":10000000000000,"min_size_bytes":5000000000,"type":"sbs_5k"}],"beta":true,"description":"A smaller node type","disabled":false,"instance_range":"STANDARD","memory_bytes":8000000000,"name":"SEARCHDB-SHARED-2C-8G","stock_status":"available","vcpus":2},{"available_volume_types":[{"chunk_size_bytes":5000000000,"description":"Block Storage NVMe with 5K IOPS","max_size_bytes":10000000000000,"min_size_bytes":5000000000,"type":"sbs_5k"}],"beta":true,"description":"Shared node type","disabled":false,"instance_range":"STANDARD","memory_bytes":16000000000,"name":"SEARCHDB-SHARED-4C-16G","stock_status":"available","vcpus":4}],"total_count":5}'
+        content_length: 2488
+        body: '{"node_types":[{"name":"SEARCHDB-DEDICATED2-2C-8G", "stock_status":"low_stock", "description":"Dedicated node type", "vcpus":2, "memory_bytes":8000000000, "disabled":false, "beta":true, "instance_range":"DEDICATED", "available_volume_types":[{"type":"sbs_5k", "description":"Block Storage NVMe with 5K IOPS", "min_size_bytes":5000000000, "max_size_bytes":10000000000000, "chunk_size_bytes":5000000000}], "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/node-types/SEARCHDB-DEDICATED2-2C-8G"}, {"name":"SEARCHDB-DEDICATED2-4C-16G", "stock_status":"low_stock", "description":"Dedicated node type", "vcpus":4, "memory_bytes":16000000000, "disabled":false, "beta":true, "instance_range":"DEDICATED", "available_volume_types":[{"type":"sbs_5k", "description":"Block Storage NVMe with 5K IOPS", "min_size_bytes":5000000000, "max_size_bytes":10000000000000, "chunk_size_bytes":5000000000}], "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/node-types/SEARCHDB-DEDICATED2-4C-16G"}, {"name":"SEARCHDB-DEDICATED2-8C-32G", "stock_status":"out_of_stock", "description":"Dedicated node type", "vcpus":8, "memory_bytes":32000000000, "disabled":false, "beta":true, "instance_range":"DEDICATED", "available_volume_types":[{"type":"sbs_5k", "description":"Block Storage NVMe with 5K IOPS", "min_size_bytes":5000000000, "max_size_bytes":10000000000000, "chunk_size_bytes":5000000000}], "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/node-types/SEARCHDB-DEDICATED2-8C-32G"}, {"name":"SEARCHDB-SHARED-2C-8G", "stock_status":"low_stock", "description":"A smaller node type", "vcpus":2, "memory_bytes":8000000000, "disabled":false, "beta":true, "instance_range":"STANDARD", "available_volume_types":[{"type":"sbs_5k", "description":"Block Storage NVMe with 5K IOPS", "min_size_bytes":5000000000, "max_size_bytes":10000000000000, "chunk_size_bytes":5000000000}], "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/node-types/SEARCHDB-SHARED-2C-8G"}, {"name":"SEARCHDB-SHARED-4C-16G", "stock_status":"low_stock", "description":"Shared node type", "vcpus":4, "memory_bytes":16000000000, "disabled":false, "beta":true, "instance_range":"STANDARD", "available_volume_types":[{"type":"sbs_5k", "description":"Block Storage NVMe with 5K IOPS", "min_size_bytes":5000000000, "max_size_bytes":10000000000000, "chunk_size_bytes":5000000000}], "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/node-types/SEARCHDB-SHARED-4C-16G"}], "total_count":5}'
         headers:
             Content-Length:
-                - "1910"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "2488"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:09:28 GMT
+                - Tue, 15 Dec 2026 14:24:39 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - f4cc4da7-f548-4774-8856-bc15b27c5067
+                - cf8048ab-9c8a-46d6-a515-640edb1fbc4c
         status: 200 OK
         code: 200
-        duration: 39.657326ms
+        duration: 49.368764ms
     - id: 2
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 318
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
         body: '{"project_id":"105bdce1-64c0-48ab-899d-868455867ecf","name":"tf-test-opensearch-basic","tags":null,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","user_name":"my_initial_user","password":"ThisIsASecurePassword123!","volume":{"type":"sbs_5k","size_bytes":5000000000},"endpoints":[{"public":{}}],"version":"2.0"}'
-        form: {}
         headers:
             Content-Type:
                 - application/json
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
         url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments
         method: POST
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 730
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"creating","tags":[],"updated_at":null,"version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 976
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"creating", "tags":[], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":null, "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "730"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "976"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:09:29 GMT
+                - Tue, 15 Dec 2026 14:24:40 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "47"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 937f083d-808f-4448-ab8f-8d1dca2c4999
+                - 38307c79-99d1-4a51-a082-f3223085a0a5
         status: 200 OK
         code: 200
-        duration: 580.362717ms
+        duration: 427.203159ms
     - id: 3
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 730
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"creating","tags":[],"updated_at":null,"version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 976
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"creating", "tags":[], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":null, "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "730"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "976"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:09:29 GMT
+                - Tue, 15 Dec 2026 14:24:40 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - da7fe038-a335-4715-9c4b-bdc458e35a07
+                - feb62f08-b13e-4e71-b99b-e2a363f13b2e
         status: 200 OK
         code: 200
-        duration: 165.297778ms
+        duration: 171.965109ms
     - id: 4
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 752
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"ready","tags":[],"updated_at":"2026-07-27T16:29:45.328034Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 998
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"ready", "tags":[], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:07.738165Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "752"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "998"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:05 GMT
+                - Tue, 15 Dec 2026 14:33:14 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - ac854568-8ef9-4941-8507-3c77b8937f08
+                - ede2c2b5-7816-48d0-a79f-10d90fe6354b
         status: 200 OK
         code: 200
-        duration: 145.706894ms
+        duration: 272.213165ms
     - id: 5
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 752
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"ready","tags":[],"updated_at":"2026-07-27T16:29:45.328034Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 998
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"ready", "tags":[], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:07.738165Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "752"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "998"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:05 GMT
+                - Tue, 15 Dec 2026 14:33:15 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - cadb9f0c-ba6b-4567-afc0-a0bb4a6c046a
+                - 34f8a8a4-e7a3-4196-a679-12afd2482134
         status: 200 OK
         code: 200
-        duration: 146.141721ms
+        duration: 189.184722ms
     - id: 6
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 752
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"ready","tags":[],"updated_at":"2026-07-27T16:29:45.328034Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 998
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"ready", "tags":[], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:07.738165Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "752"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "998"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:05 GMT
+                - Tue, 15 Dec 2026 14:33:15 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - c1e6836b-d747-41e7-9260-ce16da8ef318
+                - 5e287cc1-7c3d-4ef2-943d-51d861342316
         status: 200 OK
         code: 200
-        duration: 51.554564ms
+        duration: 426.289938ms
     - id: 7
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 752
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"ready","tags":[],"updated_at":"2026-07-27T16:29:45.328034Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 998
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"ready", "tags":[], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:07.738165Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "752"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "998"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:06 GMT
+                - Tue, 15 Dec 2026 14:33:15 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - c7559300-5431-439d-b208-8e3eb710b5f4
+                - e7b41a0e-be88-4e19-bb8e-941b9fe9166a
         status: 200 OK
         code: 200
-        duration: 151.975619ms
+        duration: 188.68874ms
     - id: 8
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 752
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"ready","tags":[],"updated_at":"2026-07-27T16:29:45.328034Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 998
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"ready", "tags":[], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:07.738165Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "752"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "998"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:06 GMT
+                - Tue, 15 Dec 2026 14:33:16 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "47"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - da1853b9-fecf-4b7b-ba42-9a0f5dbc6ffd
+                - 5db0062e-836d-4554-a76f-06d7e5654e09
         status: 200 OK
         code: 200
-        duration: 136.83644ms
+        duration: 77.105262ms
     - id: 9
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 752
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"ready","tags":[],"updated_at":"2026-07-27T16:29:45.328034Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 998
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"ready", "tags":[], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:07.738165Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "752"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "998"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:06 GMT
+                - Tue, 15 Dec 2026 14:33:16 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "45"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 3cc0def6-1d5b-4770-9364-b3786902f400
+                - d4d1dcba-db16-4133-bb2a-99ef33b44033
         status: 200 OK
         code: 200
-        duration: 149.512394ms
+        duration: 220.027075ms
     - id: 10
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 24
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
         body: '{"tags":["tag1","tag2"]}'
-        form: {}
         headers:
             Content-Type:
                 - application/json
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: PATCH
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 765
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"ready","tags":["tag1","tag2"],"updated_at":"2026-07-27T16:30:06.989191Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 1012
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"ready", "tags":["tag1", "tag2"], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:16.627671Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "765"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "1012"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:07 GMT
+                - Tue, 15 Dec 2026 14:33:16 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "37"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - cae5de84-cb74-44ae-8eea-83ab4b96080b
+                - 40df6fdd-118d-46ba-93c1-34b89e3b1b93
         status: 200 OK
         code: 200
-        duration: 124.468394ms
+        duration: 236.541658ms
     - id: 11
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 765
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"ready","tags":["tag1","tag2"],"updated_at":"2026-07-27T16:30:06.989191Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 1012
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"ready", "tags":["tag1", "tag2"], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:16.627671Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "765"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "1012"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:07 GMT
+                - Tue, 15 Dec 2026 14:33:16 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "46"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 88aeaeda-1b0b-40ec-84b9-5a782cd9803e
+                - 066a4e3b-3f40-4214-a5a4-229e48979866
         status: 200 OK
         code: 200
-        duration: 147.50369ms
+        duration: 154.525934ms
     - id: 12
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 765
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"ready","tags":["tag1","tag2"],"updated_at":"2026-07-27T16:30:06.989191Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 1012
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"ready", "tags":["tag1", "tag2"], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:16.627671Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "765"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "1012"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:07 GMT
+                - Tue, 15 Dec 2026 14:33:17 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 7e7dffd6-1ebd-478c-b921-340f26a15697
+                - ac7934fe-9fae-4546-b08a-8204e5ca9dc3
         status: 200 OK
         code: 200
-        duration: 62.34693ms
+        duration: 195.775383ms
     - id: 13
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 765
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"ready","tags":["tag1","tag2"],"updated_at":"2026-07-27T16:30:06.989191Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 1012
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"ready", "tags":["tag1", "tag2"], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:16.627671Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "765"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "1012"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:07 GMT
+                - Tue, 15 Dec 2026 14:33:17 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 10ee128a-1a18-4728-addd-7a5c5bf83c33
+                - 1d3e223c-f7eb-4460-a97a-89b9df574752
         status: 200 OK
         code: 200
-        duration: 58.24877ms
+        duration: 168.315029ms
     - id: 14
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 765
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"ready","tags":["tag1","tag2"],"updated_at":"2026-07-27T16:30:06.989191Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 1012
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"ready", "tags":["tag1", "tag2"], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:16.627671Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "765"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "1012"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:07 GMT
+                - Tue, 15 Dec 2026 14:33:17 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 9385033b-e2a7-4f2a-865b-ed7a60da07f4
+                - 802ad242-ca96-4805-9c01-9ab1e3792a8e
         status: 200 OK
         code: 200
-        duration: 70.995977ms
+        duration: 76.918047ms
     - id: 15
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 765
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"ready","tags":["tag1","tag2"],"updated_at":"2026-07-27T16:30:06.989191Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 1012
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"ready", "tags":["tag1", "tag2"], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:16.627671Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "765"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "1012"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:07 GMT
+                - Tue, 15 Dec 2026 14:33:17 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 9385033b-e2a7-4f2a-865b-ed7a60da07f4
+                - 802ad242-ca96-4805-9c01-9ab1e3792a8e
         status: 200 OK
         code: 200
-        duration: 70.995977ms
+        duration: 76.918047ms
     - id: 16
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 765
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"ready","tags":["tag1","tag2"],"updated_at":"2026-07-27T16:30:06.989191Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 1012
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"ready", "tags":["tag1", "tag2"], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:16.627671Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "765"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "1012"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:08 GMT
+                - Tue, 15 Dec 2026 14:33:17 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "47"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - a6245550-10ff-4efa-a601-2532a5a24dab
+                - 2c6f6fb7-1f7f-42ee-a2ae-51cc941d29ea
         status: 200 OK
         code: 200
-        duration: 121.973617ms
+        duration: 56.126954ms
     - id: 17
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: DELETE
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 768
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"deleting","tags":["tag1","tag2"],"updated_at":"2026-07-27T16:30:08.296008Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 1015
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"deleting", "tags":["tag1", "tag2"], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:18.001196Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "768"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "1015"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:08 GMT
+                - Tue, 15 Dec 2026 14:33:18 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - 830b0aea-1d39-45c2-9b1c-5321e6e9414f
+                - 80fd8951-bf10-4fc5-b07b-798b220edbbb
         status: 200 OK
         code: 200
-        duration: 209.508226ms
+        duration: 325.202086ms
     - id: 18
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 768
-        uncompressed: false
-        body: '{"created_at":"2026-07-27T16:09:29.432764Z","endpoints":[{"dns_record":"","id":"bb03b2c7-e897-47c5-b921-4d1e124a4644","public":{},"services":[{"name":"dashboard","port":5601,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"},{"name":"api","port":9200,"url":"11715cbb-e067-40d4-b1c7-000acad82476.scbl.fr-par.scw.cloud"}]}],"id":"11715cbb-e067-40d4-b1c7-000acad82476","name":"tf-test-opensearch-basic","node_amount":1,"node_count":1,"node_type":"SEARCHDB-DEDICATED2-2C-8G","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","region":"fr-par","status":"deleting","tags":["tag1","tag2"],"updated_at":"2026-07-27T16:30:08.296008Z","version":"2.0","volume":{"size_bytes":5000000000,"type":"sbs_5k"}}'
+        content_length: 1015
+        body: '{"id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3", "name":"tf-test-opensearch-basic", "organization_id":"105bdce1-64c0-48ab-899d-868455867ecf", "project_id":"105bdce1-64c0-48ab-899d-868455867ecf", "status":"deleting", "tags":["tag1", "tag2"], "node_amount":1, "node_count":1, "node_type":"SEARCHDB-DEDICATED2-2C-8G", "volume":{"type":"sbs_5k", "size_bytes":5000000000}, "endpoints":[{"id":"7c4502cf-50e0-41ab-af5e-c12bd828693b", "dns_record":"", "services":[{"name":"ui-dashboard", "port":5601, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}, {"name":"api-opensearch", "port":9200, "url":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3.scbl.fr-par.scw.cloud"}], "public":{}, "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/endpoints/7c4502cf-50e0-41ab-af5e-c12bd828693b"}], "created_at":"2026-12-15T14:24:39.877412Z", "updated_at":"2026-12-15T14:33:18.001196Z", "version":"2.0", "region":"fr-par", "srn":"srn://searchdb.0x55.fr/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3"}'
         headers:
             Content-Length:
-                - "768"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
+                - "1015"
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:08 GMT
+                - Tue, 15 Dec 2026 14:33:18 GMT
             Server:
                 - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - a123b2a6-0b32-4835-8757-089458596716
+                - 4420ac67-ccd9-4860-a74e-1afa86c5d0f1
         status: 200 OK
         code: 200
-        duration: 47.207757ms
+        duration: 67.3735ms
     - id: 19
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
         content_length: 131
-        uncompressed: false
-        body: '{"message":"resource is not found","resource":"deployment","resource_id":"11715cbb-e067-40d4-b1c7-000acad82476","type":"not_found"}'
+        body: '{"message":"resource is not found","resource":"deployment","resource_id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3","type":"not_found"}'
         headers:
             Content-Length:
                 - "131"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:38 GMT
+                - Tue, 15 Dec 2026 14:34:18 GMT
             Server:
-                - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+                - Scaleway API Gateway (fr-par-2;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - e1db6a63-16b6-4205-abb4-7bd152e3c46b
+                - 1aaa2e61-b29c-4faf-8fad-8c455ea34262
         status: 404 Not Found
         code: 404
-        duration: 58.819412ms
+        duration: 124.820808ms
     - id: 20
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         content_length: 0
-        transfer_encoding: []
-        trailer: {}
         host: api.scaleway.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
         headers:
             User-Agent:
-                - scaleway-sdk-go/v1.0.0-beta.7+dev (go1.26.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
-        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/11715cbb-e067-40d4-b1c7-000acad82476
+                - scaleway-sdk-go/v1.42.1-0.20261211092538-1011331e95a7 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/searchdb/v1alpha1/regions/fr-par/deployments/4d4468b1-d07f-48f3-9ea6-6c545139d4a3
         method: GET
       response:
         proto: HTTP/2.0
         proto_major: 2
         proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
         content_length: 131
-        uncompressed: false
-        body: '{"message":"resource is not found","resource":"deployment","resource_id":"11715cbb-e067-40d4-b1c7-000acad82476","type":"not_found"}'
+        body: '{"message":"resource is not found","resource":"deployment","resource_id":"4d4468b1-d07f-48f3-9ea6-6c545139d4a3","type":"not_found"}'
         headers:
             Content-Length:
                 - "131"
-            Content-Security-Policy:
-                - default-src 'none'; frame-ancestors 'none'
             Content-Type:
                 - application/json
             Date:
-                - Mon, 27 Jul 2026 16:30:38 GMT
+                - Tue, 15 Dec 2026 14:34:18 GMT
             Server:
-                - Scaleway API Gateway (fr-par-2;edge02)
-            Strict-Transport-Security:
-                - max-age=63072000
-            X-Content-Type-Options:
-                - nosniff
-            X-Frame-Options:
-                - DENY
+                - Scaleway API Gateway (fr-par-2;edge03)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
             X-Request-Id:
-                - f4dc3444-d49a-4331-bad6-752bb06d6cb2
+                - 38a45ce5-6396-4475-8b90-2e6c018d6026
         status: 404 Not Found
         code: 404
-        duration: 32.873258ms
+        duration: 46.442257ms

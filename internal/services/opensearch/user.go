@@ -85,6 +85,11 @@ func userSchema() map[string]*schema.Schema {
 			RequiredWith: []string{"password_wo"},
 		},
 		"region": regional.Schema(),
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the user",
+		},
 	}
 }
 
@@ -207,6 +212,7 @@ func ResourceUserRead(ctx context.Context, d *schema.ResourceData, m any) diag.D
 	_ = d.Set("deployment_id", regional.NewIDString(region, deploymentID))
 	_ = d.Set("name", found.Username)
 	_ = d.Set("region", string(region))
+	_ = d.Set("srn", found.Srn)
 
 	if err := identity.SetMultiPartIdentity(d, map[string]string{
 		"region":        region.String(),
