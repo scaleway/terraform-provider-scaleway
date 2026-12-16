@@ -36,7 +36,9 @@ func TestAccFlexibleIPMACAddress_Basic(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_flexible_ip_mac_address.main", "type", "kvm"),
 					resource.TestCheckResourceAttrSet("scaleway_flexible_ip_mac_address.main", "address"),
 					resource.TestCheckResourceAttrSet("scaleway_flexible_ip_mac_address.main", "created_at"),
-					resource.TestCheckResourceAttrSet("scaleway_flexible_ip_mac_address.main", "updated_at")),
+					resource.TestCheckResourceAttrSet("scaleway_flexible_ip_mac_address.main", "updated_at"),
+					resource.TestCheckResourceAttrWith("scaleway_flexible_ip_mac_address.main", "srn", acctest.CheckSRN("flexible-ip", "flexible-ips")),
+				),
 			},
 			{
 				ResourceName:      "scaleway_flexible_ip_mac_address.main",

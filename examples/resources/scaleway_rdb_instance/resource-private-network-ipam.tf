@@ -9,5 +9,5 @@ resource "scaleway_rdb_instance" "main" {
     pn_id       = scaleway_vpc_private_network.pn.id
     enable_ipam = true
   }
-  load_balancer {}
+  public_exposition = true
 }

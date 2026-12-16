@@ -132,6 +132,11 @@ func flexibleIpsSchema() map[string]*schema.Schema {
 						Description: "Date on which the flexible IP was last updated (RFC 3339 format)",
 						Type:        schema.TypeString,
 					},
+					"srn": {
+						Computed:    true,
+						Description: "The Scaleway Resource Name (SRN) of the flexible IP",
+						Type:        schema.TypeString,
+					},
 					"zone":            zonal.ComputedSchema(),
 					"organization_id": account.OrganizationIDSchema(),
 					"project_id":      account.ProjectIDSchema(),
@@ -188,6 +193,7 @@ func DataSourceFlexibleIPsRead(ctx context.Context, d *schema.ResourceData, m an
 		}
 
 		rawFip["reverse"] = fip.Reverse
+		rawFip["srn"] = fip.Srn
 		rawFip["zone"] = string(zone)
 
 		fips = append(fips, rawFip)

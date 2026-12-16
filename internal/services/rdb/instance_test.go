@@ -59,8 +59,6 @@ func TestAccInstance_Basic(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.main", "tags.0", "terraform-test"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.main", "tags.1", "scaleway_rdb_instance"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.main", "tags.2", "minimal"),
-					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "endpoint_ip"),   // Deprecated attribute, might be deleted later
-					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "endpoint_port"), // Deprecated attribute, might be deleted later
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "certificate"),
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "load_balancer.0.ip"),
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "load_balancer.0.endpoint_id"),
@@ -93,13 +91,38 @@ func TestAccInstance_Basic(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.main", "user_name", "my_initial_user"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.main", "password", "thiZ_is_v&ry_s3cret"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.main", "tags.0", "terraform-change-tag"),
-					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "endpoint_ip"),   // Deprecated attribute, might be deleted later
-					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "endpoint_port"), // Deprecated attribute, might be deleted later
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "certificate"),
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "load_balancer.0.ip"),
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "load_balancer.0.endpoint_id"),
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "load_balancer.0.port"),
 				),
+			},
+		},
+	})
+}
+
+func TestAccInstance_PublicExpositionFalseWithoutPrivateNetwork(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: `
+					resource scaleway_rdb_instance main {
+						name              = "test-rdb-public-exposition-no-pn"
+						node_type         = "db-dev-s"
+						engine            = "PostgreSQL-16"
+						is_ha_cluster     = false
+						disable_backup    = true
+						user_name         = "my_initial_user"
+						password          = "thiZ_is_v&ry_s3cret"
+						public_exposition = false
+					}
+				`,
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`public_exposition cannot be set to false without a private_network block`),
 			},
 		},
 	})
@@ -129,13 +152,12 @@ func TestAccInstance_Clone(t *testing.T) {
 					}
 
 					resource "scaleway_rdb_instance" "clone" {
-						name           = "test-rdb-clone"
-						node_type      = "db-dev-m"
-						clone_from     = scaleway_rdb_instance.source.id
-						disable_backup = true
-						tags           = ["terraform-test", "rdb-clone"]
-
-						load_balancer {}
+						name              = "test-rdb-clone"
+						node_type         = "db-dev-m"
+						clone_from        = scaleway_rdb_instance.source.id
+						disable_backup    = true
+						tags              = ["terraform-test", "rdb-clone"]
+						public_exposition = true
 					}
 				`, latestEngineVersion),
 				Check: resource.ComposeTestCheckFunc(
@@ -150,6 +172,7 @@ func TestAccInstance_Clone(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.clone", "load_balancer.#", "1"),
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.clone", "load_balancer.0.endpoint_id"),
 					acctest.CheckResourceAttrUUID("scaleway_rdb_instance.clone", "id"),
+					resource.TestCheckResourceAttr("scaleway_rdb_instance.clone", "public_exposition", "true"),
 				),
 			},
 		},
@@ -1123,8 +1146,6 @@ func TestAccInstance_Endpoints(t *testing.T) {
 					resource.TestCheckResourceAttrPair("scaleway_rdb_instance.test_endpoints", "private_network.0.pn_id", "scaleway_vpc_private_network.test_endpoints", "id"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.test_endpoints", "private_network.0.enable_ipam", "true"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.test_endpoints", "load_balancer.#", "0"),
-					resource.TestCheckResourceAttr("scaleway_rdb_instance.test_endpoints", "endpoint_ip", ""),    // Deprecated attribute, might be deleted later
-					resource.TestCheckResourceAttr("scaleway_rdb_instance.test_endpoints", "endpoint_port", "0"), // Deprecated attribute, might be deleted later
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.test_endpoints", "private_ip.0.id"),
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.test_endpoints", "private_ip.0.address"),
 				),
@@ -1148,7 +1169,7 @@ func TestAccInstance_Endpoints(t *testing.T) {
 							pn_id = scaleway_vpc_private_network.test_endpoints.id
 							enable_ipam = true
 						}
-						load_balancer {}
+						public_exposition = true
 					}
 				`, latestEngineVersion),
 				Check: resource.ComposeTestCheckFunc(
@@ -1162,8 +1183,7 @@ func TestAccInstance_Endpoints(t *testing.T) {
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.test_endpoints", "load_balancer.0.endpoint_id"),
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.test_endpoints", "load_balancer.0.ip"),
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.test_endpoints", "load_balancer.0.port"),
-					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.test_endpoints", "endpoint_ip"),   // Deprecated attribute, might be deleted later
-					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.test_endpoints", "endpoint_port"), // Deprecated attribute, might be deleted later
+					resource.TestCheckResourceAttr("scaleway_rdb_instance.test_endpoints", "public_exposition", "true"),
 				),
 			},
 			{
@@ -1186,10 +1206,7 @@ func TestAccInstance_Endpoints(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					isInstancePresent(tt, "scaleway_rdb_instance.test_endpoints"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.test_endpoints", "load_balancer.#", "1"),
-					resource.TestCheckResourceAttr("scaleway_rdb_instance.test_endpoints", "private_network.#", "0"),
-					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.test_endpoints", "endpoint_ip"),   // Deprecated attribute, might be deleted later
-					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.test_endpoints", "endpoint_port"), // Deprecated attribute, might be deleted later
-				),
+					resource.TestCheckResourceAttr("scaleway_rdb_instance.test_endpoints", "private_network.#", "0")),
 			},
 		},
 	})
@@ -1576,8 +1593,6 @@ func TestAccInstance_FromSnapshotWithPrivateNetwork(t *testing.T) {
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.from_snapshot", "private_network.0.pn_id"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.from_snapshot", "private_network.0.enable_ipam", "true"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.from_snapshot", "load_balancer.#", "0"),
-					resource.TestCheckResourceAttr("scaleway_rdb_instance.from_snapshot", "endpoint_ip", ""),
-					resource.TestCheckResourceAttr("scaleway_rdb_instance.from_snapshot", "endpoint_port", "0"),
 					rdbchecks.HasNoPublicEndpoint(tt, "scaleway_rdb_instance.from_snapshot"),
 				),
 			},
@@ -1625,7 +1640,7 @@ func TestAccInstance_FromSnapshotWithLoadBalancer(t *testing.T) {
 						volume_type    = "sbs_5k"
 						tags           = ["terraform-test", "restored_instance"]
 
-						load_balancer {}
+						public_exposition = true
 
 						depends_on = [scaleway_rdb_snapshot.test]
 					}
@@ -1636,6 +1651,7 @@ func TestAccInstance_FromSnapshotWithLoadBalancer(t *testing.T) {
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.from_snapshot", "load_balancer.0.endpoint_id"),
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.from_snapshot", "load_balancer.0.ip"),
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.from_snapshot", "load_balancer.0.port"),
+					resource.TestCheckResourceAttr("scaleway_rdb_instance.from_snapshot", "public_exposition", "true"),
 				),
 			},
 		},
@@ -1706,13 +1722,14 @@ func TestAccInstance_FromSnapshotWithPrivateNetworkAndLoadBalancer(t *testing.T)
 							enable_ipam = true
 						}
 
-						load_balancer {}
+						public_exposition = true
 
 						depends_on = [scaleway_rdb_snapshot.test]
 					}
 				`, latestEngineVersion),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.from_snapshot", "name", "test-instance-from-snapshot-pn-lb"),
+					resource.TestCheckResourceAttr("scaleway_rdb_instance.from_snapshot", "public_exposition", "true"),
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.from_snapshot", "private_network.0.pn_id"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.from_snapshot", "private_network.0.enable_ipam", "true"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.from_snapshot", "load_balancer.#", "1"),
@@ -1904,7 +1921,7 @@ func TestAccInstance_EndpointErrorHandling(t *testing.T) {
 							enable_ipam = true
 						}
 						
-						load_balancer {}
+						public_exposition = true
 					}
 				`, latestEngineVersion),
 				Check: resource.ComposeTestCheckFunc(
@@ -1912,6 +1929,7 @@ func TestAccInstance_EndpointErrorHandling(t *testing.T) {
 					isInstancePresent(tt, "scaleway_rdb_instance.main"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.main", "private_network.#", "1"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.main", "load_balancer.#", "1"),
+					resource.TestCheckResourceAttr("scaleway_rdb_instance.main", "public_exposition", "true"),
 				),
 			},
 		},
@@ -2440,8 +2458,6 @@ func TestAccInstance_PasswordWO(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.main", "disable_backup", "true"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.main", "user_name", "my_initial_user"),
 					resource.TestCheckResourceAttr("scaleway_rdb_instance.main", "password_wo_version", "1"),
-					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "endpoint_ip"),
-					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "endpoint_port"),
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "certificate"),
 					resource.TestCheckResourceAttrSet("scaleway_rdb_instance.main", "load_balancer.0.ip"),
 					// password_wo should not be set in state

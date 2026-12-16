@@ -36,6 +36,14 @@ func TestAccCassettes_IsCompressed(t *testing.T) {
 }
 
 func TestAccCassettes_Compress(t *testing.T) {
+	// This test rewrites every cassette in place. Running it in replay mode races with
+	// the other packages' tests reading those cassettes concurrently (the write is not
+	// atomic), which makes them fail with "requested interaction not found".
+	// TestAccCassettes_IsCompressed already checks compression without writing.
+	if !*acctest.UpdateCassettes {
+		t.Skip("Skipping cassette compression: only runs when recording cassettes")
+	}
+
 	paths, err := getTestFiles(false)
 	require.NoError(t, err)
 

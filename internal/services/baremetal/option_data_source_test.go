@@ -42,6 +42,9 @@ func TestAccDataSourceOption_Basic(t *testing.T) {
 					resource.TestCheckResourceAttrSet("data.scaleway_baremetal_option.by_id", "name"),
 					resource.TestCheckResourceAttrSet("data.scaleway_baremetal_option.by_id", "option_id"),
 					resource.TestCheckResourceAttr("data.scaleway_baremetal_option.by_id", "manageable", "true"),
+
+					resource.TestCheckResourceAttrWith("data.scaleway_baremetal_option.by_name", "srn", acctest.CheckSRN("elastic-metal", "options")),
+					resource.TestCheckResourceAttrWith("data.scaleway_baremetal_option.by_id", "srn", acctest.CheckSRN("elastic-metal", "options")),
 				),
 			},
 		},

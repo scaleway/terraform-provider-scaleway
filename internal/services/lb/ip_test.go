@@ -16,6 +16,8 @@ func TestAccIP_Basic(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
 
+	testDNSZone := "tf-reverse-lb." + acctest.TestDomain
+
 	resource.ParallelTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,
 		CheckDestroy:             lbchecks.IsIPDestroyed(tt),
@@ -35,10 +37,19 @@ func TestAccIP_Basic(t *testing.T) {
 				),
 			},
 			{
-				Config: `
+				Config: fmt.Sprintf(`
 					resource scaleway_lb_ip ip01 {
 					}
-				`,
+
+					resource "scaleway_domain_record" "tf_A" {
+						dns_zone = %[1]q
+						name     = ""
+						type     = "A"
+						data     = scaleway_lb_ip.ip01.ip_address
+						ttl      = 3600
+						priority = 1
+					}
+				`, testDNSZone),
 				Check: resource.ComposeTestCheckFunc(
 					isIPPresent(tt, "scaleway_lb_ip.ip01"),
 					acctest.CheckResourceAttrIPv4("scaleway_lb_ip.ip01", "ip_address"),
@@ -47,21 +58,39 @@ func TestAccIP_Basic(t *testing.T) {
 				),
 			},
 			{
-				Config: `
+				Config: fmt.Sprintf(`
 					resource scaleway_lb_ip ip01 {
-						reverse = "myreverse.com"
+						reverse = %[1]q
 					}
-				`,
+
+					resource "scaleway_domain_record" "tf_A" {
+						dns_zone = %[1]q
+						name     = ""
+						type     = "A"
+						data     = scaleway_lb_ip.ip01.ip_address
+						ttl      = 3600
+						priority = 1
+					}
+				`, testDNSZone),
 				Check: resource.ComposeTestCheckFunc(
 					isIPPresent(tt, "scaleway_lb_ip.ip01"),
 					acctest.CheckResourceAttrIPv4("scaleway_lb_ip.ip01", "ip_address"),
-					resource.TestCheckResourceAttr("scaleway_lb_ip.ip01", "reverse", "myreverse.com"),
+					resource.TestCheckResourceAttr("scaleway_lb_ip.ip01", "reverse", testDNSZone),
 				),
 			},
 			{
-				Config: `
+				Config: fmt.Sprintf(`
 					resource scaleway_lb_ip ip01 {
-						reverse = "myreverse.com"
+						reverse = %[1]q
+					}
+
+					resource "scaleway_domain_record" "tf_A" {
+						dns_zone = %[1]q
+						name     = ""
+						type     = "A"
+						data     = scaleway_lb_ip.ip01.ip_address
+						ttl      = 3600
+						priority = 1
 					}
 
 					resource scaleway_lb main {
@@ -69,7 +98,7 @@ func TestAccIP_Basic(t *testing.T) {
 						name = "test-lb-with-release-ip"
 						type = "LB-S"
 					}
-				`,
+				`, testDNSZone),
 				Check: resource.ComposeTestCheckFunc(
 					isLbPresent(tt, "scaleway_lb.main"),
 					isIPPresent(tt, "scaleway_lb_ip.ip01"),

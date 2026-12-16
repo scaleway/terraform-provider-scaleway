@@ -23,5 +23,5 @@ resource "scaleway_rdb_instance" "clone" {
   # disable_backup = true
 
   # Keep the public endpoint provisioned by CloneInstance
-  load_balancer {}
+  public_exposition = true
 }

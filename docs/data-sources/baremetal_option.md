@@ -38,3 +38,4 @@ In addition to all above arguments, the following attributes are exported:
 
 - `name` - The name of the option.
 - `manageable` - Is false if the option could not be added or removed.
+- `srn` - The Scaleway Resource Name (SRN) of the option.

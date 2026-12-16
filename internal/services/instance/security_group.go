@@ -483,7 +483,7 @@ func securityGroupRuleSchema() *schema.Resource {
 				Type:         schema.TypeInt,
 				Optional:     true,
 				Description:  "Position of the rule. Start at 1 (Rule with the highest priority)",
-				ValidateFunc: validation.IntBetween(1, math.MaxUint32),
+				ValidateFunc: validation.IntBetween(1, min(math.MaxInt, math.MaxUint32)),
 			},
 			"ip": {
 				Type:         schema.TypeString,
