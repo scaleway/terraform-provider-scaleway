@@ -101,7 +101,7 @@ func TestParseBucketPolicyStatementID(t *testing.T) {
 func TestPolicyDocumentAddAndRemoveStatement(t *testing.T) {
 	t.Parallel()
 
-	statement, sid, err := parseStatementSid(`{"Sid":"app1_ro","Effect":"Allow"}`)
+	statement, sid, err := parseStatementAndSid(`{"Sid":"app1_ro","Effect":"Allow"}`)
 	require.NoError(t, err)
 	assert.Equal(t, "app1_ro", sid)
 
@@ -133,7 +133,7 @@ func TestPolicyDocumentPreservesExistingFields(t *testing.T) {
 	}`)
 	require.NoError(t, err)
 
-	statement, _, err := parseStatementSid(`{"Sid":"app2_rw","Effect":"Allow"}`)
+	statement, _, err := parseStatementAndSid(`{"Sid":"app2_rw","Effect":"Allow"}`)
 	require.NoError(t, err)
 
 	doc.Statements = append(doc.Statements, statement)
@@ -227,8 +227,10 @@ func TestBucketPolicyStatementProjectFromStateSid(t *testing.T) {
 	t.Parallel()
 
 	// Check that the state is authoritative on the project ID's value
-	const stateSuffix = "22222222-2222-2222-2222-222222222222"
-	const parsedSuffix = "11111111-1111-1111-1111-111111111111"
+	const (
+		stateSuffix  = "22222222-2222-2222-2222-222222222222"
+		parsedSuffix = "11111111-1111-1111-1111-111111111111"
+	)
 
 	tests := []struct {
 		name     string

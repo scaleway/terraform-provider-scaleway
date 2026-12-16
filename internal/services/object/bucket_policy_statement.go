@@ -119,9 +119,8 @@ func (r *BucketPolicyStatementResource) Schema(
 				},
 			},
 			"statement": schema.StringAttribute{
-				Required: true,
-				Description: "The policy statement document. This is a JSON formatted string. It must contain a unique `Sid`. " +
-					"If an Sid ends with `@<UUID>, this suffix will be trimmed and the UUID will be parsed as a project ID.`",
+				Required:    true,
+				Description: "The policy statement document. This is a JSON formatted string. It must contain a unique `Sid`.",
 				PlanModifiers: []planmodifier.String{
 					bucketPolicyStatementEquivalentPlanModifier{},
 				},
@@ -185,7 +184,7 @@ func (r *BucketPolicyStatementResource) Update(
 		return
 	}
 
-	_, oldSid, err := parseStatementSid(state.Statement.ValueString())
+	_, oldSid, err := parseStatementAndSid(state.Statement.ValueString())
 	if err != nil {
 		resp.Diagnostics.AddError("Failed to resolve statement ID", err.Error())
 
@@ -328,7 +327,7 @@ func (r *BucketPolicyStatementResource) Read(
 		return
 	}
 
-	// update statement in state if statement was changed on remote side
+	// Update statement in state if statement was changed on remote side
 	if !bucketPolicyStatementsEquivalent(state.Statement.ValueString(), statementJSON) {
 		state.Statement = types.StringValue(statementJSON)
 	}
@@ -386,7 +385,7 @@ func (r *BucketPolicyStatementResource) putStatement(
 		return bucketPolicyStatementResourceModel{}, diags
 	}
 
-	statement, sid, err := parseStatementSid(plan.Statement.ValueString())
+	statement, sid, err := parseStatementAndSid(plan.Statement.ValueString())
 	if err != nil {
 		diags.AddError("Invalid statement", err.Error())
 
@@ -421,16 +420,22 @@ func (r *BucketPolicyStatementResource) putStatement(
 		doc = newBucketPolicyDocument(bucket)
 	}
 
+	// If this is an update, remove the old statement before adding the new one
 	if oldSid != "" {
 		doc.removeStatement(oldSid)
 	}
 
+	// Check if a statement already uses the new Sid
 	if existing, found := doc.findStatement(sid); found {
-		// Creation is idempotent: the same statement may already exist after a
-		// partially applied run, or because it was created out of band.
+		// If this is a Create and the statement is the same, no-op
 		if oldSid == "" && existingStatementMatches(existing, statementJSON) {
 			return r.statementState(ctx, s3Client, plan, region, bucket, sid, statementJSON)
 		}
+
+		// Else, two cases:
+		// - Create, and the statement's Sid already exists but is not equivalent
+		// - Update, and the updated Sid for the currently handled statement is already taken
+		// In both cases, we cannot proceed.
 
 		importID := regional.NewIDString(region, bucket) + "/" + sid
 
@@ -536,11 +541,11 @@ func (r *BucketPolicyStatementResource) resolveStatementTarget(
 	}
 
 	// The statement stored in state is the authoritative source for the Sid.
-	if _, sid, err := parseStatementSid(state.Statement.ValueString()); err == nil {
+	if _, sid, err := parseStatementAndSid(state.Statement.ValueString()); err == nil {
 		if target.Sid != "" && sid != target.Sid {
 			// If the Sid changed (or the "@<UUID>" was removed by the parse
-			// function), forget the ID-parsed project ID.
-			// Compute it again from the new Sid value if present.
+			// function), forget the ID-parsed project ID and read it from
+			// the full statement.
 			target.ProjectID = sidProjectID(sid)
 		}
 
@@ -720,7 +725,7 @@ func putBucketPolicyDocument(
 	return err
 }
 
-func parseStatementSid(statementJSON string) (map[string]any, string, error) {
+func parseStatementAndSid(statementJSON string) (map[string]any, string, error) {
 	if strings.TrimSpace(statementJSON) == "" {
 		return nil, "", errors.New("statement is empty")
 	}
@@ -730,12 +735,7 @@ func parseStatementSid(statementJSON string) (map[string]any, string, error) {
 		return nil, "", fmt.Errorf("statement is not valid JSON: %w", err)
 	}
 
-	sid := statementSid(statement)
-	if strings.TrimSpace(sid) == "" {
-		return nil, "", errors.New("statement must contain a non-empty Sid")
-	}
-
-	return statement, sid, nil
+	return statement, statementSid(statement), nil
 }
 
 func statementSid(statement map[string]any) string {
@@ -854,6 +854,7 @@ func sidProjectID(sid string) string {
 // parseBucketPolicyStatementID parses a `{region}/{bucket}/{sid}` identifier.
 // The optional project ID is appended after an `@`, as for other Object Storage resources.
 // A project ID is a UUID; any other `@` suffix is considered part of the Sid.
+// If another reference to the Sid value is available, use it instead.
 func parseBucketPolicyStatementID(id string) (bucketPolicyStatementTarget, error) {
 	if strings.TrimSpace(id) == "" {
 		return bucketPolicyStatementTarget{}, errors.New("id is empty")
@@ -861,21 +862,24 @@ func parseBucketPolicyStatementID(id string) (bucketPolicyStatementTarget, error
 
 	projectID := sidProjectID(id)
 	if projectID != "" {
+		// Here, we systematically remove the @UUID suffix even in case it is part of
+		// the Sid. The correct Sid is resolved again from the statement content later,
+		// see "resolveStatementTarget".
 		id = strings.TrimSuffix(id, "@"+projectID)
 	}
 
 	parts := strings.SplitN(id, "/", 3)
 	if len(parts) != 3 {
-		return bucketPolicyStatementTarget{}, fmt.Errorf("invalid bucket policy statement ID %q, expected {region}/{bucket}/{sid}", id)
+		return bucketPolicyStatementTarget{}, fmt.Errorf("invalid bucket policy statement ID '%q', expected {region}/{bucket}/{sid}", id)
 	}
 
 	region, err := scw.ParseRegion(parts[0])
 	if err != nil {
-		return bucketPolicyStatementTarget{}, err
+		return bucketPolicyStatementTarget{}, fmt.Errorf("could not parse region in bucket policy statement ID '%q': %w", id, err)
 	}
 
 	if parts[1] == "" || parts[2] == "" {
-		return bucketPolicyStatementTarget{}, fmt.Errorf("invalid bucket policy statement ID %q, expected {region}/{bucket}/{sid}", id)
+		return bucketPolicyStatementTarget{}, fmt.Errorf("invalid bucket policy statement ID '%q', expected {region}/{bucket}/{sid}", id)
 	}
 
 	return bucketPolicyStatementTarget{
