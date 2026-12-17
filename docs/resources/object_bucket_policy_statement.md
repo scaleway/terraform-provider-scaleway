@@ -111,6 +111,13 @@ back. Operations on the same bucket are serialized within a single provider proc
 Concurrent applies from distinct Terraform states can temporarily overwrite each other's
 statements; applying the missing statement again converges to the expected policy.
 
+-> **Note:** If the bucket policy already contains a statement with the same `Sid` and
+equivalent content, the resource adopts the existing statement instead of writing a new one
+and reports a warning. `Sid` values must be unique across all
+`scaleway_object_bucket_policy_statement` resources attached to a bucket: if two resources
+declare the same statement, they both manage it, and destroying one removes the statement
+for the other.
+
 ## Argument Reference
 
 The following arguments are supported:

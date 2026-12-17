@@ -427,8 +427,26 @@ func (r *BucketPolicyStatementResource) putStatement(
 
 	// Check if a statement already uses the new Sid
 	if existing, found := doc.findStatement(sid); found {
-		// If this is a Create and the statement is the same, no-op
+		// If this is a Create and the statement is the same, no-op and
+		// the existing statement is adopted rather than rewritten.
+		// This makes the function idempotent and fixes the state when a previous
+		// "Create" crashed after creating the statement.
+		// We still issue a warning in case this was not a crash and the statement is
+		// already managed by another resource.
 		if oldSid == "" && existingStatementMatches(existing, statementJSON) {
+			diags.AddWarning(
+				"Existing statement adopted instead of written",
+				fmt.Sprintf(
+					"A statement with Sid %q already exists in the bucket policy of %q with equivalent content. "+
+						"The existing statement was adopted instead of writing a new one. "+
+						"This is expected when a previous apply was interrupted after writing the policy. "+
+						"If another resource also declared a statement with this Sid, both "+
+						"resources now manage the same statement.",
+					sid,
+					bucket,
+				),
+			)
+
 			return r.statementState(ctx, s3Client, plan, region, bucket, sid, statementJSON)
 		}
 
