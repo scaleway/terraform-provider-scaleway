@@ -74,7 +74,14 @@ jobs:
           SCW_PARTNER_ACCESS_KEY: ${{ secrets.SCW_PARTNER_ACCESS_KEY }}
           SCW_PARTNER_SECRET_KEY: ${{ secrets.SCW_PARTNER_SECRET_KEY }}
           TF_RETRY_DELAY: 30s
-          TF_LOG: DEBUG
+      - name: Save Recorded Cassettes
+        if: ${{ failure() }}
+        # TODO: pin to commit SHA, renovate does not pin action digests
+        uses: actions/upload-artifact@v4
+        with:
+          name: cassettes-${{ matrix.products }}
+          path: internal/services/${{ matrix.products }}/testdata
+          retention-days: 14
       - name: Ping on failure
         uses: slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d # v4.0.0
         if: ${{ failure() }}
