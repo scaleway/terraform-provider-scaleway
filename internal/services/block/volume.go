@@ -479,14 +479,21 @@ func (r *VolumeResource) Delete(ctx context.Context, req resource.DeleteRequest,
 		return
 	}
 
-	volume, err := waitForBlockVolumeToBeAvailable(ctx, r.api, zone, id, defaultBlockTimeout)
+	volume, err := waitForBlockVolume(ctx, r.api, zone, id, defaultBlockTimeout)
 	if err != nil {
 		if httperrors.Is404(err) {
 			return
 		}
 
-		resp.Diagnostics.AddError("failed to wait for block volume to be available", err.Error())
+		resp.Diagnostics.AddError("failed to wait for block volume to be in a terminal state", err.Error())
+		return
+	}
 
+	if volume.Status == block.VolumeStatusInUse {
+		resp.Diagnostics.AddError(
+			"cannot delete volume while attached to an instance",
+			"first detach the volume from the instance",
+		)
 		return
 	}
 

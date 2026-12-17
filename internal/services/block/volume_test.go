@@ -651,3 +651,56 @@ func TestAccVolume_RemoveSnapshotID(t *testing.T) {
 		},
 	})
 }
+
+func TestAccVolume_DeleteWithoutDetaching(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             blocktestfuncs.IsVolumeDestroyed(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: `
+					resource "scaleway_block_volume" "main" {
+					  count      = 2
+					  name       = "test-data"
+					  size_in_gb = 10
+					  iops       = 5000
+					}
+
+					resource "scaleway_instance_server" "multiple_disk" {
+					  type  = "POP2-2C-8G"
+					  image = "ubuntu_jammy"
+					  name  = "test"
+
+					  additional_volume_ids = [ for disk in scaleway_block_volume.main: disk.id  ]
+					}
+				`,
+				Check: resource.ComposeTestCheckFunc(
+					blocktestfuncs.IsVolumePresent(tt, "scaleway_block_volume.main.0"),
+					blocktestfuncs.IsVolumePresent(tt, "scaleway_block_volume.main.1"),
+				),
+			},
+			{
+				Config: `
+					resource "scaleway_block_volume" "main" {
+					  count      = 1
+					  name       = "test-data"
+					  size_in_gb = 10
+					  iops       = 5000
+					}
+
+					resource "scaleway_instance_server" "multiple_disk" {
+					  type  = "POP2-2C-8G"
+					  image = "ubuntu_jammy"
+					  name  = "test"
+
+					  additional_volume_ids = [ for disk in scaleway_block_volume.main: disk.id  ]
+					}
+				`,
+				ExpectError: regexp.MustCompile(`cannot delete volume while attached to an instance`),
+			},
+		},
+	})
+}
