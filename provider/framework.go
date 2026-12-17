@@ -286,6 +286,7 @@ func (p *ScalewayProvider) Resources(_ context.Context) []func() resource.Resour
 		iam.NewSamlResource,
 		iam.NewScimResource,
 		iam.NewScimTokenResource,
+		instance.NewPrivateNetworkInterfaceResource,
 		instance.NewTemplateResource,
 		jobs.NewTriggerResource,
 		keymanager.NewKeyMaterialResource,
