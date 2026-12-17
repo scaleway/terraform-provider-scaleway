@@ -119,14 +119,18 @@ func (r *BucketPolicyStatementResource) Schema(
 				},
 			},
 			"statement": schema.StringAttribute{
-				Required:    true,
-				Description: "The policy statement document. This is a JSON formatted string. It must contain a non-empty, unique `Sid`.",
+				Required: true,
+				Description: "The policy statement document. This is a JSON formatted string. It must contain a non-empty, unique `Sid`." +
+					"If an Sid ends with `@<UUID>, this suffix will be trimmed and the UUID will be parsed as a project ID.`" +
+					"Set the `project_id` argument explicitly if that UUID is not the bucket's project ID.",
 				PlanModifiers: []planmodifier.String{
 					bucketPolicyStatementEquivalentPlanModifier{},
 				},
 			},
-			"region":     regional.SchemaAttributeComputed("The region you want to attach the resource to"),
-			"project_id": account.ProjectIDSchemaFw("The project ID the bucket belongs to."),
+			"region": regional.SchemaAttributeComputed("The region you want to attach the resource to"),
+			"project_id": account.ProjectIDSchemaFw("The project ID the bucket belongs to. " +
+				"This takes precedence over an Sid's `@<UUID>` suffix.",
+			),
 		},
 	}
 }

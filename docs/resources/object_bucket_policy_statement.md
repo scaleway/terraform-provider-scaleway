@@ -126,6 +126,8 @@ The following arguments are supported:
 
 - `statement` - (Required) The policy statement document. This is a JSON formatted string.
   It must contain a non-empty `Sid`, which uniquely identifies the statement in the bucket policy.
+  If a Sid ends with `@<UUID>`, this suffix is trimmed and the UUID is parsed as a project ID.
+  Set the `project_id` argument explicitly if that UUID is not the bucket's project ID.
   Refer to the [dedicated documentation][2] for more information on bucket policy statements.
 
 - `project_id` - (Defaults to [provider](../index.md#arguments-reference) `project_id`) The ID of the project the bucket is associated with.
