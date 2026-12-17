@@ -191,7 +191,7 @@ func hasSRNInFrameworkAttributes(attrs reflect.Value) bool {
 		}
 
 		if field := a.FieldByName("ElementType"); field.IsValid() {
-			if ot, ok := field.Interface().(*basetypes.ObjectType); ok {
+			if ot, ok := reflect.TypeAssert[*basetypes.ObjectType](field); ok {
 				for nestedName := range ot.AttributeTypes() {
 					if nestedName == "srn" {
 						return true
