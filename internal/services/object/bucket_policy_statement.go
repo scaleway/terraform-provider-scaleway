@@ -120,7 +120,7 @@ func (r *BucketPolicyStatementResource) Schema(
 			},
 			"statement": schema.StringAttribute{
 				Required:    true,
-				Description: "The policy statement document. This is a JSON formatted string. It must contain a unique `Sid`.",
+				Description: "The policy statement document. This is a JSON formatted string. It must contain a non-empty, unique `Sid`.",
 				PlanModifiers: []planmodifier.String{
 					bucketPolicyStatementEquivalentPlanModifier{},
 				},
@@ -735,7 +735,12 @@ func parseStatementAndSid(statementJSON string) (map[string]any, string, error) 
 		return nil, "", fmt.Errorf("statement is not valid JSON: %w", err)
 	}
 
-	return statement, statementSid(statement), nil
+	sid := statementSid(statement)
+	if sid == "" {
+		return nil, "", errors.New("statement must contain a non-empty Sid")
+	}
+
+	return statement, sid, nil
 }
 
 func statementSid(statement map[string]any) string {
@@ -878,7 +883,7 @@ func parseBucketPolicyStatementID(id string) (bucketPolicyStatementTarget, error
 		return bucketPolicyStatementTarget{}, fmt.Errorf("could not parse region in bucket policy statement ID '%q': %w", id, err)
 	}
 
-	if parts[1] == "" {
+	if parts[1] == "" || parts[2] == "" {
 		return bucketPolicyStatementTarget{}, fmt.Errorf("invalid bucket policy statement ID '%q', expected {region}/{bucket}/{sid}", id)
 	}
 
