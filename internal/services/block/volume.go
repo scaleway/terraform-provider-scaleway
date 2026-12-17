@@ -486,6 +486,7 @@ func (r *VolumeResource) Delete(ctx context.Context, req resource.DeleteRequest,
 		}
 
 		resp.Diagnostics.AddError("failed to wait for block volume to be in a terminal state", err.Error())
+
 		return
 	}
 
@@ -494,6 +495,7 @@ func (r *VolumeResource) Delete(ctx context.Context, req resource.DeleteRequest,
 			"cannot delete volume while attached to an instance",
 			"first detach the volume from the instance",
 		)
+
 		return
 	}
 
