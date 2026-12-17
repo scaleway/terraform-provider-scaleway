@@ -664,7 +664,7 @@ func TestAccVolume_DeleteWithoutDetaching(t *testing.T) {
 				Config: `
 					resource "scaleway_block_volume" "main" {
 					  count      = 2
-					  name       = "test-data"
+					  name       = "tf-tests-${count.index == 0 ? "second" : "first"}"
 					  size_in_gb = 10
 					  iops       = 5000
 					}
@@ -686,7 +686,7 @@ func TestAccVolume_DeleteWithoutDetaching(t *testing.T) {
 				Config: `
 					resource "scaleway_block_volume" "main" {
 					  count      = 1
-					  name       = "test-data"
+					  name       = "tf-tests-${count.index == 0 ? "first" : "second"}"
 					  size_in_gb = 10
 					  iops       = 5000
 					}
