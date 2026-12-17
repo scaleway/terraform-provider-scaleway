@@ -3,10 +3,14 @@ package lb
 import (
 	"context"
 	_ "embed"
+	"fmt"
 	"math"
+	"slices"
 	"sort"
+	"strings"
 
 	"github.com/google/go-cmp/cmp"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -377,8 +381,30 @@ func resourceLbFrontendRead(ctx context.Context, d *schema.ResourceData, m any) 
 		acls = resACL.ACLs
 	}
 
+	var unmanagedCertificateIDs []string
+
+	// skipped on import, where state only holds the ID
+	if !d.Get("external_certificates").(bool) && d.Get("lb_id").(string) != "" {
+		managedCertificateIDs := locality.ExpandIDs(d.Get("certificate_ids"))
+		for _, certificateID := range frontend.CertificateIDs {
+			if !slices.Contains(managedCertificateIDs, certificateID) {
+				unmanagedCertificateIDs = append(unmanagedCertificateIDs, certificateID)
+			}
+		}
+	}
+
 	diags := setFrontendState(d, frontend, zone, acls, d.Get("external_acls").(bool), d.Get("external_certificates").(bool))
 	_ = d.Set("external_certificates", d.Get("external_certificates"))
+
+	if len(unmanagedCertificateIDs) > 0 {
+		diags = append(diags, diag.Diagnostic{
+			Severity: diag.Warning,
+			Summary:  "Certificates bound outside of this frontend",
+			Detail: fmt.Sprintf("Certificates %s are bound to frontend %s but are not listed in certificate_ids: they will be removed on the next apply. "+
+				"If they are managed with scaleway_lb_frontend_certificate, set external_certificates = true.", strings.Join(unmanagedCertificateIDs, ", "), ID),
+			AttributePath: cty.GetAttrPath("certificate_ids"),
+		})
+	}
 
 	err = identity.SetZonalIdentity(d, frontend.LB.Zone, frontend.ID)
 	if err != nil {
