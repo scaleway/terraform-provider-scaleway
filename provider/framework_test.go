@@ -12,7 +12,6 @@ import (
 	ephemeralFramework "github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	providerFramework "github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/scaleway/terraform-provider-scaleway/v2/provider"
 	"github.com/stretchr/testify/assert"
 )
@@ -155,11 +154,7 @@ func hasFrameworkSRNAttribute(s any) bool {
 		v = v.Elem()
 	}
 
-	if hasSRNInFrameworkAttributes(v.FieldByName("Attributes")) {
-		return true
-	}
-
-	return hasSRNInFrameworkBlocks(v.FieldByName("Blocks"))
+	return hasFrameworkSRNInFields(v.FieldByName("Attributes"), v.FieldByName("Blocks"))
 }
 
 func derefSchemaValue(v reflect.Value) reflect.Value {
@@ -170,67 +165,22 @@ func derefSchemaValue(v reflect.Value) reflect.Value {
 	return v
 }
 
-func hasSRNInFrameworkAttributes(attrs reflect.Value) bool {
-	if !attrs.IsValid() || attrs.Kind() != reflect.Map {
-		return false
-	}
-
-	for _, name := range attrs.MapKeys() {
-		if name.String() == "srn" {
-			return true
+func hasFrameworkSRNInFields(fields ...reflect.Value) bool {
+	for _, m := range fields {
+		if !m.IsValid() || m.Kind() != reflect.Map {
+			continue
 		}
 
-		a := derefSchemaValue(attrs.MapIndex(name))
-
-		if field := a.FieldByName("AttributeTypes"); field.IsValid() && field.Kind() == reflect.Map {
-			for _, nestedName := range field.MapKeys() {
-				if nestedName.String() == "srn" {
-					return true
-				}
+		for _, name := range m.MapKeys() {
+			if name.String() == "srn" {
+				return true
 			}
-		}
 
-		if field := a.FieldByName("ElementType"); field.IsValid() {
-			if ot, ok := reflect.TypeAssert[*basetypes.ObjectType](field); ok {
-				for nestedName := range ot.AttributeTypes() {
-					if nestedName == "srn" {
-						return true
-					}
-				}
+			nestedObject := derefSchemaValue(derefSchemaValue(m.MapIndex(name)).FieldByName("NestedObject"))
+
+			if nestedObject.IsValid() && hasFrameworkSRNInFields(nestedObject.FieldByName("Attributes"), nestedObject.FieldByName("Blocks")) {
+				return true
 			}
-		}
-
-		nestedObject := derefSchemaValue(a.FieldByName("NestedObject"))
-
-		if nestedObject.IsValid() &&
-			(hasSRNInFrameworkAttributes(nestedObject.FieldByName("Attributes")) ||
-				hasSRNInFrameworkBlocks(nestedObject.FieldByName("Blocks"))) {
-			return true
-		}
-	}
-
-	return false
-}
-
-func hasSRNInFrameworkBlocks(blocks reflect.Value) bool {
-	if !blocks.IsValid() || blocks.Kind() != reflect.Map {
-		return false
-	}
-
-	for _, name := range blocks.MapKeys() {
-		if name.String() == "srn" {
-			return true
-		}
-
-		b := derefSchemaValue(blocks.MapIndex(name))
-
-		nestedObject := derefSchemaValue(b.FieldByName("NestedObject"))
-
-		if hasSRNInFrameworkAttributes(b.FieldByName("Attributes")) ||
-			hasSRNInFrameworkBlocks(b.FieldByName("Blocks")) ||
-			hasSRNInFrameworkAttributes(nestedObject.FieldByName("Attributes")) ||
-			hasSRNInFrameworkBlocks(nestedObject.FieldByName("Blocks")) {
-			return true
 		}
 	}
 
