@@ -216,6 +216,10 @@ func (d *WebhostingDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 				Computed:            true,
 				MarkdownDescription: "The organization ID the resource is associated to",
 			},
+			"srn": fwschema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: "The Scaleway Resource Name (SRN) of the webhosting",
+			},
 		},
 	}
 }
