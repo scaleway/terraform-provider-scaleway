@@ -625,7 +625,7 @@ func (r *WebhostingResource) Delete(
 			_, err = r.api.UpdateHosting(&webhosting.HostingAPIUpdateHostingRequest{
 				Region:                       region,
 				HostingID:                    id,
-				DeleteHostingAfterCommitment: scw.BoolPtr(true),
+				DeleteHostingAfterCommitment: new(true),
 			}, scw.WithContext(ctx))
 			if err != nil {
 				resp.Diagnostics.AddError("Failed to schedule webhosting deletion after commitment", err.Error())
