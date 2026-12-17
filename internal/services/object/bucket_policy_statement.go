@@ -878,7 +878,7 @@ func parseBucketPolicyStatementID(id string) (bucketPolicyStatementTarget, error
 		return bucketPolicyStatementTarget{}, fmt.Errorf("could not parse region in bucket policy statement ID '%q': %w", id, err)
 	}
 
-	if parts[1] == "" || parts[2] == "" {
+	if parts[1] == "" {
 		return bucketPolicyStatementTarget{}, fmt.Errorf("invalid bucket policy statement ID '%q', expected {region}/{bucket}/{sid}", id)
 	}
 
