@@ -122,6 +122,60 @@ func TestPolicyDocumentAddAndRemoveStatement(t *testing.T) {
 	assert.Empty(t, parsed.Statements)
 }
 
+func TestParseStatementAndSidRejectsEmptySid(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name        string
+		statement   string
+		expectedSid string
+		wantErr     string
+	}{
+		{
+			name:        "valid statement",
+			statement:   `{"Sid":"app1_ro","Effect":"Allow"}`,
+			expectedSid: "app1_ro",
+		},
+		{
+			name:      "missing Sid",
+			statement: `{"Effect":"Allow"}`,
+			wantErr:   "non-empty Sid",
+		},
+		{
+			name:      "empty Sid",
+			statement: `{"Sid":"","Effect":"Allow"}`,
+			wantErr:   "non-empty Sid",
+		},
+		{
+			name:      "non-string Sid",
+			statement: `{"Sid":123,"Effect":"Allow"}`,
+			wantErr:   "non-empty Sid",
+		},
+		{
+			name:      "non-JSON statement",
+			statement: `not-json`,
+			wantErr:   "not valid JSON",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			_, sid, err := parseStatementAndSid(tt.statement)
+			if tt.wantErr != "" {
+				require.Error(t, err)
+				assert.ErrorContains(t, err, tt.wantErr)
+
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tt.expectedSid, sid)
+		})
+	}
+}
+
 func TestPolicyDocumentPreservesExistingFields(t *testing.T) {
 	t.Parallel()
 
