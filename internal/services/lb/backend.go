@@ -678,7 +678,7 @@ func resourceLbBackendUpdate(ctx context.Context, d *schema.ResourceData, m any)
 	return resourceLbBackendRead(ctx, d, m)
 }
 
-func resourceLbBackendUpdateBackend(ctx context.Context, d *schema.ResourceData, lbAPI *lbSDK.ZonedAPI, zone scw.Zone, ID string) diag.Diagnostics {
+func resourceLbBackendUpdateBackend(ctx context.Context, d *schema.ResourceData, lbAPI *lbSDK.ZonedAPI, zone scw.Zone, backendID string) diag.Diagnostics {
 	timeoutServer, err := types.ExpandDuration(d.Get("timeout_server"))
 	if err != nil {
 		return diag.FromErr(err)
@@ -696,7 +696,7 @@ func resourceLbBackendUpdateBackend(ctx context.Context, d *schema.ResourceData,
 
 	req := &lbSDK.ZonedAPIUpdateBackendRequest{
 		Zone:                     zone,
-		BackendID:                ID,
+		BackendID:                backendID,
 		Name:                     d.Get("name").(string),
 		ForwardProtocol:          expandLbProtocol(d.Get("forward_protocol")),
 		ForwardPort:              int32(d.Get("forward_port").(int)),
@@ -737,7 +737,7 @@ func resourceLbBackendUpdateBackend(ctx context.Context, d *schema.ResourceData,
 	return nil
 }
 
-func resourceLbBackendUpdateHealthCheck(ctx context.Context, d *schema.ResourceData, lbAPI *lbSDK.ZonedAPI, zone scw.Zone, ID string) diag.Diagnostics {
+func resourceLbBackendUpdateHealthCheck(ctx context.Context, d *schema.ResourceData, lbAPI *lbSDK.ZonedAPI, zone scw.Zone, backendID string) diag.Diagnostics {
 	healthCheckoutTimeout, err := types.ExpandDuration(d.Get("health_check_timeout"))
 	if err != nil {
 		return diag.FromErr(err)
@@ -750,7 +750,7 @@ func resourceLbBackendUpdateHealthCheck(ctx context.Context, d *schema.ResourceD
 	// Update Health Check
 	updateHCRequest := &lbSDK.ZonedAPIUpdateHealthCheckRequest{
 		Zone:            zone,
-		BackendID:       ID,
+		BackendID:       backendID,
 		Port:            int32(d.Get("health_check_port").(int)),
 		CheckMaxRetries: int32(d.Get("health_check_max_retries").(int)),
 		CheckTimeout:    healthCheckoutTimeout,
