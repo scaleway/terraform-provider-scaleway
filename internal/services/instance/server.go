@@ -314,7 +314,7 @@ func serverSchema() map[string]*schema.Schema {
 			Description: "List of private network to connect with your instance",
 			Elem: &schema.Resource{
 				Timeouts: &schema.ResourceTimeout{
-					Default: schema.DefaultTimeout(defaultInstancePrivateNICWaitTimeout),
+					Default: schema.DefaultTimeout(defaultInstancePrivateNetworkInterfaceWaitTimeout),
 				},
 				Schema: map[string]*schema.Schema{
 					"pn_id": {
@@ -651,7 +651,7 @@ func ResourceInstanceServerCreate(ctx context.Context, d *schema.ResourceData, m
 
 			tflog.Debug(ctx, fmt.Sprintf("private network created (ID: %s, status: %s)", pn.ID, pn.Status))
 
-			_, err = waitForPrivateNIC(ctx, api.InstanceV2API, zone, pn.ID, d.Timeout(schema.TimeoutCreate))
+			_, err = waitForPrivateNetworkInterface(ctx, api.InstanceV2API, zone, pn.ID, d.Timeout(schema.TimeoutCreate))
 			if err != nil {
 				return diag.FromErr(err)
 			}

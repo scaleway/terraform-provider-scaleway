@@ -43,20 +43,20 @@ func waitForServer(ctx context.Context, api *instance.API, zone scw.Zone, id str
 	return server, err
 }
 
-func waitForPrivateNIC(ctx context.Context, instanceAPI *instanceV2.API, zone scw.Zone, privateNICID string, timeout time.Duration) (*instanceV2.PrivateNetworkInterface, error) {
+func waitForPrivateNetworkInterface(ctx context.Context, instanceAPI *instanceV2.API, zone scw.Zone, pniID string, timeout time.Duration) (*instanceV2.PrivateNetworkInterface, error) {
 	retryInterval := instancehelpers.DefaultInstanceRetryInterval
 	if transport.DefaultWaitRetryInterval != nil {
 		retryInterval = *transport.DefaultWaitRetryInterval
 	}
 
-	nic, err := instanceAPI.WaitForPrivateNetworkInterface(&instanceV2.WaitForPrivateNetworkInterfaceRequest{
+	pni, err := instanceAPI.WaitForPrivateNetworkInterface(&instanceV2.WaitForPrivateNetworkInterfaceRequest{
 		Zone:                      zone,
-		PrivateNetworkInterfaceID: privateNICID,
+		PrivateNetworkInterfaceID: pniID,
 		Timeout:                   new(timeout),
 		RetryInterval:             new(retryInterval),
 	}, scw.WithContext(ctx))
 
-	return nic, err
+	return pni, err
 }
 
 func waitForMACAddress(ctx context.Context, instanceAPI *instance.API, zone scw.Zone, serverID string, privateNICID string, timeout time.Duration) error {
