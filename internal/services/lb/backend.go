@@ -587,6 +587,98 @@ func resourceLbBackendUpdate(ctx context.Context, d *schema.ResourceData, m any)
 		return diag.FromErr(err)
 	}
 
+	if d.HasChanges(
+		"name",
+		"forward_protocol",
+		"forward_port",
+		"forward_port_algorithm",
+		"sticky_sessions",
+		"sticky_sessions_cookie_name",
+		"send_proxy_v2",
+		"proxy_protocol",
+		"timeout_server",
+		"timeout_connect",
+		"timeout_tunnel",
+		"timeout_queue",
+		"on_marked_down_action",
+		"failover_host",
+		"host",
+		"ssl_bridging",
+		"ignore_ssl_server_verify",
+		"max_connections",
+		"redispatch_attempt_count",
+		"max_retries",
+	) {
+		if diags := resourceLbBackendUpdateBackend(ctx, d, lbAPI, zone, ID); diags.HasError() {
+			return diags
+		}
+
+		_, err = waitForLB(ctx, lbAPI, zone, lbID, d.Timeout(schema.TimeoutUpdate))
+		if err != nil {
+			if httperrors.Is403(err) {
+				d.SetId("")
+
+				return nil
+			}
+
+			return diag.FromErr(err)
+		}
+	}
+
+	if d.HasChanges(
+		"forward_port",
+		"health_check_port",
+		"health_check_max_retries",
+		"health_check_timeout",
+		"health_check_delay",
+		"health_check_tcp",
+		"health_check_http",
+		"health_check_https",
+		"health_check_transient_delay",
+		"health_check_send_proxy",
+	) {
+		if diags := resourceLbBackendUpdateHealthCheck(ctx, d, lbAPI, zone, ID); diags.HasError() {
+			return diags
+		}
+
+		_, err = waitForLB(ctx, lbAPI, zone, lbID, d.Timeout(schema.TimeoutUpdate))
+		if err != nil {
+			if httperrors.Is403(err) {
+				d.SetId("")
+
+				return nil
+			}
+
+			return diag.FromErr(err)
+		}
+	}
+
+	if d.HasChange("server_ips") {
+		_, err = lbAPI.SetBackendServers(&lbSDK.ZonedAPISetBackendServersRequest{
+			Zone:      zone,
+			BackendID: ID,
+			ServerIP:  types.ExpandStrings(d.Get("server_ips")),
+		}, scw.WithContext(ctx))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+
+		_, err = waitForLB(ctx, lbAPI, zone, lbID, d.Timeout(schema.TimeoutUpdate))
+		if err != nil {
+			if httperrors.Is403(err) {
+				d.SetId("")
+
+				return nil
+			}
+
+			return diag.FromErr(err)
+		}
+	}
+
+	return resourceLbBackendRead(ctx, d, m)
+}
+
+func resourceLbBackendUpdateBackend(ctx context.Context, d *schema.ResourceData, lbAPI *lbSDK.ZonedAPI, zone scw.Zone, backendID string) diag.Diagnostics {
 	timeoutServer, err := types.ExpandDuration(d.Get("timeout_server"))
 	if err != nil {
 		return diag.FromErr(err)
@@ -604,7 +696,7 @@ func resourceLbBackendUpdate(ctx context.Context, d *schema.ResourceData, m any)
 
 	req := &lbSDK.ZonedAPIUpdateBackendRequest{
 		Zone:                     zone,
-		BackendID:                ID,
+		BackendID:                backendID,
 		Name:                     d.Get("name").(string),
 		ForwardProtocol:          expandLbProtocol(d.Get("forward_protocol")),
 		ForwardPort:              int32(d.Get("forward_port").(int)),
@@ -642,6 +734,10 @@ func resourceLbBackendUpdate(ctx context.Context, d *schema.ResourceData, m any)
 		return diag.FromErr(err)
 	}
 
+	return nil
+}
+
+func resourceLbBackendUpdateHealthCheck(ctx context.Context, d *schema.ResourceData, lbAPI *lbSDK.ZonedAPI, zone scw.Zone, backendID string) diag.Diagnostics {
 	healthCheckoutTimeout, err := types.ExpandDuration(d.Get("health_check_timeout"))
 	if err != nil {
 		return diag.FromErr(err)
@@ -654,7 +750,7 @@ func resourceLbBackendUpdate(ctx context.Context, d *schema.ResourceData, m any)
 	// Update Health Check
 	updateHCRequest := &lbSDK.ZonedAPIUpdateHealthCheckRequest{
 		Zone:            zone,
-		BackendID:       ID,
+		BackendID:       backendID,
 		Port:            int32(d.Get("health_check_port").(int)),
 		CheckMaxRetries: int32(d.Get("health_check_max_retries").(int)),
 		CheckTimeout:    healthCheckoutTimeout,
@@ -688,28 +784,7 @@ func resourceLbBackendUpdate(ctx context.Context, d *schema.ResourceData, m any)
 		return diag.FromErr(err)
 	}
 
-	// Update Backend servers
-	_, err = lbAPI.SetBackendServers(&lbSDK.ZonedAPISetBackendServersRequest{
-		Zone:      zone,
-		BackendID: ID,
-		ServerIP:  types.ExpandStrings(d.Get("server_ips")),
-	}, scw.WithContext(ctx))
-	if err != nil {
-		return diag.FromErr(err)
-	}
-
-	_, err = waitForLB(ctx, lbAPI, zone, lbID, d.Timeout(schema.TimeoutUpdate))
-	if err != nil {
-		if httperrors.Is403(err) {
-			d.SetId("")
-
-			return nil
-		}
-
-		return diag.FromErr(err)
-	}
-
-	return resourceLbBackendRead(ctx, d, m)
+	return nil
 }
 
 func resourceLbBackendDelete(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {
