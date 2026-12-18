@@ -13,6 +13,19 @@ Refer to the [dedicated documentation](https://www.scaleway.com/en/docs/object-s
 
 -> **Note:** [Account identifiers](https://docs.aws.amazon.com/general/latest/gr/acct-identifiers.html) are not supported by Scaleway.
 
+~> **Important:** The migration from the SDKv2 to the Plugin Framework made
+some changes in the resource management. See the two following points.
+
+* The field `access_control_policy` is no longer populated in state for
+`acl`-only configurations; any references to it must use explicit
+`access_control_policy`-configured resources or be removed. **This will
+trigger a one-time diff that you can ignore and apply.**
+
+* The `bucket` field is now populated with the full ID instead of the simple
+name. The exact value of the field will change, but this is completely
+transparent for users referencing this field in other resources of their
+configuration.
+
 ## Example Usage
 
 ```terraform
@@ -66,8 +79,8 @@ resource "scaleway_object_bucket_acl" "main" {
 The following arguments are supported:
 
 * `bucket` - (Required) The name of the bucket, or its Terraform ID.
-* `acl` - (Optional) The canned ACL you want to apply to the bucket. Refer to the [AWS Canned ACL](https://docs.aws.amazon.com/AmazonS3/latest/userguide/acl_overview.html#canned-acl) documentation page to find a list of all the supported canned ACLs.
-* `access_control_policy` - (Optional, Conflicts with ACL) A configuration block that sets the ACL permissions for an object per grantee documented below.
+* `acl` - (Optional, either `access_control_policy` or `acl` is required) The canned ACL you want to apply to the bucket. Refer to the [AWS Canned ACL](https://docs.aws.amazon.com/AmazonS3/latest/userguide/acl_overview.html#canned-acl) documentation page to find a list of all the supported canned ACLs.
+* `access_control_policy` - (Optional, either `access_control_policy` or `acl` is required) A configuration block that sets the ACL permissions for an object per grantee documented below.
 * `expected_bucket_owner` - (Optional, Forces new resource) The project ID of the expected bucket owner.
 * `region` - (Optional, Computed) The [region](https://www.scaleway.com/en/developers/api/#regions-and-zones) in which the bucket should be created.
 * `project_id` - (Defaults to [provider](../index.md#arguments-reference) `project_id`) The ID of the project the bucket is associated with.

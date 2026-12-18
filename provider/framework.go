@@ -295,9 +295,10 @@ func (p *ScalewayProvider) Resources(_ context.Context) []func() resource.Resour
 		mailbox.NewMailboxResource,
 		messageq.NewDeploymentResource,
 		messageq.NewUserResource,
-		vpc.NewObjectStoragePrivateAccessResource,
+		object.NewBucketACLResource,
 		object.NewBucketPolicyResource,
 		partner.NewPartnerOrganizationResource,
+		vpc.NewObjectStoragePrivateAccessResource,
 		webhosting.NewWebhostingResource,
 	}
 }
@@ -342,6 +343,7 @@ func (p *ScalewayProvider) DataSources(_ context.Context) []func() datasource.Da
 		messageq.NewDeploymentDataSource,
 		messageq.NewNodeTypeDataSource,
 		messageq.NewVersionDataSource,
+		object.NewBucketACLDataSource,
 		object.NewBucketPolicyDataSource,
 		rdb.NewInstanceLogDataSource,
 		rdb.NewInstanceLogsDataSource,
