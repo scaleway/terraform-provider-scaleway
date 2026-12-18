@@ -189,6 +189,11 @@ func deviceSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "The MQTT connection status of the device",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the IoT Device",
+		},
 	}
 }
 
@@ -348,6 +353,7 @@ func setDeviceState(ctx context.Context, d *schema.ResourceData, iotAPI *iot.API
 	_ = d.Set("allow_insecure", device.AllowInsecure)
 	_ = d.Set("allow_multiple_connections", device.AllowMultipleConnections)
 	_ = d.Set("is_connected", device.IsConnected)
+	_ = d.Set("srn", device.Srn)
 	_ = d.Set("description", device.Description)
 
 	mf := map[string]any{}
