@@ -3,21 +3,39 @@ package webhosting_test
 import (
 	"context"
 	"fmt"
+	"os"
 	"testing"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
+	sdkacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	webhostingSDK "github.com/scaleway/scaleway-sdk-go/api/webhosting/v1"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/acctest"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/env"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/httperrors"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/webhosting"
 )
 
 var DestroyWaitTimeout = 3 * time.Minute
 
+// TestAccWebhosting_Basic replays the committed cassette in normal CI (fixed domain
+// and tags). While recording it runs live against the API: the nightly uses a
+// throwaway random domain (the previous run's hosting is still committed, so its
+// fixed domain stays reserved region-wide) and leaves tags unset (the internal test
+// org asynchronously adds an "internal" tag that would break the declared list).
+// Set TF_ACC_WEBHOSTING=true to regenerate the cassette live with the fixed domain
+// and tags.
 func TestAccWebhosting_Basic(t *testing.T) {
+	domain := "devtools-tf-tests-v3.scaleway.com"
+	withTags := true
+
+	if *acctest.UpdateCassettes && !recordingWebhostingBasic() {
+		domain = sdkacctest.RandomWithPrefix("devtools-tf-tests") + ".com"
+		withTags = false
+	}
+
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
 
@@ -26,44 +44,70 @@ func TestAccWebhosting_Basic(t *testing.T) {
 		CheckDestroy:             testAccCheckWebhostingDestroy(tt),
 		Steps: []resource.TestStep{
 			{
-				Config: `
-				data "scaleway_webhosting_offer" "by_name" {
-				  name = "essential"
-				  control_panel = "Cpanel"
-				}
-
-				resource "scaleway_webhosting" "main" {
-				  offer_id     = data.scaleway_webhosting_offer.by_name.offer_id
-				  email        = "hashicorp@scaleway.com"
-				  domain       = "devtools-tf-tests.scaleway.com"
-				  tags         = ["devtools", "provider", "terraform"]
-				}
-				`,
-				Check: resource.ComposeTestCheckFunc(
-					testAccCheckWebhostingExists(tt, "scaleway_webhosting.main"),
-					resource.TestCheckResourceAttrPair("scaleway_webhosting.main", "offer_id", "data.scaleway_webhosting_offer.by_name", "offer_id"),
-					resource.TestCheckResourceAttr("scaleway_webhosting.main", "email", "hashicorp@scaleway.com"),
-					resource.TestCheckResourceAttr("scaleway_webhosting.main", "domain", "devtools-tf-tests.scaleway.com"),
-					resource.TestCheckResourceAttr("scaleway_webhosting.main", "status", webhostingSDK.HostingStatusReady.String()),
-					resource.TestCheckResourceAttr("scaleway_webhosting.main", "tags.0", "devtools"),
-					resource.TestCheckResourceAttr("scaleway_webhosting.main", "tags.1", "provider"),
-					resource.TestCheckResourceAttr("scaleway_webhosting.main", "tags.2", "terraform"),
-					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "updated_at"),
-					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "created_at"),
-					acctest.CheckResourceAttrUUID("scaleway_webhosting.main", "id"),
-					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "records.0.name"),
-					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "records.0.type"),
-					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "records.0.ttl"),
-					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "records.0.value"),
-					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "records.0.priority"),
-					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "records.0.status"),
-					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "name_servers.0.hostname"),
-					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "name_servers.0.status"),
-					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "name_servers.0.is_default"),
-				),
+				Config: testAccWebhostingConfig(domain, withTags),
+				Check:  testAccWebhostingChecks(tt, domain, withTags),
 			},
 		},
 	})
+}
+
+// recordingWebhostingBasic reports the explicit opt-in to regenerate the cassette
+// (fixed domain + tags) instead of running the throwaway live nightly.
+func recordingWebhostingBasic() bool {
+	return os.Getenv(env.AccWebhosting) == "true"
+}
+
+func testAccWebhostingConfig(domain string, withTags bool) string {
+	tagsHCL := ""
+	if withTags {
+		tagsHCL = `tags = ["devtools", "provider", "terraform"]`
+	}
+
+	return fmt.Sprintf(`
+	data "scaleway_webhosting_offer" "by_name" {
+	  name = "essential"
+	  control_panel = "Cpanel"
+	}
+
+	resource "scaleway_webhosting" "main" {
+	  offer_id     = data.scaleway_webhosting_offer.by_name.offer_id
+	  email        = "hashicorp@scaleway.com"
+	  domain       = %[1]q
+	  %[2]s
+	}
+	`, domain, tagsHCL)
+}
+
+func testAccWebhostingChecks(tt *acctest.TestTools, domain string, withTags bool) resource.TestCheckFunc {
+	checks := []resource.TestCheckFunc{
+		testAccCheckWebhostingExists(tt, "scaleway_webhosting.main"),
+		resource.TestCheckResourceAttrPair("scaleway_webhosting.main", "offer_id", "data.scaleway_webhosting_offer.by_name", "offer_id"),
+		resource.TestCheckResourceAttr("scaleway_webhosting.main", "email", "hashicorp@scaleway.com"),
+		resource.TestCheckResourceAttr("scaleway_webhosting.main", "domain", domain),
+		resource.TestCheckResourceAttr("scaleway_webhosting.main", "status", webhostingSDK.HostingStatusReady.String()),
+		resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "updated_at"),
+		resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "created_at"),
+		acctest.CheckResourceAttrUUID("scaleway_webhosting.main", "id"),
+		resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "records.0.name"),
+		resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "records.0.type"),
+		resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "records.0.ttl"),
+		resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "records.0.value"),
+		resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "records.0.priority"),
+		resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "records.0.status"),
+		resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "name_servers.0.hostname"),
+		resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "name_servers.0.status"),
+		resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "name_servers.0.is_default"),
+	}
+
+	if withTags {
+		checks = append(checks,
+			resource.TestCheckResourceAttr("scaleway_webhosting.main", "tags.0", "devtools"),
+			resource.TestCheckResourceAttr("scaleway_webhosting.main", "tags.1", "provider"),
+			resource.TestCheckResourceAttr("scaleway_webhosting.main", "tags.2", "terraform"),
+		)
+	}
+
+	return resource.ComposeTestCheckFunc(checks...)
 }
 
 func testAccCheckWebhostingExists(tt *acctest.TestTools, n string) resource.TestCheckFunc {
@@ -112,6 +156,10 @@ func testAccCheckWebhostingDestroy(tt *acctest.TestTools) resource.TestCheckFunc
 
 				switch {
 				case err == nil:
+					if res != nil && res.Commitment != nil && res.Commitment.DeleteHostingAtEnd {
+						continue
+					}
+
 					if res != nil && res.Status != webhostingSDK.HostingStatusUnknownStatus {
 						return retry.RetryableError(fmt.Errorf("hosting (%s) still exists", rs.Primary.ID))
 					}
