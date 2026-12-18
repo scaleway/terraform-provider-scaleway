@@ -20,68 +20,39 @@ import (
 
 var DestroyWaitTimeout = 3 * time.Minute
 
-// TestAccWebhosting_Basic is the cassette-backed test: a fixed domain and tags,
-// replayed in normal CI. It is skipped while recording (the nightly) because the
-// hosting is created with a monthly commitment and cannot be deleted immediately,
-// so its fixed domain stays reserved region-wide (409 on recreate) and the
-// internal test org asynchronously adds an "internal" tag that breaks the declared
-// tag list. Set TF_ACC_WEBHOSTING=true to regenerate this cassette live.
+// TestAccWebhosting_Basic replays the committed cassette in normal CI (fixed domain
+// and tags). While recording it runs live against the API: the nightly uses a
+// throwaway random domain (the previous run's hosting is still committed, so its
+// fixed domain stays reserved region-wide) and leaves tags unset (the internal test
+// org asynchronously adds an "internal" tag that would break the declared list).
+// Set TF_ACC_WEBHOSTING=true to regenerate the cassette live with the fixed domain
+// and tags.
 func TestAccWebhosting_Basic(t *testing.T) {
-	if isRecording() && !recordingWebhostingBasic() {
-		t.Skip("skipped while recording; set TF_ACC_WEBHOSTING=true to regenerate this cassette")
+	domain := "devtools-tf-tests-v3.scaleway.com"
+	withTags := true
+
+	if *acctest.UpdateCassettes && !recordingWebhostingBasic() {
+		domain = sdkacctest.RandomWithPrefix("devtools-tf-tests") + ".com"
+		withTags = false
 	}
 
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
-
-	const domain = "devtools-tf-tests-v3.scaleway.com"
 
 	resource.ParallelTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,
 		CheckDestroy:             testAccCheckWebhostingDestroy(tt),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccWebhostingConfig(domain, true),
-				Check:  testAccWebhostingChecks(tt, domain, true),
+				Config: testAccWebhostingConfig(domain, withTags),
+				Check:  testAccWebhostingChecks(tt, domain, withTags),
 			},
 		},
 	})
 }
 
-// TestAccWebhosting_Nightly is a live-only drift check for the nightly. It creates
-// a real hosting with a throwaway random domain (avoids the commitment 409) and no
-// tags (the internal test org adds an async "internal" tag). It is not
-// cassette-backed, so it runs only while recording and is skipped on replay (and
-// when regenerating the Basic cassette).
-func TestAccWebhosting_Nightly(t *testing.T) {
-	if !isRecording() || recordingWebhostingBasic() {
-		t.Skip("nightly live test: runs only while recording cassettes")
-	}
-
-	tt := acctest.NewTestTools(t)
-	defer tt.Cleanup()
-
-	domain := sdkacctest.RandomWithPrefix("devtools-tf-tests") + ".com"
-
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV6ProviderFactories: tt.ProviderFactories,
-		CheckDestroy:             testAccCheckWebhostingDestroy(tt),
-		Steps: []resource.TestStep{
-			{
-				Config: testAccWebhostingConfig(domain, false),
-				Check:  testAccWebhostingChecks(tt, domain, false),
-			},
-		},
-	})
-}
-
-// isRecording reports whether cassettes are being recorded against the live API.
-func isRecording() bool {
-	return os.Getenv(env.UpdateCassettes) == "true"
-}
-
-// recordingWebhostingBasic reports the explicit opt-in to regenerate the Basic
-// cassette (fixed domain + tags) instead of running the throwaway nightly test.
+// recordingWebhostingBasic reports the explicit opt-in to regenerate the cassette
+// (fixed domain + tags) instead of running the throwaway live nightly.
 func recordingWebhostingBasic() bool {
 	return os.Getenv(env.AccWebhosting) == "true"
 }
@@ -185,10 +156,7 @@ func testAccCheckWebhostingDestroy(tt *acctest.TestTools) resource.TestCheckFunc
 
 				switch {
 				case err == nil:
-					// A hosting engaged in a commitment cannot be deleted before
-					// the commitment ends; the resource only schedules its
-					// deletion. Treat a still-committed hosting as destroyed.
-					if res != nil && res.Commitment != nil {
+					if res != nil && res.Commitment != nil && res.Commitment.DeleteHostingAtEnd {
 						continue
 					}
 
