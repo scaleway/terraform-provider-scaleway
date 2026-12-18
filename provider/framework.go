@@ -21,6 +21,7 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/annotations"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/applesilicon"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/audittrail"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/autoscaling"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/baremetal"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/billing"
@@ -273,6 +274,7 @@ func (p *ScalewayProvider) Resources(_ context.Context) []func() resource.Resour
 		annotations.NewAnnotationsBindingResource,
 		annotations.NewAnnotationsKeyResource,
 		annotations.NewAnnotationsValueResource,
+		audittrail.NewTrailResource,
 		autoscaling.NewAutoScalingGroupResource,
 		billing.NewBudgetAlertNotificationResource,
 		billing.NewBudgetAlertResource,
@@ -320,6 +322,7 @@ func (p *ScalewayProvider) DataSources(_ context.Context) []func() datasource.Da
 		annotations.NewAnnotationsKeyDataSource,
 		annotations.NewAnnotationsValueDataSource,
 		annotations.NewAnnotationsBindingDataSource,
+		audittrail.NewTrailDataSource,
 		billing.NewBudgetDataSource,
 		billing.NewBudgetAlertDataSource,
 		billing.NewBudgetAlertNotificationDataSource,

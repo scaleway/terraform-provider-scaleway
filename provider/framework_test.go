@@ -191,6 +191,7 @@ func TestProviderResourceHasSRNAttribute(t *testing.T) {
 	// Resources for which the namespace already implements srn, but
 	// srns are specifically not present for these resources in their API:
 	noSrnOnResources := []string{
+		"scaleway_audit_trail_trail",
 		"scaleway_iam_scim",
 		"scaleway_iam_scim_token",
 	}
@@ -234,6 +235,7 @@ func TestProviderDataSourceHasSRNAttribute(t *testing.T) {
 	// Resources for which the namespace already implements srn, but
 	// srns are specifically not present for these resources in their API:
 	noSrnOnResources := []string{
+		"scaleway_audit_trail_trail",
 		"scaleway_cockpit_grafana_product_dashboard",
 		"scaleway_cockpit_grafana_product_dashboards",
 		"scaleway_iam_scim",
