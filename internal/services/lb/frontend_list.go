@@ -208,7 +208,7 @@ func (r *FrontendListResource) List(ctx context.Context, req list.ListRequest, s
 				continue
 			}
 
-			sdkDiags := setFrontendState(resourceData, frontend, frontend.LB.Zone, acls.ACLs, false)
+			sdkDiags := setFrontendState(resourceData, frontend, frontend.LB.Zone, acls.ACLs, false, false)
 			if sdkDiags.HasError() {
 				tflog.Error(ctx, "error from setting frontend state")
 

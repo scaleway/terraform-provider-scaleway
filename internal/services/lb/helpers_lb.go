@@ -261,3 +261,18 @@ func getLBPrivateIPs(ctx context.Context, m any, region scw.Region, lbID string,
 
 	return allPrivateIPs, nil
 }
+
+func updateFrontendCertificates(ctx context.Context, lbAPI *lbSDK.ZonedAPI, zone scw.Zone, frontend *lbSDK.Frontend, certificateIDs []string) (*lbSDK.Frontend, error) {
+	return lbAPI.UpdateFrontend(&lbSDK.ZonedAPIUpdateFrontendRequest{
+		Zone:                zone,
+		FrontendID:          frontend.ID,
+		Name:                frontend.Name,
+		InboundPort:         frontend.InboundPort,
+		BackendID:           frontend.Backend.ID,
+		TimeoutClient:       frontend.TimeoutClient,
+		CertificateIDs:      &certificateIDs,
+		EnableHTTP3:         frontend.EnableHTTP3,
+		ConnectionRateLimit: frontend.ConnectionRateLimit,
+		EnableAccessLogs:    &frontend.EnableAccessLogs,
+	}, scw.WithContext(ctx))
+}
