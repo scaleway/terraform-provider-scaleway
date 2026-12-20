@@ -104,6 +104,10 @@ func checkErrCodeExcept(i *cassette.Interaction, c *cassette.Cassette, codes ...
 	if strings.Contains(i.Response.Body, mnq.AWSErrNonExistentQueue) && i.Response.Code == 400 {
 		return true
 	}
+	// force_destroy first tries to delete the bucket and empties it on a BucketNotEmpty conflict
+	if strings.Contains(i.Response.Body, "<Code>BucketNotEmpty</Code>") && i.Response.Code == http.StatusConflict {
+		return true
+	}
 
 	if i.Response.Code >= 400 {
 		return slices.Contains(codes, i.Response.Code)
