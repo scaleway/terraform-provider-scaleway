@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	webhostingSDK "github.com/scaleway/scaleway-sdk-go/api/webhosting/v1"
+	"github.com/scaleway/scaleway-sdk-go/scw"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/acctest"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/httperrors"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/webhosting"
@@ -87,6 +88,26 @@ func TestAccWebhosting_Basic(t *testing.T) {
 					"tags.#", "tags.3",
 					"updated_at",
 				},
+			},
+			{
+				PreConfig: func() {
+					api, region, id, err := webhosting.NewAPIWithRegionAndID(tt.Meta, hostingID)
+					if err != nil {
+						t.Fatal(err)
+					}
+
+					_, err = api.UpdateHosting(&webhostingSDK.HostingAPIUpdateHostingRequest{
+						Region:    region,
+						HostingID: id,
+						Email:     new("outside@example.com"),
+					}, scw.WithContext(t.Context()))
+					if err != nil {
+						t.Fatal(err)
+					}
+				},
+				RefreshState:       true,
+				ExpectNonEmptyPlan: true,
+				Check:              resource.TestCheckResourceAttr("scaleway_webhosting.main", "email", "outside@example.com"),
 			},
 		},
 	})
