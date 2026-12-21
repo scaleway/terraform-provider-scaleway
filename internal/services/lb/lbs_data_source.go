@@ -151,6 +151,14 @@ func lbsSchema() map[string]*schema.Schema {
 							},
 						},
 					},
+					"ipam_ip_ids": {
+						Type:        schema.TypeList,
+						Description: "List of IPAM public IP IDs attached to the load balancer",
+						Computed:    true,
+						Elem: &schema.Schema{
+							Type: schema.TypeString,
+						},
+					},
 					"frontend_count": {
 						Computed:    true,
 						Description: "number of frontends the Load Balancer has.",
@@ -225,6 +233,11 @@ func DataSourceLbsRead(ctx context.Context, d *schema.ResourceData, m any) diag.
 		return diag.FromErr(err)
 	}
 
+	region, err := zone.Region()
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
 	lbs := []any(nil)
 
 	for _, loadbalancer := range res.LBs {
@@ -244,6 +257,7 @@ func DataSourceLbsRead(ctx context.Context, d *schema.ResourceData, m any) diag.
 		rawLb["project_id"] = loadbalancer.ProjectID
 		rawLb["instances"] = flattenLbInstances(loadbalancer.Instances)
 		rawLb["ips"] = flattenLbIPs(loadbalancer.IP)
+		rawLb["ipam_ip_ids"] = flattenLBIpamIPIDs(region, loadbalancer.IpamIPs)
 
 		if len(loadbalancer.Tags) > 0 {
 			rawLb["tags"] = loadbalancer.Tags

@@ -82,6 +82,12 @@ func ipSchema() map[string]*schema.Schema {
 						Computed:    true,
 						Description: "Private Network subnet the IP lives in if the IP is a private IP in a Private Network",
 					},
+					"regional": {
+						Type:        schema.TypeBool,
+						Optional:    true,
+						Computed:    true,
+						Description: "Book the IP in the regional public pool",
+					},
 				},
 			},
 		},

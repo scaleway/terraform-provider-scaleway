@@ -101,6 +101,16 @@ resource "scaleway_ipam_ip" "ip01" {
 }
 ```
 
+### Book a regional public IP
+
+```terraform
+resource "scaleway_ipam_ip" "public" {
+  source {
+    regional = true
+  }
+}
+```
+
 ## Argument Reference
 
 The following arguments are supported:
@@ -112,6 +122,7 @@ The following arguments are supported:
     - `zonal` - The zone of the IP (if the IP is public and zoned, rather than private and/or regional)
     - `private_network_id` - The Private Network of the IP (if the IP is a private IP).
     - `subnet_id` - The Private Network subnet of the IP (if the IP is a private IP).
+    - `regional` - Set to `true` to book a public regional IP.
 - `is_ipv6` - (Optional) Defines whether to request an IPv6 address instead of IPv4.
 - `custom_resource` - (Optional) The custom resource to attach to the IP being reserved. An example of a custom resource is a virtual machine hosted on an Elastic Metal server.
     - `mac_address` - The MAC address of the custom resource.

@@ -51,7 +51,8 @@ In addition to all arguments above, the following attributes are exported:
     - `type` - The offer type of the Load Balancer.
     - `srn` - The Scaleway Resource Name (SRN) of the Load Balancer.
     - `instances` - List of underlying Instances.
-    - `ips` - List of IPs attached to the Load Balancer.
+    - `ips` - List of flexible IPs attached to the Load Balancer.
+    - `ipam_ip_ids` - List of IPAM public IP IDs attached to the Load Balancer.
     - `frontend_count` - Number of frontends the Load Balancer has.
     - `backend_count` - Number of backends the Load Balancer has.
     - `private_network_count` - Number of Private Networks attached to the Load balancer.

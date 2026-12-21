@@ -8,9 +8,11 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	lbSDK "github.com/scaleway/scaleway-sdk-go/api/lb/v1"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/acctest"
+	ipamchecks "github.com/scaleway/terraform-provider-scaleway/v2/internal/services/ipam/testfuncs"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/lb"
 	lbtestfuncs "github.com/scaleway/terraform-provider-scaleway/v2/internal/services/lb/testfuncs"
 	vpcchecks "github.com/scaleway/terraform-provider-scaleway/v2/internal/services/vpc/testfuncs"
@@ -242,10 +244,163 @@ func TestAccLB_UpdateToIPv6(t *testing.T) {
 						type   = "LB-S"
 					}
 				`,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("scaleway_lb.main", plancheck.ResourceActionUpdate),
+					},
+				},
 				Check: resource.ComposeTestCheckFunc(
 					isLbPresent(tt, "scaleway_lb.main"),
 					acctest.CheckResourceAttrIPv4("scaleway_lb.main", "ip_address"),
 					acctest.CheckResourceAttrIPv6("scaleway_lb.main", "ipv6_address"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccLB_WithIpamIP(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			lbtestfuncs.IsLbDestroyed(tt),
+			ipamchecks.CheckIPDestroy(tt),
+		),
+		Steps: []resource.TestStep{
+			{
+				Config: `
+					resource "scaleway_ipam_ip" "ip01" {
+					  source {
+					    regional = true
+					  }
+					}
+
+					resource scaleway_lb main {
+					  name        = "test-lb-ipam-ip"
+					  type        = "LB-S"
+					  ipam_ip_ids = [scaleway_ipam_ip.ip01.id]
+					}
+				`,
+				Check: resource.ComposeTestCheckFunc(
+					isLbPresent(tt, "scaleway_lb.main"),
+					resource.TestCheckResourceAttr("scaleway_lb.main", "ipam_ip_ids.#", "1"),
+					resource.TestCheckResourceAttrPair("scaleway_lb.main", "ipam_ip_ids.0", "scaleway_ipam_ip.ip01", "id"),
+					resource.TestCheckResourceAttrPair("scaleway_lb.main", "ip_address", "scaleway_ipam_ip.ip01", "address"),
+					resource.TestCheckResourceAttr("scaleway_lb.main", "ip_ids.#", "0"),
+				),
+			},
+			{
+				Config: `
+					resource "scaleway_ipam_ip" "ip01" {
+					  source {
+					    regional = true
+					  }
+					}
+
+					resource "scaleway_ipam_ip" "ip02" {
+					  is_ipv6 = true
+					  source {
+					    regional = true
+					  }
+					}
+
+					resource scaleway_lb main {
+					  name        = "test-lb-ipam-ip"
+					  type        = "LB-S"
+					  ipam_ip_ids = [scaleway_ipam_ip.ip01.id, scaleway_ipam_ip.ip02.id]
+					}
+				`,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("scaleway_lb.main", plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					isLbPresent(tt, "scaleway_lb.main"),
+					resource.TestCheckResourceAttr("scaleway_lb.main", "ipam_ip_ids.#", "2"),
+					resource.TestCheckResourceAttrPair("scaleway_lb.main", "ip_address", "scaleway_ipam_ip.ip01", "address"),
+					resource.TestCheckResourceAttrPair("scaleway_lb.main", "ipv6_address", "scaleway_ipam_ip.ip02", "address"),
+				),
+			},
+			{
+				Config: `
+					resource "scaleway_ipam_ip" "ip01" {
+					  source {
+					    regional = true
+					  }
+					}
+
+					resource "scaleway_ipam_ip" "ip02" {
+					  is_ipv6 = true
+					  source {
+					    regional = true
+					  }
+					}
+
+					resource scaleway_lb main {
+					  name        = "test-lb-ipam-ip"
+					  type        = "LB-S"
+					  ipam_ip_ids = [scaleway_ipam_ip.ip01.id]
+					}
+				`,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("scaleway_lb.main", plancheck.ResourceActionDestroyBeforeCreate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					isLbPresent(tt, "scaleway_lb.main"),
+					resource.TestCheckResourceAttr("scaleway_lb.main", "ipam_ip_ids.#", "1"),
+					resource.TestCheckResourceAttrPair("scaleway_lb.main", "ipam_ip_ids.0", "scaleway_ipam_ip.ip01", "id"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccLB_IpamIPMultiAZ(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			lbtestfuncs.IsLbDestroyed(tt),
+			ipamchecks.CheckIPDestroy(tt),
+		),
+		Steps: []resource.TestStep{
+			{
+				Config: `
+					resource "scaleway_ipam_ip" "shared" {
+					  source {
+					    regional = true
+					  }
+					}
+
+					resource scaleway_lb main {
+					  name        = "test-lb-ipam-multi-az-main"
+					  type        = "LB-S"
+					  zone        = "fr-par-1"
+					  ipam_ip_ids = [scaleway_ipam_ip.shared.id]
+					}
+
+					resource scaleway_lb backup {
+					  name        = "test-lb-ipam-multi-az-backup"
+					  type        = "LB-S"
+					  zone        = "fr-par-2"
+					  ipam_ip_ids = [scaleway_ipam_ip.shared.id]
+					}
+				`,
+				Check: resource.ComposeTestCheckFunc(
+					isLbPresent(tt, "scaleway_lb.main"),
+					isLbPresent(tt, "scaleway_lb.backup"),
+					resource.TestCheckResourceAttrPair("scaleway_lb.main", "ipam_ip_ids.0", "scaleway_ipam_ip.shared", "id"),
+					resource.TestCheckResourceAttrPair("scaleway_lb.backup", "ipam_ip_ids.0", "scaleway_ipam_ip.shared", "id"),
+					resource.TestCheckResourceAttrPair("scaleway_lb.main", "ip_address", "scaleway_ipam_ip.shared", "address"),
+					resource.TestCheckResourceAttrPair("scaleway_lb.backup", "ip_address", "scaleway_ipam_ip.shared", "address"),
 				),
 			},
 		},

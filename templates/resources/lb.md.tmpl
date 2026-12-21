@@ -15,6 +15,46 @@ For more information, see the [main documentation](https://www.scaleway.com/en/d
 ### Basic
 
 ```terraform
+resource "scaleway_ipam_ip" "main" {
+  source {
+    regional = true
+  }
+}
+
+resource "scaleway_lb" "base" {
+  ipam_ip_ids = [scaleway_ipam_ip.main.id]
+  zone        = "fr-par-1"
+  type        = "LB-S"
+}
+```
+
+### Multi-AZ
+
+A regional IPAM IP can be shared between two standalone Load Balancers in different zones
+
+```terraform
+resource "scaleway_ipam_ip" "shared" {
+  source {
+    regional = true
+  }
+}
+
+resource "scaleway_lb" "main" {
+  ipam_ip_ids = [scaleway_ipam_ip.shared.id]
+  zone        = "fr-par-1"
+  type        = "LB-S"
+}
+
+resource "scaleway_lb" "backup" {
+  ipam_ip_ids = [scaleway_ipam_ip.shared.id]
+  zone        = "fr-par-2"
+  type        = "LB-S"
+}
+```
+
+### With flexible IPs (deprecated)
+
+```terraform
 resource "scaleway_lb_ip" "main" {
   zone = "fr-par-1"
 }
@@ -92,7 +132,11 @@ resource "scaleway_lb" "lb01" {
 
 The following arguments are supported:
 
-- `ip_ids` - (Optional) The List of IP IDs to attach to the Load Balancer.
+- `ipam_ip_ids` - (Optional) The list of IPAM public IP IDs to attach to the Load Balancer. Use a [`scaleway_ipam_ip`](./ipam_ip.md) resource to book the IPs. A regional IPAM IP can be attached to Load Balancers in different zones (multi-AZ).
+
+~> **Important:** Adding an IP to `ipam_ip_ids` attaches it in place, removing one will recreate the Load Balancer.
+
+- `ip_ids` - (Deprecated) Please use `ipam_ip_ids`. The List of flexible IP IDs to attach to the Load Balancer.
 
 ~> **Important:** Make sure to use a [`scaleway_lb_ip`](./lb_ip.md) resource to create the IPs.
 
@@ -101,8 +145,8 @@ The following arguments are supported:
 ~> **Important:** Updates to `ip_id` will recreate the Load Balancer.
 
 - `type` - (Required) The type of the Load Balancer. Please check the [migration section](#migration) to upgrade the type.
-- `assign_flexible_ip` - (Optional) Defines whether to automatically assign a flexible public IPv4 to the Load Balancer.
-- `assign_flexible_ipv6` - (Optional) Defines whether to automatically assign a flexible public IPv6 to the Load Balancer.
+- `assign_flexible_ip` - (Deprecated) Please use `ipam_ip_ids`. Defines whether to automatically assign a flexible public IPv4 to the Load Balancer.
+- `assign_flexible_ipv6` - (Deprecated) Please use `ipam_ip_ids`. Defines whether to automatically assign a flexible public IPv6 to the Load Balancer.
 - `name` - (Optional) The name of the Load Balancer.
 - `description` - (Optional) The description of the Load Balancer.
 - `tags` - (Optional) The tags associated with the Load Balancer.
