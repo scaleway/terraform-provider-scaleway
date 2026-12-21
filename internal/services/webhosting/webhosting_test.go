@@ -22,7 +22,6 @@ func TestAccWebhosting_Basic(t *testing.T) {
 	defer tt.Cleanup()
 
 	const (
-		resourceName = "scaleway_webhosting.main"
 		initialEmail = "hashicorp@scaleway.com"
 		updatedEmail = "updated@example.com"
 		config       = `
@@ -51,8 +50,8 @@ func TestAccWebhosting_Basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckWebhostingExists(tt, "scaleway_webhosting.main"),
 					resource.TestCheckResourceAttrPair("scaleway_webhosting.main", "offer_id", "data.scaleway_webhosting_offer.by_name", "offer_id"),
-					resource.TestCheckResourceAttr(resourceName, "email", initialEmail),
-					acctest.CheckResourceIDPersisted(resourceName, &hostingID),
+					resource.TestCheckResourceAttr("scaleway_webhosting.main", "email", initialEmail),
+					acctest.CheckResourceIDPersisted("scaleway_webhosting.main", &hostingID),
 					resource.TestCheckResourceAttr("scaleway_webhosting.main", "domain", "devtools-tf-tests.scaleway.com"),
 					resource.TestCheckResourceAttr("scaleway_webhosting.main", "status", webhostingSDK.HostingStatusReady.String()),
 					resource.TestCheckResourceAttr("scaleway_webhosting.main", "tags.0", "devtools"),
@@ -75,12 +74,12 @@ func TestAccWebhosting_Basic(t *testing.T) {
 			{
 				Config: fmt.Sprintf(config, updatedEmail),
 				Check: resource.ComposeTestCheckFunc(
-					acctest.CheckResourceIDPersisted(resourceName, &hostingID),
-					resource.TestCheckResourceAttr(resourceName, "email", updatedEmail),
+					acctest.CheckResourceIDPersisted("scaleway_webhosting.main", &hostingID),
+					resource.TestCheckResourceAttr("scaleway_webhosting.main", "email", updatedEmail),
 				),
 			},
 			{
-				ResourceName:      resourceName,
+				ResourceName:      "scaleway_webhosting.main",
 				ImportState:       true,
 				ImportStateVerify: true,
 				// The API can append its managed "internal" tag between reads.
