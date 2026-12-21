@@ -145,7 +145,7 @@ func TestAccPrivateNetworkInterface_WithIPAM(t *testing.T) {
 
 		resource "scaleway_vpc_private_network" "pn" {
 			name = "TestAccScalewayInstancePrivateNetworkInterface_IPAM"
-			pv4_subnet {
+			ipv4_subnet {
 				subnet = "172.16.64.0/22"
 			}
 			vpc_id = scaleway_vpc.vpc.id
