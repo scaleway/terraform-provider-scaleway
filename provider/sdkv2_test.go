@@ -325,7 +325,6 @@ func TestSDKProvider_ResourceHasSRNAttribute(t *testing.T) {
 	// Resources for which the namespace already implements srn, but
 	// srns are specifically not present for these resources in their API:
 	noSrnOnResources := []string{
-		"scaleway_cockpit_token",
 		"scaleway_domain_record",
 		"scaleway_function_token",
 		"scaleway_instance_user_data",
@@ -413,9 +412,6 @@ func TestSDKProvider_DataSourceHasSRNAttribute(t *testing.T) {
 		"scaleway_apple_silicon_os",
 		"scaleway_audit_trail_event",
 		"scaleway_baremetal_partition_schema",
-		"scaleway_cockpit_config",
-		"scaleway_cockpit_preconfigured_alert",
-		"scaleway_cockpit_products",
 		"scaleway_domain_record",
 		"scaleway_instance_server_type",
 		"scaleway_key_manager_verify",
