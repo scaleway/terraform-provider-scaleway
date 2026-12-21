@@ -101,6 +101,8 @@ func TestAccDataSourceServer_Basic(t *testing.T) {
 					resource.TestCheckResourceAttrPair(
 						"data.scaleway_baremetal_server.by_id", "name",
 						"scaleway_baremetal_server.main", "name"),
+					resource.TestCheckResourceAttrWith("data.scaleway_baremetal_server.by_name", "srn", acctest.CheckSRN("elastic-metal", "servers")),
+					resource.TestCheckResourceAttrWith("data.scaleway_baremetal_server.by_id", "srn", acctest.CheckSRN("elastic-metal", "servers")),
 				),
 			},
 		},

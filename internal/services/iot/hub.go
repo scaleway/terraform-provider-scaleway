@@ -133,6 +133,11 @@ func hubSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "The current number of connected devices in the Hub",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the IoT Hub",
+		},
 	}
 }
 
@@ -290,6 +295,7 @@ func setHubState(ctx context.Context, d *schema.ResourceData, m any, response *i
 	_ = d.Set("disable_events", response.DisableEvents)
 	_ = d.Set("events_topic_prefix", response.EventsTopicPrefix)
 	_ = d.Set("device_auto_provisioning", response.EnableDeviceAutoProvisioning)
+	_ = d.Set("srn", response.Srn)
 	_ = d.Set("mqtt_ca_url", computeIotHubCaURL(response.ProductPlan, region))
 	mqttURL := d.Get("mqtt_ca_url")
 

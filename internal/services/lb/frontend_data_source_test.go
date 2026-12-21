@@ -46,6 +46,7 @@ func TestAccDataSourceFrontend_Basic(t *testing.T) {
 					}
 				`,
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_frontend.byID", "srn", acctest.CheckSRN("lb", "frontends")),
 					resource.TestCheckResourceAttrPair(
 						"data.scaleway_lb_frontend.byID", "name",
 						"scaleway_lb_frontend.frt01", "name"),

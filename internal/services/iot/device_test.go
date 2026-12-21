@@ -62,6 +62,7 @@ func TestAccDevice_Minimal(t *testing.T) {
 					resource.TestCheckResourceAttrSet("scaleway_iot_device.default-1", "name"),
 					resource.TestCheckResourceAttr("scaleway_iot_device.default-1", "allow_insecure", "false"),
 					resource.TestCheckResourceAttr("scaleway_iot_device.default-1", "allow_multiple_connections", "false"),
+					resource.TestCheckResourceAttrWith("scaleway_iot_device.default-1", "srn", acctest.CheckSRN("iot-hub", "devices")),
 				),
 			},
 		},

@@ -28,6 +28,7 @@ description: |-
 - `password` (String) Password for the Kafka user
 - `private_network` (List of Object) Private network to expose your Kafka cluster (see [below for nested schema](#nestedatt--private_network))
 - `public_network` (List of Object) Public endpoint configuration (see [below for nested schema](#nestedatt--public_network))
+- `srn` (String) The Scaleway Resource Name (SRN) of the Kafka cluster
 - `status` (String) The status of the cluster
 - `tags` (List of String) List of tags to apply
 - `updated_at` (String) Date and time of cluster last update (RFC 3339 format)

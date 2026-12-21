@@ -63,10 +63,12 @@ data "scaleway_kafka_cluster" "by_id" {
 					resource.TestCheckResourceAttr("data.scaleway_kafka_cluster.by_name", "node_amount", "1"),
 					resource.TestCheckResourceAttr("data.scaleway_kafka_cluster.by_name", "volume_type", "sbs_5k"),
 					resource.TestCheckResourceAttr("data.scaleway_kafka_cluster.by_name", "volume_size_in_gb", "10"),
+					resource.TestCheckResourceAttrWith("data.scaleway_kafka_cluster.by_name", "srn", acctest.CheckSRN("kafka", "clusters")),
 
 					resource.TestCheckResourceAttr("data.scaleway_kafka_cluster.by_id", "name", "tf-test-kafka-datasource"),
 					resource.TestCheckResourceAttrSet("data.scaleway_kafka_cluster.by_id", "id"),
 					resource.TestCheckResourceAttrPair("data.scaleway_kafka_cluster.by_id", "id", "scaleway_kafka_cluster.main", "id"),
+					resource.TestCheckResourceAttrWith("data.scaleway_kafka_cluster.by_id", "srn", acctest.CheckSRN("kafka", "clusters")),
 				),
 			},
 		},

@@ -103,9 +103,13 @@ func TestAccDataSourceACLs_Basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet("data.scaleway_lb_acls.byFrontID", "acls.0.id"),
 					resource.TestCheckResourceAttrSet("data.scaleway_lb_acls.byFrontID", "acls.1.id"),
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_acls.byFrontID", "acls.0.srn", acctest.CheckSRN("lb", "acls")),
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_acls.byFrontID", "acls.1.srn", acctest.CheckSRN("lb", "acls")),
 
 					resource.TestCheckResourceAttrSet("data.scaleway_lb_acls.byFrontID_and_name", "acls.0.id"),
 					resource.TestCheckResourceAttrSet("data.scaleway_lb_acls.byFrontID_and_name", "acls.1.id"),
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_acls.byFrontID_and_name", "acls.0.srn", acctest.CheckSRN("lb", "acls")),
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_acls.byFrontID_and_name", "acls.1.srn", acctest.CheckSRN("lb", "acls")),
 				),
 			},
 		},

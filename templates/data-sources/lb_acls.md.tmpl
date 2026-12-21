@@ -39,6 +39,7 @@ In addition to all arguments above, the following attributes are exported:
 - `acls` - List of retrieved ACLs
     - `id` - The associated ACL ID.
       ~> **Important:** LB ACLs' IDs are [zoned](../guides/regions_and_zones.md#resource-ids), which means they are of the form `{zone}/{id}`, e.g. `fr-par-1/11111111-1111-1111-1111-111111111111`
+    - `srn` - The Scaleway Resource Name (SRN) of the ACL.
     - `created_at` - The date on which the ACL was created (RFC 3339 format).
     - `update_at` - The date on which the ACL was last updated (RFC 3339 format).
     - `index` - The priority of this ACL in the ordered list.

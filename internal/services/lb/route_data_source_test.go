@@ -49,6 +49,7 @@ func TestAccDataSourceRoute_Basic(t *testing.T) {
 					}
 				`,
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_route.byID", "srn", acctest.CheckSRN("lb", "routes")),
 					resource.TestCheckResourceAttrPair(
 						"data.scaleway_lb_route.byID", "name",
 						"scaleway_lb_route.rt01", "name"),

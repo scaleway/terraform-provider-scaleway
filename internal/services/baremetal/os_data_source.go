@@ -46,6 +46,11 @@ func osSchema() map[string]*schema.Schema {
 			ValidateDiagFunc: verify.IsUUIDorUUIDWithLocality(),
 			ConflictsWith:    []string{"name"},
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the os",
+		},
 		"zone": zonal.Schema(),
 	}
 }
@@ -56,7 +61,7 @@ func DataSourceOSRead(ctx context.Context, d *schema.ResourceData, m any) diag.D
 		return diag.FromErr(err)
 	}
 
-	var osVersion, osName string
+	var osVersion, osName, osSrn string
 
 	osID, ok := d.GetOk("os_id")
 	if ok {
@@ -73,6 +78,7 @@ func DataSourceOSRead(ctx context.Context, d *schema.ResourceData, m any) diag.D
 
 		osVersion = res.Version
 		osName = res.Name
+		osSrn = res.Srn
 	} else {
 		// Get server by zone and name.
 		res, err := api.ListOS(&baremetal.ListOSRequest{
@@ -88,7 +94,7 @@ func DataSourceOSRead(ctx context.Context, d *schema.ResourceData, m any) diag.D
 
 		for _, os := range res.Os {
 			if os.Name == d.Get("name") && os.Version == d.Get("version") {
-				osID, osVersion, osName = os.ID, os.Version, os.Name
+				osID, osVersion, osName, osSrn = os.ID, os.Version, os.Name, os.Srn
 
 				break
 			}
@@ -102,6 +108,7 @@ func DataSourceOSRead(ctx context.Context, d *schema.ResourceData, m any) diag.D
 	_ = d.Set("zone", zone)
 	_ = d.Set("name", osName)
 	_ = d.Set("version", osVersion)
+	_ = d.Set("srn", osSrn)
 
 	return nil
 }
