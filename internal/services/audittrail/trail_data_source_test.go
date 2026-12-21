@@ -13,7 +13,7 @@ func TestAccDataSourceTrail_Basic(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
 
-	region, orgID, projectID := acctest.GetDefaultsOrSkip(t, tt)
+	region, orgID, projectID := tt.GetDefaultsOrSkip()
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,
@@ -52,7 +52,7 @@ func TestAccDataSourceTrail_WithDefaults(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
 
-	region, orgID, projectID := acctest.GetDefaultsOrSkip(t, tt)
+	region, orgID, projectID := tt.GetDefaultsOrSkip()
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,
@@ -88,7 +88,7 @@ func TestAccDataSourceTrail_NoTrail(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
 
-	region, orgID, _ := acctest.GetDefaultsOrSkip(t, tt)
+	region, orgID, _ := tt.GetDefaultsOrSkip()
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,

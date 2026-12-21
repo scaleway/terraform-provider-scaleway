@@ -197,22 +197,22 @@ func SkipUnlessDefaultProjectID(t *testing.T, tt *TestTools) {
 
 // GetDefaultsOrSkip resolves the client default region, organization ID and project ID,
 // skipping the test if any of them is unset.
-func GetDefaultsOrSkip(t *testing.T, tt *TestTools) (region scw.Region, orgID, projectID string) {
-	t.Helper()
+func (tt *TestTools) GetDefaultsOrSkip() (region scw.Region, orgID, projectID string) {
+	tt.T.Helper()
 
 	orgID, orgIDExists := tt.Meta.ScwClient().GetDefaultOrganizationID()
 	if !orgIDExists {
-		t.Skip("No default organization ID found, skipping test")
+		tt.T.Skip("No default organization ID found, skipping test")
 	}
 
 	projectID, projectIDExists := tt.Meta.ScwClient().GetDefaultProjectID()
 	if !projectIDExists {
-		t.Skip("No default project ID found, skipping test")
+		tt.T.Skip("No default project ID found, skipping test")
 	}
 
 	region, regionExists := tt.Meta.ScwClient().GetDefaultRegion()
 	if !regionExists {
-		t.Skip("No default region found, skipping test")
+		tt.T.Skip("No default region found, skipping test")
 	}
 
 	return region, orgID, projectID

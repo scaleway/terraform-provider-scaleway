@@ -19,7 +19,7 @@ func TestAccTrailResource_Basic(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
 
-	region, orgID, projectID := acctest.GetDefaultsOrSkip(t, tt)
+	region, orgID, projectID := tt.GetDefaultsOrSkip()
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,
@@ -57,7 +57,7 @@ func TestAccTrailResource_WithDefaults(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
 
-	region, orgID, projectID := acctest.GetDefaultsOrSkip(t, tt)
+	region, orgID, projectID := tt.GetDefaultsOrSkip()
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,
@@ -87,7 +87,7 @@ func TestAccTrailResource_CockpitUpdate(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
 
-	_, orgID, projectID := acctest.GetDefaultsOrSkip(t, tt)
+	_, orgID, projectID := tt.GetDefaultsOrSkip()
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,
@@ -140,7 +140,7 @@ func TestAccTrailResource_Identity(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
 
-	region, orgID, projectID := acctest.GetDefaultsOrSkip(t, tt)
+	region, orgID, projectID := tt.GetDefaultsOrSkip()
 
 	resourceName := "scaleway_audit_trail_trail.main"
 
