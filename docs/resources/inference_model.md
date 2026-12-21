@@ -90,6 +90,7 @@ In addition to all arguments above, the following attributes are exported:
             - `quantization_bits` - Number of bits used for quantization (e.g., 8, 16).
             - `allowed` - Whether this quantization is allowed.
             - `max_context_size` - Maximum context length supported by this quantization.
+- `srn` - The Scaleway Resource Name (SRN) of the model
 
 ## Import
 

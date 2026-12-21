@@ -194,6 +194,11 @@ func routeSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "The date and time of the creation of the IoT Route",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the IoT Route",
+		},
 	}
 }
 
@@ -292,6 +297,7 @@ func ResourceIotRouteRead(ctx context.Context, d *schema.ResourceData, m any) di
 	_ = d.Set("hub_id", regional.NewID(region, response.HubID).String())
 	_ = d.Set("topic", response.Topic)
 	_ = d.Set("created_at", response.CreatedAt.String())
+	_ = d.Set("srn", response.Srn)
 
 	switch response.Type {
 	case iot.RouteRouteTypeDatabase:

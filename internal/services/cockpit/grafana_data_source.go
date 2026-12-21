@@ -33,10 +33,11 @@ type GrafanaDataSource struct {
 }
 
 type grafanaDataSourceModel struct {
-	ID         types.String `tfsdk:"id"`
-	ProjectID  types.String `tfsdk:"project_id"`
-	GrafanaURL types.String `tfsdk:"grafana_url"`
-	SRN        types.String `tfsdk:"srn"`
+	ID           types.String `tfsdk:"id"`
+	ProjectID    types.String `tfsdk:"project_id"`
+	GrafanaURL   types.String `tfsdk:"grafana_url"`
+	GrafanaOrgID types.Int64  `tfsdk:"grafana_org_id"`
+	SRN          types.String `tfsdk:"srn"`
 }
 
 func (d *GrafanaDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -48,10 +49,11 @@ func (d *GrafanaDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 		MarkdownDescription: cockpitGrafanaDataSourceDescription,
 		Description:         cockpitGrafanaDataSourceDescription,
 		Attributes: map[string]schema.Attribute{
-			"id":          schema.StringAttribute{Computed: true, MarkdownDescription: "The project ID"},
-			"project_id":  account.ProjectIDSchemaAttributeOptional("The project ID associated with the Grafana instance"),
-			"grafana_url": schema.StringAttribute{Computed: true, MarkdownDescription: "The URL to access the Grafana dashboard"},
-			"srn":         schema.StringAttribute{Computed: true, MarkdownDescription: "The Scaleway Resource Name (SRN) of the Grafana instance"},
+			"id":             schema.StringAttribute{Computed: true, MarkdownDescription: "The project ID"},
+			"project_id":     account.ProjectIDSchemaAttributeOptional("The project ID associated with the Grafana instance"),
+			"grafana_url":    schema.StringAttribute{Computed: true, MarkdownDescription: "The URL to access the Grafana dashboard"},
+			"grafana_org_id": schema.Int64Attribute{Computed: true, MarkdownDescription: "The ID of the Grafana organization of the project"},
+			"srn":            schema.StringAttribute{Computed: true, MarkdownDescription: "The Scaleway Resource Name (SRN) of the Grafana instance"},
 		},
 	}
 }
@@ -97,6 +99,7 @@ func (d *GrafanaDataSource) Read(ctx context.Context, req datasource.ReadRequest
 	data.ID = types.StringValue(projectID)
 	data.ProjectID = types.StringValue(projectID)
 	data.GrafanaURL = types.StringValue(grafana.GrafanaURL)
+	data.GrafanaOrgID = types.Int64Value(grafana.GrafanaOrgID)
 	data.SRN = types.StringValue(grafana.Srn)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)

@@ -12,7 +12,7 @@ editorconfig-checker = "4.0.2"
 "github:bflad/tfproviderdocs" = "0.12.1"
 "github:hashicorp/terraform-plugin-docs" = "0.25.0"
 "github:owenlamont/ryl" = "v0.29.0"
-go = "1.27.4"
+go = "1.27.5"
 "go:github.com/boumenot/gocover-cobertura" = "1.5"
 "go:github.com/go-delve/delve/cmd/dlv" = "1.27"
 "go:github.com/jfrappier/tfsprout/cmd/tfsproutx" = "0.2.0"
@@ -23,7 +23,7 @@ goreleaser = "2.18"
 jq = "1.8.2"
 node = "24.22.3"
 opentofu = "1.12"
-pnpm = "10.34.9"
+pnpm = "10.34.10"
 rumdl = "0.2"
 shellcheck = "0.11.0"
 shfmt = "3.14.1"
@@ -56,6 +56,23 @@ tfplugindocs "${args[@]}" > "${output[@]}"
 ''',
   { task = "fmt:markdown" },
 ]
+
+[tasks.'check:lockfile']
+description = "check that the mise.lock is up to date"
+usage = '''
+flag "-q --quiet" negate="--verbose" {
+  default #true
+}
+'''
+run = '''
+# Both --quiet and --silent are inert here because the flood is the command
+# output, not log messages. Errors are sent to stderr, so we just fake it.
+output=(/dev/stdout)
+if [ "${usage_quiet}" == "true" ]; then
+  output=(/dev/null)
+fi
+mise lock --check > "${output[@]}"
+'''
 
 [tasks.'check:doc']
 description = "check that the documentation is up to date"
@@ -115,7 +132,7 @@ go "${args[@]}"
 [tasks.'fmt:markdown']
 description = "format the markdown files (documentation)"
 run = '''
-rumdl fmt -s --no-cache .
+rumdl fmt --no-cache .
 '''
 
 [tasks.'fmt:go']
@@ -206,11 +223,13 @@ editorconfig-checker
 '''
 
 [tasks.'lint:tfproviderdocs']
+depends = ["gen:doc"]
 run = '''
 tfproviderdocs check -provider-name scaleway -enable-contents-check
 '''
 
 [tasks.'lint:tfplugindocs']
+depends = ["gen:doc"]
 usage = '''
 flag "-q --quiet" negate="--verbose" {
   default #true

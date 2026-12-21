@@ -15,7 +15,7 @@ func TestAccDataSourceMessageQDeployment_ByName(t *testing.T) {
 	acctest.SkipUnlessDefaultProjectID(t, tt)
 
 	latestVersion := fetchLatestVersion(tt)
-	nodeType := fetchAvailableNodeType(tt)
+	nodeType := fetchEligibleNodeType(tt)
 
 	resource.ParallelTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,
@@ -51,6 +51,7 @@ data "scaleway_messageq_deployment" "by_name" {
 					resource.TestCheckResourceAttr("data.scaleway_messageq_deployment.by_name", "node_count", "1"),
 					resource.TestCheckResourceAttr("data.scaleway_messageq_deployment.by_name", "node_type", nodeType),
 					resource.TestCheckResourceAttrSet("data.scaleway_messageq_deployment.by_name", "status"),
+					resource.TestCheckResourceAttrWith("data.scaleway_messageq_deployment.by_name", "srn", acctest.CheckSRN("messageq", "deployments")),
 				),
 			},
 		},
@@ -64,7 +65,7 @@ func TestAccDataSourceMessageQDeployment_ByID(t *testing.T) {
 	acctest.SkipUnlessDefaultProjectID(t, tt)
 
 	latestVersion := fetchLatestVersion(tt)
-	nodeType := fetchAvailableNodeType(tt)
+	nodeType := fetchEligibleNodeType(tt)
 
 	resource.ParallelTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: tt.ProviderFactories,
@@ -97,6 +98,7 @@ data "scaleway_messageq_deployment" "by_id" {
 					),
 					resource.TestCheckResourceAttr("data.scaleway_messageq_deployment.by_id", "name", "tf-test-ds-messageq-by-id"),
 					resource.TestCheckResourceAttrSet("data.scaleway_messageq_deployment.by_id", "status"),
+					resource.TestCheckResourceAttrWith("data.scaleway_messageq_deployment.by_id", "srn", acctest.CheckSRN("messageq", "deployments")),
 				),
 			},
 		},

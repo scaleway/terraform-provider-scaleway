@@ -49,3 +49,4 @@ In addition to all arguments above, the following attributes are exported:
     - `project_ids` - List of project IDs scoped to the rule.
     - `permission_set_names` - Names of permission sets bound to the rule.
     - `condition` - The condition of the rule.
+    - `deny` - Select whether the rule should remove the permissions instead of granting them.

@@ -45,6 +45,7 @@ func TestAccDataSourceCertificate_Basic(t *testing.T) {
 					}
 				`,
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("data.scaleway_lb_certificate.byID", "srn", acctest.CheckSRN("lb", "certificates")),
 					resource.TestCheckResourceAttrPair(
 						"data.scaleway_lb_certificate.byID", "name",
 						"scaleway_lb_certificate.main", "name"),

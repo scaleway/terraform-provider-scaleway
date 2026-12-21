@@ -147,6 +147,11 @@ func offerSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "Stock status for this offer",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the offer",
+		},
 	}
 }
 
@@ -226,6 +231,7 @@ func dataSourceOfferRead(ctx context.Context, d *schema.ResourceData, m any) dia
 	_ = d.Set("disk", flattenDisks(offer.Disks))
 	_ = d.Set("memory", flattenMemory(offer.Memories))
 	_ = d.Set("stock", offer.Stock.String())
+	_ = d.Set("srn", offer.Srn)
 
 	return nil
 }

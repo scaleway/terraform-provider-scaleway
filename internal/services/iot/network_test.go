@@ -43,6 +43,7 @@ func TestAccNetwork_Minimal(t *testing.T) {
 					resource.TestCheckResourceAttrSet("scaleway_iot_network.default", "endpoint"),
 					resource.TestCheckResourceAttrSet("scaleway_iot_network.default", "secret"),
 					resource.TestCheckResourceAttrSet("scaleway_iot_network.default", "created_at"),
+					resource.TestCheckResourceAttrWith("scaleway_iot_network.default", "srn", acctest.CheckSRN("iot-hub", "networks")),
 				),
 			},
 		},

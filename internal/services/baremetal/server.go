@@ -350,6 +350,11 @@ If this behaviour is wanted, please set 'reinstall_on_ssh_key_changes' argument 
 			Description:  "Configuration data to pass to cloud-init such as a YAML cloud config data or a user-data script",
 			ValidateFunc: validation.StringLenBetween(0, 127998),
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the server",
+		},
 	}
 }
 
@@ -580,6 +585,7 @@ func ResourceServerRead(ctx context.Context, d *schema.ResourceData, m any) diag
 	_ = d.Set("ipv4", flattenIPv4s(server.IPs))
 	_ = d.Set("ipv6", flattenIPv6s(server.IPs))
 	_ = d.Set("protected", server.Protected)
+	_ = d.Set("srn", server.Srn)
 
 	var cloudInit string
 	if server.UserData != nil {
@@ -892,6 +898,27 @@ func ResourceServerDelete(ctx context.Context, d *schema.ResourceData, m any) di
 	api, zonedID, err := NewAPIWithZoneAndID(m, d.Id())
 	if err != nil {
 		return diag.FromErr(err)
+	}
+
+	server, err := api.GetServer(&baremetal.GetServerRequest{
+		Zone:     zonedID.Zone,
+		ServerID: zonedID.ID,
+	})
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	if server.Protected {
+		return diag.Diagnostics{
+			{
+				Severity: diag.Error,
+				Summary:  fmt.Sprintf("Cannot delete protected baremetal server %q", server.Name),
+				Detail: "This server has `protected = true`, so its deletion is denied by the Scaleway API. " +
+					"To delete it, set `protected = false` in your configuration and run `terraform apply` " +
+					"to unprotect the server, then run `terraform destroy`.",
+				AttributePath: cty.GetAttrPath("protected"),
+			},
+		}
 	}
 
 	err = detachAllPrivateNetworkFromServer(ctx, d, m, zonedID.ID)

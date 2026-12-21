@@ -53,8 +53,8 @@ func TestAccRoute_RDB(t *testing.T) {
 							topic  = "#"
 							database {
 								query  = "SELECT NOW()"
-								host   = scaleway_rdb_instance.minimal.endpoint_ip
-								port   = scaleway_rdb_instance.minimal.endpoint_port
+								host   = scaleway_rdb_instance.minimal.public_endpoint.ip
+								port   = scaleway_rdb_instance.minimal.public_endpoint.port
 								dbname = "rdb"
 								username = scaleway_rdb_instance.minimal.user_name
 								password = scaleway_rdb_instance.minimal.password
@@ -73,6 +73,7 @@ func TestAccRoute_RDB(t *testing.T) {
 					resource.TestCheckResourceAttrSet("scaleway_iot_route.default", "database.0.username"),
 					resource.TestCheckResourceAttr("scaleway_iot_route.default", "database.0.password", "T3stP4ssw0rdD0N0tUs3!"),
 					resource.TestCheckResourceAttr("scaleway_iot_route.default", "database.0.dbname", "rdb"),
+					resource.TestCheckResourceAttrWith("scaleway_iot_route.default", "srn", acctest.CheckSRN("iot-hub", "routes")),
 				),
 			},
 		},
@@ -184,6 +185,7 @@ func TestAccRoute_REST(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_iot_route.default", "rest.0.verb", "get"),
 					resource.TestCheckResourceAttr("scaleway_iot_route.default", "rest.0.uri", "http://scaleway.com"),
 					resource.TestCheckResourceAttr("scaleway_iot_route.default", "rest.0.headers.X-terraform-test", "inprogress"),
+					resource.TestCheckResourceAttrWith("scaleway_iot_route.default", "srn", acctest.CheckSRN("iot-hub", "routes")),
 				),
 			},
 		},

@@ -47,6 +47,7 @@ func TestAccFrontend_Basic(t *testing.T) {
 					}
 				`,
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("scaleway_lb_frontend.frt01", "srn", acctest.CheckSRN("lb", "frontends")),
 					isFrontendPresent(tt, "scaleway_lb_frontend.frt01"),
 					resource.TestCheckResourceAttr("scaleway_lb_frontend.frt01", "inbound_port", "80"),
 					resource.TestCheckResourceAttr("scaleway_lb_frontend.frt01", "timeout_client", ""),

@@ -1461,7 +1461,6 @@ func testAccCheckK8SPoolConfigPlacementGroup(version string) string {
 resource "scaleway_instance_placement_group" "placement_group" {
   name        = "test-pool-placement-group"
   policy_type = "max_availability"
-  policy_mode = "optional"
 }
 
 resource "scaleway_k8s_pool" "placement_group" {
@@ -1496,7 +1495,6 @@ func testAccCheckK8SPoolConfigPlacementGroupWithCustomZone(version string) strin
 resource "scaleway_instance_placement_group" "placement_group" {
   name        = "test-pool-placement-group"
   policy_type = "max_availability"
-  policy_mode = "optional"
   zone        = "nl-ams-2"
 }
 
@@ -1537,7 +1535,6 @@ func testAccCheckK8SPoolConfigPlacementGroupWithMultiZone(version string) string
 resource "scaleway_instance_placement_group" "placement_group" {
   name        = "test-pool-placement-group"
   policy_type = "max_availability"
-  policy_mode = "optional"
   zone        = "nl-ams-1"
 }
 

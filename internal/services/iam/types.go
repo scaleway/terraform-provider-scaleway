@@ -35,6 +35,7 @@ func expandPolicyRuleSpecs(d any) []*iam.RuleSpecs {
 		rule := &iam.RuleSpecs{
 			PermissionSetNames: expandPermissionSetNames(mapRule["permission_set_names"]),
 			Condition:          mapRule["condition"].(string),
+			Deny:               mapRule["deny"].(bool),
 		}
 
 		if orgID, orgIDExists := mapRule["organization_id"]; orgIDExists && orgID.(string) != "" {
@@ -73,6 +74,8 @@ func flattenPolicyRules(rules []*iam.Rule) any {
 		if rule.Condition != "" {
 			rawRule["condition"] = rule.Condition
 		}
+
+		rawRule["deny"] = rule.Deny
 
 		rawRules = append(rawRules, rawRule)
 	}

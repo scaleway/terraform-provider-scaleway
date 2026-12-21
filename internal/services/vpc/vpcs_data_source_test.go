@@ -65,6 +65,11 @@ func TestAccDataSourceVPCs_Basic(t *testing.T) {
 					resource.TestCheckResourceAttrSet("data.scaleway_vpcs.vpcs_by_name", "vpcs.0.id"),
 					resource.TestCheckResourceAttrSet("data.scaleway_vpcs.vpcs_by_name", "vpcs.1.id"),
 
+					resource.TestCheckResourceAttrWith("data.scaleway_vpcs.vpcs_by_name", "vpcs.0.srn", acctest.CheckSRN("vpc", "vpcs")),
+					resource.TestCheckResourceAttrWith("data.scaleway_vpcs.vpcs_by_name", "vpcs.1.srn", acctest.CheckSRN("vpc", "vpcs")),
+					resource.TestCheckResourceAttrWith("data.scaleway_vpcs.vpcs_by_tag", "vpcs.0.srn", acctest.CheckSRN("vpc", "vpcs")),
+					resource.TestCheckResourceAttrWith("data.scaleway_vpcs.vpcs_by_tag", "vpcs.1.srn", acctest.CheckSRN("vpc", "vpcs")),
+
 					resource.TestCheckNoResourceAttr("data.scaleway_vpcs.vpcs_by_name_other_region", "vpcs.0.id"),
 				),
 			},

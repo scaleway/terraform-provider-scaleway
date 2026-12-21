@@ -1,7 +1,6 @@
 package provider_test
 
 import (
-	"context"
 	"os"
 	"testing"
 
@@ -33,7 +32,7 @@ func TestSDKv2ProviderConfigSources_ActiveProfile(t *testing.T) {
 
 		// Test with an empty provider config
 		profile, credentialsSource, err := meta.LoadProfile(
-			context.Background(),
+			t.Context(),
 			providerSchema,
 		)
 		if err != nil {
@@ -89,7 +88,7 @@ func TestSDKv2ProviderConfigSources_ProviderConfig(t *testing.T) {
 		})
 
 		profile, credentialsSource, err := meta.LoadProfile(
-			context.Background(),
+			t.Context(),
 			providerSchema,
 		)
 		if err != nil {
@@ -149,7 +148,7 @@ func TestSDKv2ProviderConfigSources_EnvConfig(t *testing.T) {
 		})
 
 		profile, credentialsSource, err := meta.LoadProfile(
-			context.Background(),
+			t.Context(),
 			providerSchema,
 		)
 		if err != nil {
@@ -194,7 +193,7 @@ func TestSDKv2ProviderConfigSources_NoConfig(t *testing.T) {
 		providerSchema := generateProviderSchema(t, map[string]any{})
 
 		profile, _, err := meta.LoadProfile(
-			context.Background(),
+			t.Context(),
 			providerSchema,
 		)
 		if err != nil {

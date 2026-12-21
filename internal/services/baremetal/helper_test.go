@@ -19,10 +19,14 @@ func getenv(key, fallback string) string {
 
 func IsOfferAvailable(offerName string, zone scw.Zone, tt *acctest.TestTools) bool {
 	api := baremetal.NewAPI(tt.Meta.ScwClient())
-	offer, _ := api.GetOfferByName(&baremetal.GetOfferByNameRequest{
+
+	offer, err := api.GetOfferByName(&baremetal.GetOfferByNameRequest{
 		OfferName: offerName,
 		Zone:      zone,
 	})
+	if err != nil {
+		tt.T.Fatalf("failed to get offer %q in zone %s: %v", offerName, zone, err)
+	}
 
 	return offer.Stock == baremetal.OfferStockAvailable
 }

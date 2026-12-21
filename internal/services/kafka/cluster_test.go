@@ -62,6 +62,7 @@ resource "scaleway_kafka_cluster" "main" {
 					resource.TestCheckResourceAttr("scaleway_kafka_cluster.main", "volume_type", "sbs_5k"),
 					resource.TestCheckResourceAttr("scaleway_kafka_cluster.main", "volume_size_in_gb", "10"),
 					resource.TestCheckResourceAttrSet("scaleway_kafka_cluster.main", "mono_az_zone"),
+					resource.TestCheckResourceAttrWith("scaleway_kafka_cluster.main", "srn", acctest.CheckSRN("kafka", "clusters")),
 
 					// Private network is present
 					resource.TestCheckResourceAttr("scaleway_kafka_cluster.main", "private_network.#", "1"),

@@ -83,6 +83,11 @@ func ipSchema() map[string]*schema.Schema {
 			Optional:    true,
 			Description: "The tags associated with the flexible IP",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the IP",
+		},
 		"region": regional.ComputedSchema(),
 	}
 }
@@ -101,7 +106,6 @@ func resourceLbIPCreate(ctx context.Context, d *schema.ResourceData, m any) diag
 	createReq := &lbSDK.ZonedAPICreateIPRequest{
 		Zone:      zone,
 		ProjectID: types.ExpandStringPtr(d.Get("project_id")),
-		Reverse:   types.ExpandStringPtr(d.Get("reverse")),
 		IsIPv6:    d.Get("is_ipv6").(bool),
 		Tags:      types.ExpandStrings(d.Get("tags")),
 	}
@@ -114,6 +118,18 @@ func resourceLbIPCreate(ctx context.Context, d *schema.ResourceData, m any) diag
 	err = identity.SetZonalIdentity(d, res.Zone, res.ID)
 	if err != nil {
 		return diag.FromErr(err)
+	}
+
+	// The reverse is set after creation so it can be retried until it resolves to the newly allocated IP.
+	if reverse, ok := d.GetOk("reverse"); ok {
+		err = retryUpdateIPReverseDNS(ctx, lbAPI, &lbSDK.ZonedAPIUpdateIPRequest{
+			Zone:    res.Zone,
+			IPID:    res.ID,
+			Reverse: types.ExpandStringPtr(reverse),
+		}, d.Timeout(schema.TimeoutCreate))
+		if err != nil {
+			return diag.FromErr(err)
+		}
 	}
 
 	return resourceLbIPRead(ctx, d, m)
@@ -173,6 +189,7 @@ func setIPState(d *schema.ResourceData, ip *lbSDK.IP, zone scw.Zone) diag.Diagno
 	_ = d.Set("reverse", ip.Reverse)
 	_ = d.Set("lb_id", types.FlattenStringPtr(ip.LBID))
 	_ = d.Set("tags", ip.Tags)
+	_ = d.Set("srn", ip.Srn)
 
 	isIPv6 := false
 
@@ -254,7 +271,12 @@ func resourceLbIPUpdate(ctx context.Context, d *schema.ResourceData, m any) diag
 	}
 
 	if hasChanged {
-		_, err = lbAPI.UpdateIP(updateRequest, scw.WithContext(ctx))
+		if updateRequest.Reverse != nil {
+			err = retryUpdateIPReverseDNS(ctx, lbAPI, updateRequest, d.Timeout(schema.TimeoutUpdate))
+		} else {
+			_, err = lbAPI.UpdateIP(updateRequest, scw.WithContext(ctx))
+		}
+
 		if err != nil {
 			return diag.FromErr(err)
 		}

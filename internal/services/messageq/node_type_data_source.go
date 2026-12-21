@@ -41,6 +41,7 @@ type nodeTypeDataSourceModel struct {
 	Description          types.String `tfsdk:"description"`
 	StockStatus          types.String `tfsdk:"stock_status"`
 	InstanceRange        types.String `tfsdk:"instance_range"`
+	Srn                  types.String `tfsdk:"srn"`
 	Vcpus                types.Int64  `tfsdk:"vcpus"`
 	MemorySizeInGB       types.Int64  `tfsdk:"memory_size_in_gb"`
 	Disabled             types.Bool   `tfsdk:"disabled"`
@@ -106,6 +107,10 @@ func (d *NodeTypeDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 			"instance_range": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "Instance range associated with the node type offer",
+			},
+			"srn": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: "The Scaleway Resource Name (SRN) of the node type",
 			},
 			"available_volume_types": schema.ListNestedAttribute{
 				Computed:            true,
@@ -211,6 +216,7 @@ func (d *NodeTypeDataSource) Read(ctx context.Context, req datasource.ReadReques
 		Disabled:       types.BoolValue(found.Disabled),
 		Beta:           types.BoolValue(found.Beta),
 		InstanceRange:  types.StringValue(found.InstanceRange),
+		Srn:            types.StringValue(found.Srn),
 	}
 
 	state.AvailableVolumeTypes = flattenAvailableVolumeTypes(found.AvailableVolumeTypes, &resp.Diagnostics)

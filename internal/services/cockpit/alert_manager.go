@@ -1,6 +1,7 @@
 package cockpit
 
 import (
+	"cmp"
 	"context"
 	_ "embed"
 	"fmt"
@@ -514,6 +515,16 @@ func (r *AlertManagerResource) refresh(ctx context.Context, region scw.Region, p
 			model.ContactPoints = append(model.ContactPoints, contactPointModel{Email: types.StringValue(cp.Email.To)})
 		}
 	}
+
+	// Cockpit may return contacts in a different order than the plan or prior state.
+	positions := make(map[string]int, len(prior.ContactPoints))
+	for i, cp := range prior.ContactPoints {
+		positions[cp.Email.ValueString()] = len(prior.ContactPoints) - i
+	}
+
+	slices.SortStableFunc(model.ContactPoints, func(a, b contactPointModel) int {
+		return cmp.Compare(positions[b.Email.ValueString()], positions[a.Email.ValueString()])
+	})
 
 	if diags.HasError() {
 		return

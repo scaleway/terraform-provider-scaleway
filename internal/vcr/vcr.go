@@ -145,9 +145,6 @@ func NewHTTPRecorder(t *testing.T, pkgFolder string, update bool, realTransport 
 	if err != nil {
 		return nil, err
 	}
-	defer func(r *recorder.Recorder) {
-		_ = r.Stop()
-	}(r)
 
 	return r, nil
 }

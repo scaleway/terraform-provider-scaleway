@@ -138,6 +138,7 @@ resource "scaleway_edge_services_backend_stage" "main" {
         - `domain_name` - The Fully Qualified Domain Name (in the format subdomain.example.com) to use in HTTP requests sent towards your Load Balancer.
         - `has_websocket` - Defines whether to forward websocket requests to the load balancer.
         - `zone` - (Optional, Computed, Defaults to [provider](../index.md#arguments-reference) `zone`) The [zone](../guides/regions_and_zones.md#zones) of the Load Balancer.
+    - `health_check_mode` - (Optional) The health check mode used to probe the Load Balancer to determine whether it is reachable. Possible values are `tcp` (default, establishes a TCP connection) and `http` (sends an HTTP request).
 - `container_backend_config` - (Optional) The Scaleway Serverless Container backend linked to the backend stage.
     - `container_id` - (Required) The ID of the Serverless Container.
     - `region` - (Optional, Computed, Defaults to [provider](../index.md#arguments-reference) `region`) The [region](../guides/regions_and_zones.md#regions) of the Serverless Container.

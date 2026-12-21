@@ -196,6 +196,29 @@ func RetryOnStatus(ctx context.Context, policy RetryPolicy, fn func(context.Cont
 	return err
 }
 
+// RetryOnReverseDNSError retries fn while the API rejects the reverse because it does not resolve to the IP yet,
+// up to timeout. Any other error, or a reverse error outliving the window, is returned to the caller
+func RetryOnReverseDNSError(ctx context.Context, timeout time.Duration, waitTime time.Duration, fn func(context.Context) error) error {
+	if DefaultWaitRetryInterval != nil {
+		waitTime = *DefaultWaitRetryInterval
+	}
+
+	deadline := time.Now().Add(timeout)
+
+	for {
+		err := fn(ctx)
+		if err == nil || !httperrors.IsReverseDNSResolveError(err) || time.Now().After(deadline) {
+			return err
+		}
+
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(waitTime):
+		}
+	}
+}
+
 func RetryOnTransientStateError[T any, U any](action func() (T, error), waiter func() (U, error)) (T, error) {
 	t, err := action()
 

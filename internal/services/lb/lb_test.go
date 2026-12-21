@@ -38,6 +38,7 @@ func TestAccLB_Basic(t *testing.T) {
 					}
 				`,
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("scaleway_lb.main", "srn", acctest.CheckSRN("lb", "lbs")),
 					isLbPresent(tt, "scaleway_lb.main"),
 					acctest.CheckResourceAttrUUID("scaleway_lb.main", "id"),
 					resource.TestCheckResourceAttr("scaleway_lb.main", "name", "test-lb-basic"),
@@ -102,7 +103,7 @@ func TestAccLB_Private(t *testing.T) {
 					isLbPresent(tt, "scaleway_lb.main"),
 					acctest.CheckResourceAttrUUID("scaleway_lb.main", "id"),
 					resource.TestCheckResourceAttr("scaleway_lb.main", "assign_flexible_ip", "false"),
-					acctest.CheckResourceAttrIPv4("scaleway_lb.main", "ip_address"),
+					resource.TestCheckNoResourceAttr("scaleway_lb.main", "ip_address"),
 					resource.TestCheckResourceAttr("scaleway_lb.main", "name", "test-lb-basic"),
 					resource.TestCheckResourceAttr("scaleway_lb.main", "type", "LB-S"),
 					resource.TestCheckResourceAttr("scaleway_lb.main", "tags.#", "1"),
@@ -124,7 +125,7 @@ func TestAccLB_Private(t *testing.T) {
 					isLbPresent(tt, "scaleway_lb.main"),
 					acctest.CheckResourceAttrUUID("scaleway_lb.main", "id"),
 					resource.TestCheckResourceAttr("scaleway_lb.main", "assign_flexible_ip", "false"),
-					acctest.CheckResourceAttrIPv4("scaleway_lb.main", "ip_address"),
+					resource.TestCheckNoResourceAttr("scaleway_lb.main", "ip_address"),
 					resource.TestCheckResourceAttr("scaleway_lb.main", "name", "test-lb-rename"),
 					resource.TestCheckResourceAttr("scaleway_lb.main", "tags.#", "2"),
 					resource.TestCheckResourceAttr("scaleway_lb.main", "description", "another description"),

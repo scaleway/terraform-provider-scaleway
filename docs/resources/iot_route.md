@@ -37,8 +37,8 @@ resource "scaleway_iot_route" "main" {
 				($PAYLOAD::jsonb->'humidity'):decimal:
 			);
 			EOT
-    host     = scaleway_rdb_instance.iot.endpoint_ip
-    port     = scaleway_rdb_instance.iot.endpoint_port
+    host     = scaleway_rdb_instance.iot.public_endpoint.ip
+    port     = scaleway_rdb_instance.iot.public_endpoint.port
     dbname   = "rdb"
     username = scaleway_rdb_instance.iot.user_name
     password = scaleway_rdb_instance.iot.password
@@ -148,6 +148,7 @@ In addition to all arguments above, the following attributes are exported:
 
 - `region` - (Optional, Computed, Defaults to [provider](../index.md#arguments-reference) `region`) The [region](../guides/regions_and_zones.md#regions) in which the Route is attached to.
 - `created_at` - The date and time the Route was created.
+- `srn` - The Scaleway Resource Name (SRN) of the IoT Route
 
 ## Import
 

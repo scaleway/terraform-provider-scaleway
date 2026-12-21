@@ -110,6 +110,7 @@ func (r *TokenResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 		Version:             1,
 		MarkdownDescription: cockpitTokenResourceDescription,
 		Description:         cockpitTokenResourceDescription,
+		DeprecationMessage:  `The "scaleway_cockpit_token" resource is deprecated in favor of IAM authentication`,
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed: true,
