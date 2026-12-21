@@ -36,8 +36,8 @@ type grafanaDataSourceModel struct {
 	ID           types.String `tfsdk:"id"`
 	ProjectID    types.String `tfsdk:"project_id"`
 	GrafanaURL   types.String `tfsdk:"grafana_url"`
-	GrafanaOrgID types.Int64  `tfsdk:"grafana_org_id"`
 	SRN          types.String `tfsdk:"srn"`
+	GrafanaOrgID types.Int64  `tfsdk:"grafana_org_id"`
 }
 
 func (d *GrafanaDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
