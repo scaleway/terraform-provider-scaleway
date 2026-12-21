@@ -99,7 +99,13 @@ func (d *TrailDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 		return
 	}
 
-	organizationID, err := meta.ExtractFrameworkOrganizationID(data.OrganizationID, d.meta.ScwClient())
+	var (
+		region         scw.Region
+		organizationID string
+		err            error
+	)
+
+	organizationID, err = meta.ExtractFrameworkOrganizationID(data.OrganizationID, d.meta.ScwClient())
 	if err != nil {
 		resp.Diagnostics.AddAttributeError(
 			path.Root("organization_id"),
@@ -110,7 +116,7 @@ func (d *TrailDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 		return
 	}
 
-	region, err := meta.ExtractFrameworkRegion(data.Region, d.meta.ScwClient())
+	region, err = meta.ExtractFrameworkRegion(data.Region, d.meta.ScwClient())
 	if err != nil {
 		resp.Diagnostics.AddError("Failed to resolve region", err.Error())
 
