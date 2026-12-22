@@ -86,6 +86,7 @@ func ipSchema() map[string]*schema.Schema {
 						Type:        schema.TypeBool,
 						Optional:    true,
 						Computed:    true,
+						ForceNew:    true,
 						Description: "Book the IP in the regional public pool",
 					},
 				},
