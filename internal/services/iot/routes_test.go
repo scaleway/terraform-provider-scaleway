@@ -76,6 +76,12 @@ func TestAccRoute_RDB(t *testing.T) {
 					resource.TestCheckResourceAttrWith("scaleway_iot_route.default", "srn", acctest.CheckSRN("iot-hub", "routes")),
 				),
 			},
+			{
+				ResourceName:            "scaleway_iot_route.default",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"database.0.password"},
+			},
 		},
 	})
 }
