@@ -160,11 +160,7 @@ func (r *TokenResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 					Attributes: tokenScopesAttributes(),
 				},
 			},
-			"timeouts": timeouts.Block(ctx, timeouts.Opts{
-				Create: true,
-				Read:   true,
-				Delete: true,
-			}),
+			"timeouts": cockpitTimeoutsBlock(ctx, false),
 		},
 	}
 }
@@ -494,6 +490,12 @@ func upgradeTokenStateV0(ctx context.Context, req resource.UpgradeStateRequest, 
 		}
 
 		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root(key), value)...)
+	}
+
+	if timeoutValues, ok := upgraded["timeouts"].(map[string]any); ok {
+		for key, value := range timeoutValues {
+			resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("timeouts").AtName(key), value)...)
+		}
 	}
 
 	// Keep omitted scopes empty; restore an explicit scopes block from the previous state when present.

@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/scaleway/scaleway-sdk-go/api/cockpit/v1"
@@ -24,6 +26,16 @@ const (
 	pathLogsURL                 = "/loki/api/v1/push"
 	pathTracesURL               = "/otlp/v1/traces"
 )
+
+// cockpitTimeoutsBlock keeps the SDKv2 default key alongside the operation-specific timeouts.
+func cockpitTimeoutsBlock(ctx context.Context, update bool) schema.Block {
+	block := timeouts.Block(ctx, timeouts.Opts{Create: true, Read: true, Update: update, Delete: true}).(schema.SingleNestedBlock)
+	block.Attributes["default"] = block.Attributes["create"]
+	timeoutType := block.CustomType.(timeouts.Type)
+	timeoutType.AttrTypes["default"] = types.StringType
+
+	return block
+}
 
 // NewGlobalAPI returns a new global cockpit API.
 func NewGlobalAPI(m any) (*cockpit.GlobalAPI, error) {

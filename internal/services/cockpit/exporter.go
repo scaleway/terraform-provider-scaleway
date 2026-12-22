@@ -202,12 +202,7 @@ func (r *ExporterResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 					},
 				},
 			},
-			"timeouts": timeouts.Block(ctx, timeouts.Opts{
-				Create: true,
-				Read:   true,
-				Update: true,
-				Delete: true,
-			}),
+			"timeouts": cockpitTimeoutsBlock(ctx, true),
 		},
 	}
 }

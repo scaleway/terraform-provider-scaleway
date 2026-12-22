@@ -33,6 +33,10 @@ func TestAccToken_Basic(t *testing.T) {
 				  	}
 
 					resource scaleway_cockpit_token main {
+						timeouts {
+							default = "20m"
+							create  = "10m"
+						}
 						project_id = scaleway_account_project.project.id
 						name = "%[2]s"
 						scopes {
@@ -45,6 +49,7 @@ func TestAccToken_Basic(t *testing.T) {
 					isTokenPresent(tt, "scaleway_cockpit_token.main"),
 					resource.TestCheckResourceAttrPair("scaleway_cockpit_token.main", "project_id", "scaleway_account_project.project", "id"),
 					resource.TestCheckResourceAttrSet("scaleway_cockpit_token.main", "secret_key"),
+					resource.TestCheckResourceAttr("scaleway_cockpit_token.main", "timeouts.default", "20m"),
 					resource.TestCheckResourceAttr("scaleway_cockpit_token.main", "name", tokenName),
 					resource.TestCheckResourceAttr("scaleway_cockpit_token.main", "scopes.0.query_metrics", "true"),
 					resource.TestCheckResourceAttr("scaleway_cockpit_token.main", "scopes.0.write_metrics", "true"),

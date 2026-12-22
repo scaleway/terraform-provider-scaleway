@@ -21,7 +21,7 @@ func TestUpgradeTokenStateV0(t *testing.T) {
 	(&cockpit.TokenResource{}).Schema(ctx, resource.SchemaRequest{}, schemaResp)
 
 	req := resource.UpgradeStateRequest{
-		RawState: &tfprotov6.RawState{JSON: []byte(`{"id":"3ed23100-398f-4b39-b3ab-fadd1b693da5","name":"tok","secret_key":"secret"}`)},
+		RawState: &tfprotov6.RawState{JSON: []byte(`{"id":"3ed23100-398f-4b39-b3ab-fadd1b693da5","name":"tok","secret_key":"secret","timeouts":{"default":"20m","create":"10m"}}`)},
 	}
 	resp := &resource.UpgradeStateResponse{
 		State: tfsdk.State{
@@ -36,8 +36,8 @@ func TestUpgradeTokenStateV0(t *testing.T) {
 	require.False(t, resp.Diagnostics.HasError(), resp.Diagnostics)
 
 	var (
-		id, region, secretKey types.String
-		scopes                types.List
+		id, region, secretKey, defaultTimeout types.String
+		scopes                                types.List
 	)
 
 	require.False(t, resp.State.GetAttribute(ctx, path.Root("id"), &id).HasError())
@@ -48,6 +48,8 @@ func TestUpgradeTokenStateV0(t *testing.T) {
 	assert.Equal(t, "fr-par/3ed23100-398f-4b39-b3ab-fadd1b693da5", id.ValueString())
 	assert.Equal(t, "fr-par", region.ValueString())
 	assert.Equal(t, "secret", secretKey.ValueString())
+	require.False(t, resp.State.GetAttribute(ctx, path.Root("timeouts").AtName("default"), &defaultTimeout).HasError())
+	assert.Equal(t, "20m", defaultTimeout.ValueString())
 	assert.False(t, scopes.IsNull())
 	assert.Empty(t, scopes.Elements())
 }

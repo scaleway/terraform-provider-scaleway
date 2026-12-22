@@ -4,6 +4,7 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
@@ -134,14 +135,8 @@ func (r *SourceResource) Schema(ctx context.Context, _ resource.SchemaRequest, r
 				"The project_id you want to attach the resource to",
 			),
 		},
-		// Block (not Attributes) keeps SDKv2 HCL: timeouts { create = "20m" }.
-		// framework-timeouts has no `default` key; configs using timeouts.default must set create/read/delete.
 		Blocks: map[string]schema.Block{
-			"timeouts": timeouts.Block(ctx, timeouts.Opts{
-				Create: true,
-				Read:   true,
-				Delete: true,
-			}),
+			"timeouts": cockpitTimeoutsBlock(ctx, false),
 		},
 	}
 }
@@ -303,6 +298,20 @@ func (r *SourceResource) Update(ctx context.Context, req resource.UpdateRequest,
 
 		return
 	}
+
+	// SDKv2 used the default timeout for Update because Source had no update-specific timeout.
+	timeout := DefaultCockpitTimeout
+	if value, ok := plan.Timeouts.Attributes()["default"].(types.String); ok && !value.IsNull() {
+		timeout, err = time.ParseDuration(value.ValueString())
+		if err != nil {
+			resp.Diagnostics.AddError("Invalid default timeout", err.Error())
+
+			return
+		}
+	}
+
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
 
 	var res *cockpit.DataSource
 

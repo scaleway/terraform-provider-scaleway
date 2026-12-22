@@ -138,9 +138,10 @@ func setTokenAttrs(t *testing.T, ctx context.Context, target tokenAttrTarget, sc
 	t.Helper()
 
 	timeoutsNull := timeouts.Value{Object: types.ObjectNull(map[string]attr.Type{
-		"create": types.StringType,
-		"read":   types.StringType,
-		"delete": types.StringType,
+		"create":  types.StringType,
+		"read":    types.StringType,
+		"delete":  types.StringType,
+		"default": types.StringType,
 	})}
 
 	attrs := map[string]any{
