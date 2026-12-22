@@ -148,6 +148,7 @@ In addition to all arguments above, the following attributes are exported:
 
 - `region` - (Optional, Computed, Defaults to [provider](../index.md#arguments-reference) `region`) The [region](../guides/regions_and_zones.md#regions) in which the Route is attached to.
 - `created_at` - The date and time the Route was created.
+- `srn` - The Scaleway Resource Name (SRN) of the IoT Route
 
 ## Import
 

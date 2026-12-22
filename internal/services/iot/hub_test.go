@@ -38,6 +38,7 @@ func TestAccHub_Minimal(t *testing.T) {
 					resource.TestCheckResourceAttrSet("scaleway_iot_hub.minimal", "endpoint"),
 					resource.TestCheckResourceAttr("scaleway_iot_hub.minimal", "device_count", "0"),
 					resource.TestCheckResourceAttr("scaleway_iot_hub.minimal", "connected_device_count", "0"),
+					resource.TestCheckResourceAttrWith("scaleway_iot_hub.minimal", "srn", acctest.CheckSRN("iot-hub", "hubs")),
 					// If the plan is shared, there is no MQTT CA, so it should be empty
 					resource.TestCheckResourceAttr("scaleway_iot_hub.minimal", "mqtt_ca_url", ""),
 					resource.TestCheckResourceAttr("scaleway_iot_hub.minimal", "mqtt_ca", ""),

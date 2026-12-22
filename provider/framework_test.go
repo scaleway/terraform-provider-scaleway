@@ -146,6 +146,140 @@ func TestProviderDataSourceDescriptionsAreNotEmpty(t *testing.T) {
 	}
 }
 
+// hasFrameworkSRNAttribute reports whether a framework schema has an "srn"
+// attribute, at the top level or nested.
+func hasFrameworkSRNAttribute(s any) bool {
+	v := reflect.ValueOf(s)
+	if v.Kind() == reflect.Ptr {
+		v = v.Elem()
+	}
+
+	return hasFrameworkSRNInFields(v.FieldByName("Attributes"), v.FieldByName("Blocks"))
+}
+
+func derefSchemaValue(v reflect.Value) reflect.Value {
+	for v.IsValid() && (v.Kind() == reflect.Interface || v.Kind() == reflect.Ptr) {
+		v = v.Elem()
+	}
+
+	return v
+}
+
+func hasFrameworkSRNInFields(fields ...reflect.Value) bool {
+	for _, m := range fields {
+		if !m.IsValid() || m.Kind() != reflect.Map {
+			continue
+		}
+
+		for _, name := range m.MapKeys() {
+			if name.String() == "srn" {
+				return true
+			}
+
+			nestedObject := derefSchemaValue(derefSchemaValue(m.MapIndex(name)).FieldByName("NestedObject"))
+
+			if nestedObject.IsValid() && hasFrameworkSRNInFields(nestedObject.FieldByName("Attributes"), nestedObject.FieldByName("Blocks")) {
+				return true
+			}
+		}
+	}
+
+	return false
+}
+
+func TestProviderResourceHasSRNAttribute(t *testing.T) {
+	// Resources for which the namespace already implements srn, but
+	// srns are specifically not present for these resources in their API:
+	noSrnOnResources := []string{
+		"scaleway_audit_trail_trail",
+		"scaleway_iam_scim",
+		"scaleway_iam_scim_token",
+	}
+
+	// APIs are not yet populating any srns:
+	waitingForAPI := []string{
+		"scaleway_billing_budget",
+		"scaleway_billing_budget_alert",
+		"scaleway_billing_budget_alert_notification",
+		"scaleway_datalab",
+		"scaleway_mailbox",
+		"scaleway_mailbox_alias",
+		"scaleway_mailbox_domain",
+		"scaleway_mailbox_forwarding",
+		"scaleway_object_bucket_policy",
+	}
+
+	inProgress := []string{
+		"scaleway_webhosting", // #4764
+	}
+
+	exceptions := slices.Concat(noSrnOnResources, waitingForAPI, inProgress)
+
+	p := provider.NewFrameworkProvider(nil)()
+	for _, r := range p.Resources(t.Context()) {
+		mdResp := &resource.MetadataResponse{}
+		r().Metadata(t.Context(), resource.MetadataRequest{ProviderTypeName: "scaleway"}, mdResp)
+
+		if slices.Contains(exceptions, mdResp.TypeName) {
+			continue
+		}
+
+		schemaResp := &resource.SchemaResponse{}
+		r().Schema(t.Context(), resource.SchemaRequest{}, schemaResp)
+
+		assert.True(t, hasFrameworkSRNAttribute(schemaResp.Schema), "Resource %s should have an srn attribute", mdResp.TypeName)
+	}
+}
+
+func TestProviderDataSourceHasSRNAttribute(t *testing.T) {
+	// Resources for which the namespace already implements srn, but
+	// srns are specifically not present for these resources in their API:
+	noSrnOnResources := []string{
+		"scaleway_audit_trail_trail",
+		"scaleway_cockpit_grafana_product_dashboard",
+		"scaleway_cockpit_grafana_product_dashboards",
+		"scaleway_iam_scim",
+		"scaleway_iam_scim_token",
+		"scaleway_messageq_certificate_authority",
+		"scaleway_webhosting_offer",
+	}
+
+	// APIs are not yet populating any srns:
+	waitingForAPI := []string{
+		"scaleway_billing_budget",
+		"scaleway_billing_budget_alert",
+		"scaleway_billing_budget_alert_notification",
+		"scaleway_datalab",
+		"scaleway_datalabs",
+		"scaleway_mailbox",
+		"scaleway_object_bucket_policy",
+		"scaleway_rdb_instance_log",
+		"scaleway_rdb_instance_logs",
+		"scaleway_rdb_instance_logs_details",
+	}
+
+	inProgress := []string{
+		"scaleway_webhosting", // #4764
+	}
+
+	exceptions := slices.Concat(noSrnOnResources, waitingForAPI, inProgress)
+
+	p := provider.NewFrameworkProvider(nil)()
+	for _, d := range p.DataSources(t.Context()) {
+		mdResp := &datasource.MetadataResponse{}
+		d().Metadata(t.Context(), datasource.MetadataRequest{ProviderTypeName: "scaleway"}, mdResp)
+
+		if slices.Contains(exceptions, mdResp.TypeName) {
+			continue
+		}
+
+		schemaResp := &datasource.SchemaResponse{}
+		d().Schema(t.Context(), datasource.SchemaRequest{}, schemaResp)
+
+		assert.True(t, hasFrameworkSRNAttribute(schemaResp.Schema), "DataSource %s should have an srn attribute", mdResp.TypeName)
+	}
+}
+
 func TestProviderActionNameDoesNotContainAction(t *testing.T) {
 	exceptions := []string{"_instance_server_action", "_baremetal_server_action"}
 

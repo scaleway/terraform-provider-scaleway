@@ -79,6 +79,11 @@ func vpcsSchema() map[string]*schema.Schema {
 						Description: "Whether this VPC is the default one for its project.",
 						Type:        schema.TypeBool,
 					},
+					"srn": {
+						Computed:    true,
+						Description: "The Scaleway Resource Name (SRN) of the VPC",
+						Type:        schema.TypeString,
+					},
 					"region":          regional.Schema(),
 					"organization_id": account.OrganizationIDSchema(),
 					"project_id":      account.ProjectIDSchema(),
@@ -118,6 +123,7 @@ func DataSourceVPCsRead(ctx context.Context, d *schema.ResourceData, m any) diag
 		rawVpc["created_at"] = types.FlattenTime(virtualPrivateCloud.CreatedAt)
 		rawVpc["update_at"] = types.FlattenTime(virtualPrivateCloud.UpdatedAt)
 		rawVpc["is_default"] = virtualPrivateCloud.IsDefault
+		rawVpc["srn"] = virtualPrivateCloud.Srn
 
 		if len(virtualPrivateCloud.Tags) > 0 {
 			rawVpc["tags"] = virtualPrivateCloud.Tags

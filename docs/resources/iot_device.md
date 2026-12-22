@@ -93,6 +93,7 @@ In addition to all arguments above, the following attributes are exported:
 - `status` - The current status of the device.
 - `last_activity_at` - The last MQTT activity of the device.
 - `is_connected` - The current connection status of the device.
+- `srn` - The Scaleway Resource Name (SRN) of the IoT Device
 
 ## Import
 

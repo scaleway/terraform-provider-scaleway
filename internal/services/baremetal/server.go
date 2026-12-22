@@ -348,7 +348,7 @@ If this behaviour is wanted, please set 'reinstall_on_ssh_key_changes' argument 
 			Optional:     true,
 			Computed:     true,
 			Description:  "Configuration data to pass to cloud-init such as a YAML cloud config data or a user-data script",
-			ValidateFunc: validation.StringLenBetween(0, 127998),
+			ValidateFunc: validation.StringLenBetween(0, cloudInitMaxLen),
 		},
 		"srn": {
 			Type:        schema.TypeString,

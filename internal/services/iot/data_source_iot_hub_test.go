@@ -35,9 +35,11 @@ func TestAccDataSourceHub_Basic(t *testing.T) {
 
 					resource.TestCheckResourceAttr("data.scaleway_iot_hub.by_name", "name", "test_iot_hub_datasource"),
 					resource.TestCheckResourceAttrSet("data.scaleway_iot_hub.by_name", "id"),
+					resource.TestCheckResourceAttrWith("data.scaleway_iot_hub.by_name", "srn", acctest.CheckSRN("iot-hub", "hubs")),
 
 					resource.TestCheckResourceAttr("data.scaleway_iot_hub.by_id", "name", "test_iot_hub_datasource"),
 					resource.TestCheckResourceAttrSet("data.scaleway_iot_hub.by_id", "id"),
+					resource.TestCheckResourceAttrWith("data.scaleway_iot_hub.by_id", "srn", acctest.CheckSRN("iot-hub", "hubs")),
 				),
 			},
 		},
