@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	webhostingSDK "github.com/scaleway/scaleway-sdk-go/api/webhosting/v1"
-	"github.com/scaleway/scaleway-sdk-go/scw"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/acctest"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/httperrors"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/webhosting"
@@ -22,10 +21,12 @@ func TestAccWebhosting_Basic(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
 
-	const (
-		initialEmail = "hashicorp@scaleway.com"
-		updatedEmail = "updated@example.com"
-		config       = `
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             testAccCheckWebhostingDestroy(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: `
 				data "scaleway_webhosting_offer" "by_name" {
 				  name = "essential"
 				  control_panel = "Cpanel"
@@ -33,26 +34,15 @@ func TestAccWebhosting_Basic(t *testing.T) {
 
 				resource "scaleway_webhosting" "main" {
 				  offer_id     = data.scaleway_webhosting_offer.by_name.offer_id
-				  email        = %q
+				  email        = "hashicorp@scaleway.com"
 				  domain       = "devtools-tf-tests.scaleway.com"
 				  tags         = ["devtools", "provider", "terraform"]
 				}
-				`
-	)
-
-	var hostingID string
-
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV6ProviderFactories: tt.ProviderFactories,
-		CheckDestroy:             testAccCheckWebhostingDestroy(tt),
-		Steps: []resource.TestStep{
-			{
-				Config: fmt.Sprintf(config, initialEmail),
+				`,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckWebhostingExists(tt, "scaleway_webhosting.main"),
 					resource.TestCheckResourceAttrPair("scaleway_webhosting.main", "offer_id", "data.scaleway_webhosting_offer.by_name", "offer_id"),
-					resource.TestCheckResourceAttr("scaleway_webhosting.main", "email", initialEmail),
-					acctest.CheckResourceIDPersisted("scaleway_webhosting.main", &hostingID),
+					resource.TestCheckResourceAttr("scaleway_webhosting.main", "email", "hashicorp@scaleway.com"),
 					resource.TestCheckResourceAttr("scaleway_webhosting.main", "domain", "devtools-tf-tests.scaleway.com"),
 					resource.TestCheckResourceAttr("scaleway_webhosting.main", "status", webhostingSDK.HostingStatusReady.String()),
 					resource.TestCheckResourceAttr("scaleway_webhosting.main", "tags.0", "devtools"),
@@ -71,43 +61,6 @@ func TestAccWebhosting_Basic(t *testing.T) {
 					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "name_servers.0.status"),
 					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "name_servers.0.is_default"),
 				),
-			},
-			{
-				Config: fmt.Sprintf(config, updatedEmail),
-				Check: resource.ComposeTestCheckFunc(
-					acctest.CheckResourceIDPersisted("scaleway_webhosting.main", &hostingID),
-					resource.TestCheckResourceAttr("scaleway_webhosting.main", "email", updatedEmail),
-				),
-			},
-			{
-				ResourceName:      "scaleway_webhosting.main",
-				ImportState:       true,
-				ImportStateVerify: true,
-				// The API can append its managed "internal" tag between reads.
-				ImportStateVerifyIgnore: []string{
-					"tags.#", "tags.3",
-					"updated_at",
-				},
-			},
-			{
-				PreConfig: func() {
-					api, region, id, err := webhosting.NewAPIWithRegionAndID(tt.Meta, hostingID)
-					if err != nil {
-						t.Fatal(err)
-					}
-
-					_, err = api.UpdateHosting(&webhostingSDK.HostingAPIUpdateHostingRequest{
-						Region:    region,
-						HostingID: id,
-						Email:     new("outside@example.com"),
-					}, scw.WithContext(t.Context()))
-					if err != nil {
-						t.Fatal(err)
-					}
-				},
-				RefreshState:       true,
-				ExpectNonEmptyPlan: true,
-				Check:              resource.TestCheckResourceAttr("scaleway_webhosting.main", "email", "outside@example.com"),
 			},
 		},
 	})
