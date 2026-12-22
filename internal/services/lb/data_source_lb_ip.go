@@ -39,11 +39,10 @@ func DataSourceIP() *schema.Resource {
 	}
 
 	return &schema.Resource{
-		Description:        ipDataSourceDescription,
-		DeprecationMessage: flexibleIPDeprecationMessage,
-		ReadContext:        DataSourceLbIPRead,
-		Schema:             dsSchema,
-		SchemaVersion:      1,
+		Description:   ipDataSourceDescription,
+		ReadContext:   DataSourceLbIPRead,
+		Schema:        dsSchema,
+		SchemaVersion: 1,
 		StateUpgraders: []schema.StateUpgrader{
 			{Version: 0, Type: lbUpgradeV1SchemaType(), Upgrade: UpgradeStateV1Func},
 		},

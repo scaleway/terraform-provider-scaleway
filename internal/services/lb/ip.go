@@ -21,18 +21,14 @@ import (
 //go:embed descriptions/lb_ip_resource.md
 var ipResourceDescription string
 
-const flexibleIPDeprecationMessage = "Load Balancer flexible IPs are deprecated, please use a `scaleway_ipam_ip` " +
-	"attached through the `ipam_ip_ids` argument of `scaleway_lb` instead"
-
 func ResourceIP() *schema.Resource {
 	return &schema.Resource{
-		Description:        ipResourceDescription,
-		DeprecationMessage: flexibleIPDeprecationMessage,
-		CreateContext:      resourceLbIPCreate,
-		ReadContext:        resourceLbIPRead,
-		UpdateContext:      resourceLbIPUpdate,
-		DeleteContext:      resourceLbIPDelete,
-		Identity:           identity.DefaultZonal(),
+		Description:   ipResourceDescription,
+		CreateContext: resourceLbIPCreate,
+		ReadContext:   resourceLbIPRead,
+		UpdateContext: resourceLbIPUpdate,
+		DeleteContext: resourceLbIPDelete,
+		Identity:      identity.DefaultZonal(),
 		Importer: &schema.ResourceImporter{
 			StateContext: schema.ImportStatePassthroughContext,
 		},

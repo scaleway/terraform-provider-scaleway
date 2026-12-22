@@ -7,8 +7,6 @@ page_title: "Scaleway: scaleway_lb_ips"
 
 Gets information about multiple Load Balancer IP addresses.
 
-~> **Deprecated:** Load Balancer flexible IPs are deprecated. Please use [`scaleway_ipam_ip`](../resources/ipam_ip.md) / [`scaleway_ipam_ips`](./ipam_ips.md) instead.
-
 For more information, see the [main documentation](https://www.scaleway.com/en/docs/load-balancer/how-to/create-manage-flex-ips/) or [API documentation](https://www.scaleway.com/en/developers/api/load-balancer/zoned-api/#path-ip-addresses-list-ip-addresses).
 
 ## Example Usage

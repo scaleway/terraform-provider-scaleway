@@ -19,10 +19,9 @@ var ipsDataSourceDescription string
 
 func DataSourceIPs() *schema.Resource {
 	return &schema.Resource{
-		Description:        ipsDataSourceDescription,
-		DeprecationMessage: flexibleIPDeprecationMessage,
-		ReadContext:        DataSourceLbIPsRead,
-		SchemaFunc:         ipsSchema,
+		Description: ipsDataSourceDescription,
+		ReadContext: DataSourceLbIPsRead,
+		SchemaFunc:  ipsSchema,
 	}
 }
 

@@ -201,14 +201,12 @@ func lbSchema() map[string]*schema.Schema {
 			ForceNew:      true,
 			Description:   "Defines whether to automatically assign a flexible public IP to the load balancer",
 			ConflictsWith: []string{"ip_ids", "ipam_ip_ids"},
-			Deprecated:    flexibleIPDeprecationMessage,
 		},
 		"assign_flexible_ipv6": {
 			Type:          schema.TypeBool,
 			Optional:      true,
 			Description:   "Defines whether to automatically assign a flexible public IPv6 to the load balancer",
 			ConflictsWith: []string{"ip_ids", "ipam_ip_ids"},
-			Deprecated:    flexibleIPDeprecationMessage,
 		},
 		"ip_ids": {
 			Type:     schema.TypeList,
@@ -221,7 +219,6 @@ func lbSchema() map[string]*schema.Schema {
 			Description:      "List of IP IDs to attach to the Load Balancer",
 			DiffSuppressFunc: dsf.OrderDiff,
 			ConflictsWith:    []string{"assign_flexible_ip", "assign_flexible_ipv6", "ipam_ip_ids"},
-			Deprecated:       flexibleIPDeprecationMessage,
 		},
 		"ipam_ip_ids": {
 			Type:     schema.TypeList,
