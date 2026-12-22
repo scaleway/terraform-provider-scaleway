@@ -117,7 +117,7 @@ func (r *DatabaseResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 			},
 			"region": regional.SchemaAttributeComputed(),
 			"project_id": account.ProjectIDSchemaFw(
-				"The project_id you want to attach the resource to",
+				"The project_id you want to attach the database to",
 			),
 			"timeouts": timeouts.AttributesAll(ctx),
 		},
