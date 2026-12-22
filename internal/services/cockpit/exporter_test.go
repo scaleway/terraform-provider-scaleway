@@ -61,6 +61,10 @@ func TestAccCockpitExporter_Basic_Datadog(t *testing.T) {
 					}
 
 					resource "scaleway_cockpit_exporter" "main" {
+						timeouts {
+							default = "20m"
+							create  = "10m"
+						}
 						project_id        = data.scaleway_account_project.project.id
 						datasource_id     = data.scaleway_cockpit_sources.scaleway_metrics.sources[0].id
 						name              = "%s"
@@ -73,6 +77,7 @@ func TestAccCockpitExporter_Basic_Datadog(t *testing.T) {
 				`, orgID, exporterName, datadogAPIKey),
 				Check: resource.ComposeTestCheckFunc(
 					isExporterPresent(tt, "scaleway_cockpit_exporter.main"),
+					resource.TestCheckResourceAttr("scaleway_cockpit_exporter.main", "timeouts.default", "20m"),
 					resource.TestCheckResourceAttr("scaleway_cockpit_exporter.main", "name", exporterName),
 					resource.TestCheckResourceAttr("scaleway_cockpit_exporter.main", "region", "fr-par"),
 					resource.TestCheckResourceAttrSet("scaleway_cockpit_exporter.main", "status"),

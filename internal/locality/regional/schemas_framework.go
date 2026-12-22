@@ -1,6 +1,7 @@
 package regional
 
 import (
+	dsschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -53,6 +54,18 @@ func SchemaAttributeComputed(description ...string) schema.StringAttribute {
 		PlanModifiers: []planmodifier.String{
 			stringplanmodifier.RequiresReplace(),
 			stringplanmodifier.UseStateForUnknown(),
+		},
+	}
+}
+
+// SchemaAttributeOptionalComputed is the Optional+Computed region attribute for Framework data sources (no RequiresReplace).
+func SchemaAttributeOptionalComputed(description string) dsschema.StringAttribute {
+	return dsschema.StringAttribute{
+		Optional:            true,
+		Computed:            true,
+		MarkdownDescription: description,
+		Validators: []validator.String{
+			verify.IsStringOneOfWithWarning(AllRegions()),
 		},
 	}
 }
