@@ -34,6 +34,7 @@ type versionDataSourceModel struct {
 	Region            types.String `tfsdk:"region"`
 	ID                types.String `tfsdk:"id"`
 	EndOfLifeAt       types.String `tfsdk:"end_of_life_at"`
+	Srn               types.String `tfsdk:"srn"`
 	AvailableSettings types.List   `tfsdk:"available_settings"`
 }
 
@@ -64,6 +65,10 @@ func (d *versionDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 			"end_of_life_at": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "The end-of-life date of the version (RFC 3339 format).",
+			},
+			"srn": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: "The Scaleway Resource Name (SRN) of the version",
 			},
 			"available_settings": schema.ListNestedAttribute{
 				Computed:            true,
@@ -241,6 +246,7 @@ func flattenKafkaVersion(ctx context.Context, version *kafkaapi.Version, region 
 		Name:              types.StringValue(version.Version),
 		Region:            types.StringValue(region.String()),
 		ID:                types.StringValue(regional.NewIDString(region, version.Version)),
+		Srn:               types.StringValue(version.Srn),
 		AvailableSettings: flattenKafkaVersionAvailableSettings(ctx, version.AvailableSettings, diags),
 	}
 

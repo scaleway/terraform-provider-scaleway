@@ -111,9 +111,13 @@ func TestAccDataSourceLbs_Basic(t *testing.T) {
 					resource.TestCheckResourceAttrSet("data.scaleway_lbs.lbs_by_name", "lbs.1.id"),
 					resource.TestCheckResourceAttrSet("data.scaleway_lbs.lbs_by_name", "lbs.0.name"),
 					resource.TestCheckResourceAttrSet("data.scaleway_lbs.lbs_by_name", "lbs.1.name"),
+					resource.TestCheckResourceAttrWith("data.scaleway_lbs.lbs_by_name", "lbs.0.srn", acctest.CheckSRN("lb", "lbs")),
+					resource.TestCheckResourceAttrWith("data.scaleway_lbs.lbs_by_name", "lbs.1.srn", acctest.CheckSRN("lb", "lbs")),
 
 					resource.TestCheckResourceAttrSet("data.scaleway_lbs.lbs_by_tags", "lbs.0.id"),
 					resource.TestCheckResourceAttrSet("data.scaleway_lbs.lbs_by_tags", "lbs.1.id"),
+					resource.TestCheckResourceAttrWith("data.scaleway_lbs.lbs_by_tags", "lbs.0.srn", acctest.CheckSRN("lb", "lbs")),
+					resource.TestCheckResourceAttrWith("data.scaleway_lbs.lbs_by_tags", "lbs.1.srn", acctest.CheckSRN("lb", "lbs")),
 
 					resource.TestCheckNoResourceAttr("data.scaleway_lbs.lbs_by_name_other_zone", "lbs.0.id"),
 				),

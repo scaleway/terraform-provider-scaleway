@@ -33,3 +33,4 @@ In addition to all above arguments, the following attributes are exported:
 - `end_of_life` - The end-of-life date of the version (RFC 3339 format).
 - `disabled` - Whether the version is disabled.
 - `beta` - Whether the version is in beta.
+- `srn` - The Scaleway Resource Name (SRN) of the version.

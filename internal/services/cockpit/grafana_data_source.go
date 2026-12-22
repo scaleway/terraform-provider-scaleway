@@ -39,6 +39,11 @@ func grafanaSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "The URL to access the Grafana dashboard",
 		},
+		"grafana_org_id": {
+			Type:        schema.TypeInt,
+			Computed:    true,
+			Description: "The ID of the Grafana organization of the project",
+		},
 		"srn": {
 			Type:        schema.TypeString,
 			Computed:    true,
@@ -74,6 +79,7 @@ func dataSourceCockpitGrafanaRead(ctx context.Context, d *schema.ResourceData, m
 	d.SetId(projectID)
 	_ = d.Set("project_id", projectID)
 	_ = d.Set("grafana_url", grafana.GrafanaURL)
+	_ = d.Set("grafana_org_id", int(grafana.GrafanaOrgID))
 	_ = d.Set("srn", grafana.Srn)
 
 	return nil

@@ -313,6 +313,11 @@ func instanceSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "PEM-encoded TLS certificate for MongoDB",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the MongoDB instance",
+		},
 	}
 }
 
@@ -448,6 +453,7 @@ func setInstanceState(ctx context.Context, d *schema.ResourceData, m any, mongod
 	_ = d.Set("node_number", int(instance.NodeAmount))
 	_ = d.Set("node_type", instance.NodeType)
 	_ = d.Set("project_id", instance.ProjectID)
+	_ = d.Set("srn", instance.Srn)
 	_ = d.Set("tags", instance.Tags)
 	_ = d.Set("created_at", instance.CreatedAt.Format(time.RFC3339))
 	_ = d.Set("region", instance.Region.String())

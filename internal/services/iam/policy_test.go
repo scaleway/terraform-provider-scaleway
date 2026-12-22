@@ -55,7 +55,9 @@ func TestAccPolicy_Basic(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "description", "a description"),
 					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "no_principal", "true"),
 					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "rule.0.permission_set_names.0", "AllProductsFullAccess"),
+					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "rule.0.deny", "false"),
 					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "rule.1.permission_set_names.0", "ContainerRegistryReadOnly"),
+					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "rule.1.deny", "false"),
 					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "tags.#", "2"),
 					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "tags.0", "tf_tests"),
 					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "tags.1", "tests"),
@@ -82,6 +84,7 @@ func TestAccPolicy_Basic(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "no_principal", "true"),
 					resource.TestCheckTypeSetElemNestedAttrs("scaleway_iam_policy.main", "rule.*", map[string]string{"organization_id": project.OrganizationID}),
 					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "rule.0.permission_set_names.0", "AllProductsFullAccess"),
+					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "rule.0.deny", "false"),
 					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "tags.#", "0"),
 				),
 			},
@@ -146,6 +149,78 @@ func TestAccPolicy_NoUpdate(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "description", "a description"),
 					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "no_principal", "true"),
 					resource.TestCheckResourceAttrSet("scaleway_iam_policy.main", "rule.0.organization_id"),
+				),
+			},
+			{
+				ResourceName:      "scaleway_iam_policy.main",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccPolicy_Deny(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	ctx := t.Context()
+	project, iamAPIKey, _, terminateFakeSideProject, err := acctest.CreateFakeIAMManager(tt)
+	require.NoError(t, err)
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: acctest.FakeSideProjectProviders(ctx, tt, project, iamAPIKey),
+		CheckDestroy: resource.ComposeAggregateTestCheckFunc(
+			func(_ *terraform.State) error {
+				return terminateFakeSideProject()
+			},
+			testAccCheckIamPolicyDestroy(tt),
+		),
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`
+					resource "scaleway_iam_policy" "main" {
+					  name         = "tf_tests_policy_deny"
+					  description  = "a description"
+					  no_principal = true
+					  rule {
+						organization_id      = "%s"
+						permission_set_names = ["AllProductsFullAccess"]
+						deny                 = true
+					  }
+					  provider = side
+					}
+					`, project.OrganizationID),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckIamPolicyExists(tt, "scaleway_iam_policy.main"),
+					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "name", "tf_tests_policy_deny"),
+					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "description", "a description"),
+					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "no_principal", "true"),
+					resource.TestCheckResourceAttrSet("scaleway_iam_policy.main", "rule.0.organization_id"),
+					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "rule.0.deny", "true"),
+				),
+			},
+			{
+				Config: fmt.Sprintf(`
+					resource "scaleway_iam_policy" "main" {
+					  name         = "tf_tests_policy_deny"
+					  description  = "a description"
+					  no_principal = true
+					  rule {
+						organization_id      = "%s"
+						permission_set_names = ["AllProductsFullAccess"]
+						deny                 = false
+					  }
+					  provider = side
+					}
+					`, project.OrganizationID),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckIamPolicyExists(tt, "scaleway_iam_policy.main"),
+					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "name", "tf_tests_policy_deny"),
+					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "description", "a description"),
+					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "no_principal", "true"),
+					resource.TestCheckResourceAttrSet("scaleway_iam_policy.main", "rule.0.organization_id"),
+					resource.TestCheckResourceAttr("scaleway_iam_policy.main", "rule.0.deny", "false"),
 				),
 			},
 			{

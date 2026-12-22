@@ -37,6 +37,7 @@ In addition to all arguments above, the following attributes are exported:
 
 - `backends` - List of retrieved backends
     - `id` - The associated backend ID.
+    - `srn` - The Scaleway Resource Name (SRN) of the backend.
     - `forward_protocol` - Backend protocol.
     - `created_at` - The date on which the backend was created (RFC 3339 format).
     - `update_at` - The date on which the backend was last updated (RFC 3339 format).

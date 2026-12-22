@@ -37,6 +37,7 @@ type versionDataSourceModel struct {
 	ID        types.String `tfsdk:"id"`
 	Version   types.String `tfsdk:"version"`
 	EndOfLife types.String `tfsdk:"end_of_life"`
+	Srn       types.String `tfsdk:"srn"`
 	Disabled  types.Bool   `tfsdk:"disabled"`
 	Beta      types.Bool   `tfsdk:"beta"`
 }
@@ -78,6 +79,10 @@ func (d *versionDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 			"beta": schema.BoolAttribute{
 				Computed:            true,
 				MarkdownDescription: "Whether the version is in beta.",
+			},
+			"srn": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: "The Scaleway Resource Name (SRN) of the version",
 			},
 		},
 	}
@@ -180,6 +185,7 @@ func (d *versionDataSource) Read(ctx context.Context, req datasource.ReadRequest
 		Version:  types.StringValue(version.Version),
 		Disabled: types.BoolValue(version.Disabled),
 		Beta:     types.BoolValue(version.Beta),
+		Srn:      types.StringValue(version.Srn),
 	}
 
 	if version.EndOfLife != nil {

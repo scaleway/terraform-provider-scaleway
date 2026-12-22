@@ -42,6 +42,7 @@ func TestAccVPCPublicGatewayIPReverseDns_Basic(t *testing.T) {
 					}
 				`, testDNSZone),
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("scaleway_vpc_public_gateway_ip_reverse_dns.main", "srn", acctest.CheckSRN("public-gateway", "ips")),
 					resource.TestCheckResourceAttr("scaleway_vpc_public_gateway_ip_reverse_dns.main", "reverse", testDNSZone),
 				),
 			},

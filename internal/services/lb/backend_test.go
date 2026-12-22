@@ -43,6 +43,7 @@ func TestAccBackend_Basic(t *testing.T) {
 					}
 				`,
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrWith("scaleway_lb_backend.bkd01", "srn", acctest.CheckSRN("lb", "backends")),
 					isBackendPresent(tt, "scaleway_lb_backend.bkd01"),
 					resource.TestCheckResourceAttr("scaleway_lb_backend.bkd01", "forward_port_algorithm", "roundrobin"),
 					resource.TestCheckResourceAttr("scaleway_lb_backend.bkd01", "sticky_sessions", "none"),

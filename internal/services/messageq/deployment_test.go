@@ -55,6 +55,7 @@ resource "scaleway_messageq_deployment" "main" {
 					resource.TestCheckResourceAttr("scaleway_messageq_deployment.main", "volume.type", "sbs_5k"),
 					resource.TestCheckResourceAttr("scaleway_messageq_deployment.main", "volume.size_in_gb", "5"),
 					resource.TestCheckResourceAttr("scaleway_messageq_deployment.main", "endpoints.#", "1"),
+					resource.TestCheckResourceAttrWith("scaleway_messageq_deployment.main", "srn", acctest.CheckSRN("messageq", "deployments")),
 				),
 			},
 			{

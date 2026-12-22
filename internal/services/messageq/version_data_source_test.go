@@ -23,6 +23,7 @@ data "scaleway_messageq_version" "latest" {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet("data.scaleway_messageq_version.latest", "version"),
 					resource.TestCheckResourceAttrSet("data.scaleway_messageq_version.latest", "id"),
+					resource.TestCheckResourceAttrWith("data.scaleway_messageq_version.latest", "srn", acctest.CheckSRN("messageq", "versions")),
 				),
 			},
 		},

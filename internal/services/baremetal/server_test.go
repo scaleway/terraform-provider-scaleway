@@ -74,6 +74,7 @@ func TestAccServer_Basic(t *testing.T) {
 					resource.TestCheckResourceAttr("scaleway_baremetal_server.base", "tags.1", "scaleway_baremetal_server"),
 					resource.TestCheckResourceAttr("scaleway_baremetal_server.base", "tags.2", "minimal"),
 					acctest.CheckResourceAttrUUID("scaleway_baremetal_server.base", "ssh_key_ids.0"),
+					resource.TestCheckResourceAttrWith("scaleway_baremetal_server.base", "srn", acctest.CheckSRN("elastic-metal", "servers")),
 				),
 			},
 			{

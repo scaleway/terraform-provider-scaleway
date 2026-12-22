@@ -53,6 +53,7 @@ type keyMaterialResourceModel struct {
 	SaltWo               types.String `tfsdk:"salt_wo"`
 	KeyState             types.String `tfsdk:"key_state"`
 	Origin               types.String `tfsdk:"origin"`
+	Srn                  types.String `tfsdk:"srn"`
 	KeyMaterialWoVersion types.Int64  `tfsdk:"key_material_wo_version"`
 	SaltWoVersion        types.Int64  `tfsdk:"salt_wo_version"`
 }
@@ -181,6 +182,10 @@ func (r *KeyMaterialResource) Schema(ctx context.Context, req resource.SchemaReq
 			"origin": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "The origin of the key (should be 'external').",
+			},
+			"srn": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: "The Scaleway Resource Name (SRN) of the key",
 			},
 		},
 	}
@@ -473,5 +478,6 @@ func (r *KeyMaterialResource) readKeyState(region scw.Region, keyID string, data
 		SaltWoVersion:        data.SaltWoVersion,
 		KeyState:             types.StringValue(key.State.String()),
 		Origin:               types.StringValue(key.Origin.String()),
+		Srn:                  types.StringValue(key.Srn),
 	}
 }

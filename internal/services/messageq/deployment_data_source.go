@@ -39,17 +39,18 @@ type DeploymentDataSource struct {
 type deploymentDataSourceModel struct {
 	Tags         types.List   `tfsdk:"tags"`
 	Endpoints    types.List   `tfsdk:"endpoints"`
-	Volume       types.Object `tfsdk:"volume"`
+	ProjectID    types.String `tfsdk:"project_id"`
 	ID           types.String `tfsdk:"id"`
 	DeploymentID types.String `tfsdk:"deployment_id"`
 	Region       types.String `tfsdk:"region"`
-	ProjectID    types.String `tfsdk:"project_id"`
+	Volume       types.Object `tfsdk:"volume"`
 	Name         types.String `tfsdk:"name"`
 	Version      types.String `tfsdk:"version"`
 	NodeType     types.String `tfsdk:"node_type"`
 	Status       types.String `tfsdk:"status"`
 	CreatedAt    types.String `tfsdk:"created_at"`
 	UpdatedAt    types.String `tfsdk:"updated_at"`
+	Srn          types.String `tfsdk:"srn"`
 	NodeCount    types.Int64  `tfsdk:"node_count"`
 }
 
@@ -174,6 +175,10 @@ func (d *DeploymentDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 			"updated_at": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "Date and time of deployment last update (RFC 3339 format)",
+			},
+			"srn": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: "The Scaleway Resource Name (SRN) of the deployment",
 			},
 		},
 	}
@@ -301,6 +306,7 @@ func (d *DeploymentDataSource) Read(ctx context.Context, req datasource.ReadRequ
 		Status:       flat.Status,
 		CreatedAt:    flat.CreatedAt,
 		UpdatedAt:    flat.UpdatedAt,
+		Srn:          flat.Srn,
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
