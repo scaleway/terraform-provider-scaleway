@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-mux/tf6muxserver"
 	"github.com/hashicorp/terraform-plugin-testing/echoprovider"
+	"github.com/scaleway/scaleway-sdk-go/scw"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/env"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/transport"
@@ -192,4 +193,27 @@ func SkipUnlessDefaultProjectID(t *testing.T, tt *TestTools) {
 	if _, ok := tt.Meta.ScwClient().GetDefaultProjectID(); !ok {
 		t.Skip("No default project ID found, skipping test")
 	}
+}
+
+// GetDefaultsOrSkip resolves the client default region, organization ID and project ID,
+// skipping the test if any of them is unset.
+func (tt *TestTools) GetDefaultsOrSkip() (region scw.Region, orgID, projectID string) {
+	tt.T.Helper()
+
+	orgID, orgIDExists := tt.Meta.ScwClient().GetDefaultOrganizationID()
+	if !orgIDExists {
+		tt.T.Skip("No default organization ID found, skipping test")
+	}
+
+	projectID, projectIDExists := tt.Meta.ScwClient().GetDefaultProjectID()
+	if !projectIDExists {
+		tt.T.Skip("No default project ID found, skipping test")
+	}
+
+	region, regionExists := tt.Meta.ScwClient().GetDefaultRegion()
+	if !regionExists {
+		tt.T.Skip("No default region found, skipping test")
+	}
+
+	return region, orgID, projectID
 }
