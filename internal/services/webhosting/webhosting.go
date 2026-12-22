@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -436,7 +437,6 @@ func (r *WebhostingResource) Create(
 
 	state := flattenWebhosting(ctx, r.meta, hostingResponse, &resp.Diagnostics)
 	state.OptionIDs = data.OptionIDs
-	state.Email = data.Email
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 	resp.Diagnostics.Append(resp.Identity.Set(ctx, identityfw.SetRegionalIdentity(hostingResponse.Region, hostingResponse.ID))...)
 }
@@ -484,7 +484,7 @@ func (r *WebhostingResource) Read(
 
 	newState := flattenWebhosting(ctx, r.meta, hostingResponse, &resp.Diagnostics)
 	newState.OptionIDs = state.OptionIDs
-	newState.Email = state.Email
+
 	resp.Diagnostics.Append(resp.State.Set(ctx, &newState)...)
 	resp.Diagnostics.Append(resp.Identity.Set(ctx, identityfw.SetRegionalIdentity(hostingResponse.Region, hostingResponse.ID))...)
 }
@@ -577,7 +577,6 @@ func (r *WebhostingResource) Update(
 
 	newState := flattenWebhosting(ctx, r.meta, hostingResponse, &resp.Diagnostics)
 	newState.OptionIDs = plan.OptionIDs
-	newState.Email = plan.Email
 	resp.Diagnostics.Append(resp.State.Set(ctx, &newState)...)
 	resp.Diagnostics.Append(resp.Identity.Set(ctx, identityfw.SetRegionalIdentity(hostingResponse.Region, hostingResponse.ID))...)
 }
@@ -623,9 +622,7 @@ func (r *WebhostingResource) Delete(
 }
 
 // flattenWebhosting builds the framework state model from an API Hosting response.
-// option_ids and email are intentionally not preserved from prior state here:
-// callers (resource CRUD) override option_ids and email from plan/prior state
-// after calling this function. The data source reads email directly from the API.
+// Resource callers preserve option_ids from the plan or prior state.
 func flattenWebhosting(
 	ctx context.Context, m *meta.Meta, h *webhosting.Hosting, diags *diag.Diagnostics,
 ) webhostingResourceModel {
@@ -729,6 +726,10 @@ func flattenHostingOptionsList(
 			Name: types.StringValue(string(option.Name)),
 		})
 	}
+
+	slices.SortFunc(models, func(a, b webhostingOptionsModel) int {
+		return strings.Compare(a.ID.ValueString(), b.ID.ValueString())
+	})
 
 	list, d := types.ListValueFrom(ctx, types.ObjectType{AttrTypes: hostingOptionsAttrTypes()}, models)
 	diags.Append(d...)
