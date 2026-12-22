@@ -48,3 +48,17 @@ func ExtractFrameworkProjectID(projectIDAttr types.String, client *scw.Client) (
 
 	return "", ErrProjectIDNotFound
 }
+
+// ExtractFrameworkOrganizationID resolves the organization ID from a Plugin Framework attribute or the client default.
+func ExtractFrameworkOrganizationID(organizationIDAttr types.String, client *scw.Client) (string, error) {
+	if !organizationIDAttr.IsNull() && !organizationIDAttr.IsUnknown() && organizationIDAttr.ValueString() != "" {
+		return organizationIDAttr.ValueString(), nil
+	}
+
+	organizationID, exists := client.GetDefaultOrganizationID()
+	if exists {
+		return organizationID, nil
+	}
+
+	return "", ErrOrganizationIDNotFound
+}
