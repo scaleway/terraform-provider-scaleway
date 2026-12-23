@@ -172,6 +172,7 @@ func flattenServerVolume(api *instancehelpers.BlockAndInstanceAPI, serverVolume 
 	}
 
 	volumeFlat["name"] = vol.Name
+	volumeFlat["tags"] = types.FlattenSliceString(vol.Tags)
 	volumeFlat["volume_type"] = serverVolume.VolumeType
 	volumeFlat["boot"] = serverVolume.Boot
 
