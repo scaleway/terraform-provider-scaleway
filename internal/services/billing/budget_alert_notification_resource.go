@@ -101,6 +101,7 @@ func (r *BudgetAlertNotificationResource) Schema(ctx context.Context, req resour
 				Validators: []validator.Set{
 					budgetAlertNotificationTypeValidator,
 				},
+				Sensitive: true, // Slack-style URLs act as credentials
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
