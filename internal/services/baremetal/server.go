@@ -118,7 +118,7 @@ func serverSchema() map[string]*schema.Schema {
 			Optional: true,
 			Description: `Array of SSH key IDs allowed to SSH to the server
 
-**NOTE** : If you are attempting to update your SSH key IDs, it will induce the reinstall of your server. 
+**NOTE** : If you are attempting to update your SSH key IDs, it will induce the reinstall of your server.
 If this behaviour is wanted, please set 'reinstall_on_ssh_key_changes' argument to true.`,
 		},
 		"user": {
@@ -137,6 +137,7 @@ If this behaviour is wanted, please set 'reinstall_on_ssh_key_changes' argument 
 		"password_wo": {
 			Type:          schema.TypeString,
 			Optional:      true,
+			Sensitive:     true,
 			Description:   "Password used for the installation in [write-only](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/guides/using-write-only-arguments) mode. Only one of `password` or `password_wo` should be specified. `password_wo` will not be set in the Terraform state. To update the `password_wo`, you must also update the `password_wo_version`.",
 			WriteOnly:     true,
 			ConflictsWith: []string{"password"},
@@ -164,6 +165,7 @@ If this behaviour is wanted, please set 'reinstall_on_ssh_key_changes' argument 
 		"service_password_wo": {
 			Type:          schema.TypeString,
 			Optional:      true,
+			Sensitive:     true,
 			Description:   "Password used for the service to install in [write-only](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/guides/using-write-only-arguments) mode. Only one of `service_password` or `service_password_wo` should be specified. `service_password_wo` will not be set in the Terraform state. To update the `service_password_wo`, you must also update the `service_password_wo_version`.",
 			WriteOnly:     true,
 			ConflictsWith: []string{"service_password"},

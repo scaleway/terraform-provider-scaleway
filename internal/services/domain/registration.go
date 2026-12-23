@@ -433,6 +433,7 @@ func contactSchema() map[string]*schema.Schema {
 									Type:        schema.TypeString,
 									Optional:    true,
 									Description: "AFNIC authorization code for the contact (specific to French domains).",
+									Sensitive:   true,
 								},
 							},
 						},

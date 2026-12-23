@@ -177,6 +177,7 @@ func serverSchema() map[string]*schema.Schema {
 			Type:        schema.TypeString,
 			Description: "VNC url use to connect remotely to the desktop GUI",
 			Computed:    true,
+			Sensitive:   true, // Contains a password
 		},
 		"state": {
 			Type:        schema.TypeString,
