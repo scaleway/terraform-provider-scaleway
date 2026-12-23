@@ -62,7 +62,7 @@ profiles:
 			t.Helper()
 
 			d := schema.TestResourceDataRaw(t, map[string]*schema.Schema{
-				"profile": {Type: schema.TypeString, Optional: true},
+				"profile": {Type: schema.TypeString, Optional: true, Description: "Test profile"},
 			}, map[string]any{"profile": profileName})
 			profile, _, err := meta.LoadProfile(t.Context(), d)
 
