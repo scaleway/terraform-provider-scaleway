@@ -658,7 +658,9 @@ func readRegistrationIntoState(ctx context.Context, d *schema.ResourceData, m an
 	computedAutoRenew := firstResp.AutoRenewStatus == domain.DomainFeatureStatusEnabled
 
 	var computedDnssec bool
+
 	var computedDSRecord []any
+
 	if firstResp.Dnssec != nil {
 		computedDnssec = firstResp.Dnssec.Status == domain.DomainFeatureStatusEnabled
 		computedDSRecord = FlattenDSRecord(firstResp.Dnssec.DsRecords)
