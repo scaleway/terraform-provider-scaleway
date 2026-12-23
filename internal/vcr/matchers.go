@@ -28,7 +28,6 @@ var QueryMatcherIgnore = []string{
 	"access_keys",
 	"start",
 	"end",
-	"page",
 }
 
 func customDockerMatcher(r *http.Request, i cassette.Request) bool {
@@ -201,6 +200,12 @@ func CassetteMatcher(request *http.Request, cassette cassette.Request) bool {
 	for _, query := range QueryMatcherIgnore {
 		requestURLValues.Del(query)
 		cassetteURLValues.Del(query)
+	}
+
+	// Ignore page only when the cassette does not record pagination.
+	if !requestURLValues.Has("page") || !cassetteURLValues.Has("page") {
+		requestURLValues.Del("page")
+		cassetteURLValues.Del("page")
 	}
 
 	requestURL.RawQuery = requestURLValues.Encode()
