@@ -180,7 +180,11 @@ func TestRetryableTransportHonorsContext(t *testing.T) {
 
 		start := time.Now()
 
-		_, err = client.Do(req)
+		resp, err := client.Do(req)
+		if resp != nil {
+			_ = resp.Body.Close()
+		}
+
 		elapsed := time.Since(start)
 
 		if !errors.Is(err, context.DeadlineExceeded) {
@@ -215,7 +219,7 @@ func TestRetryableTransportHonorsContext(t *testing.T) {
 
 		resp, err := client.Do(req)
 		if resp != nil {
-			resp.Body.Close()
+			_ = resp.Body.Close()
 		}
 
 		elapsed := time.Since(start)
