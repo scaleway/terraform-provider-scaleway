@@ -189,7 +189,7 @@ func DataSourceLbACLsRead(ctx context.Context, d *schema.ResourceData, m any) di
 		Zone:       zone,
 		FrontendID: frontID,
 		Name:       types.ExpandStringPtr(d.Get("name")),
-	}, scw.WithContext(ctx))
+	}, scw.WithContext(ctx), scw.WithAllPages())
 	if err != nil {
 		return diag.FromErr(err)
 	}

@@ -28,6 +28,7 @@ var QueryMatcherIgnore = []string{
 	"access_keys",
 	"start",
 	"end",
+	"page",
 }
 
 func customDockerMatcher(r *http.Request, i cassette.Request) bool {

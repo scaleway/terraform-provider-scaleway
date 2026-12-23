@@ -92,7 +92,7 @@ func DataSourceAccountProjectsRead(ctx context.Context, d *schema.ResourceData, 
 
 	res, err := accountAPI.ListProjects(&accountSDK.ProjectAPIListProjectsRequest{
 		OrganizationID: *orgID,
-	}, scw.WithContext(ctx))
+	}, scw.WithContext(ctx), scw.WithAllPages())
 	if err != nil {
 		return diag.FromErr(err)
 	}

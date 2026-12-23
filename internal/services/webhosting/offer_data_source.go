@@ -279,7 +279,7 @@ func (d *OfferDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 
 	listResp, err := d.api.ListOffers(&webhosting.OfferAPIListOffersRequest{
 		Region: region,
-	}, scw.WithContext(ctx))
+	}, scw.WithContext(ctx), scw.WithAllPages())
 	if err != nil {
 		resp.Diagnostics.AddError("Failed to list webhosting offers", err.Error())
 

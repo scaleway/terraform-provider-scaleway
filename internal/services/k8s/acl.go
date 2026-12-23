@@ -158,7 +158,7 @@ func ResourceACLRead(ctx context.Context, d *schema.ResourceData, m any) diag.Di
 	acls, err := api.ListClusterACLRules(&k8s.ListClusterACLRulesRequest{
 		Region:    region,
 		ClusterID: clusterID,
-	}, scw.WithContext(ctx))
+	}, scw.WithContext(ctx), scw.WithAllPages())
 	if err != nil {
 		if httperrors.Is404(err) {
 			d.SetId("")
