@@ -102,6 +102,7 @@ func (p *ScalewayProvider) Schema(_ context.Context, _ provider.SchemaRequest, r
 			"secret_key": schema.StringAttribute{
 				Optional:    true,
 				Description: "The Scaleway secret Key.",
+				Sensitive:   true,
 			},
 			"profile": schema.StringAttribute{
 				Optional:    true,

@@ -112,6 +112,7 @@ func (r *KeyMaterialResource) Schema(ctx context.Context, req resource.SchemaReq
 			"key_material_wo": schema.StringAttribute{
 				Optional:            true,
 				WriteOnly:           true,
+				Sensitive:           true,
 				MarkdownDescription: "The key material to import in write-only mode. The key material is a random sequence of bytes used to derive a cryptographic key. Can be provided as raw bytes or a base64-encoded string (the provider will automatically normalize the input). The key material will not be stored in the Terraform state.",
 				Validators: []validator.String{
 					stringvalidator.ExactlyOneOf(
@@ -152,6 +153,7 @@ func (r *KeyMaterialResource) Schema(ctx context.Context, req resource.SchemaReq
 			"salt_wo": schema.StringAttribute{
 				Optional:            true,
 				WriteOnly:           true,
+				Sensitive:           true,
 				MarkdownDescription: "Optional salt for key derivation in write-only mode. A salt is random data added to key material to ensure unique derived keys. Can be provided as raw bytes or a base64-encoded string (the provider will automatically normalize the input). The salt will not be stored in the Terraform state.",
 				Validators: []validator.String{
 					stringvalidator.ConflictsWith(
