@@ -3,6 +3,9 @@ package function_test
 import (
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/alexedwards/argon2id"
@@ -13,6 +16,8 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/httperrors"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/function"
 	vpcchecks "github.com/scaleway/terraform-provider-scaleway/v2/internal/services/vpc/testfuncs"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestAccFunction_Basic(t *testing.T) {
@@ -205,6 +210,48 @@ func TestAccFunction_Upload(t *testing.T) {
 			},
 		},
 	})
+}
+
+func TestAccFunction_UploadDoesNotLeakSecretKey(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	secretKey, ok := tt.Meta.ScwClient().GetSecretKey()
+	require.True(t, ok)
+
+	logPathMask := filepath.Join(t.TempDir(), "%s.log")
+	t.Setenv("TF_LOG", "DEBUG")
+	t.Setenv("TF_LOG_PATH_MASK", logPathMask)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             testAccCheckFunctionDestroy(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: `
+					resource scaleway_function_namespace main {}
+
+					resource scaleway_function main {
+						name = "foobar"
+						namespace_id = scaleway_function_namespace.main.id
+						runtime = "go126"
+						privacy = "private"
+						handler = "Handle"
+						zip_file = "testfixture/gofunction.zip"
+					}
+				`,
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckFunctionExists(tt, "scaleway_function.main"),
+				),
+			},
+		},
+	})
+
+	logPath := fmt.Sprintf(logPathMask, strings.ReplaceAll(t.Name(), "/", "__"))
+	logs, err := os.ReadFile(logPath)
+	require.NoError(t, err)
+	assert.Contains(t, string(logs), "Function upload response")
+	assert.NotContains(t, string(logs), secretKey)
 }
 
 func TestAccFunction_Deploy(t *testing.T) {

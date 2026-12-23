@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"net/http/httputil"
 	"os"
 	"slices"
 	"strings"
@@ -86,29 +85,14 @@ func functionUpload(ctx context.Context, m any, functionAPI *function.API, regio
 		}
 	}
 
-	secretKey, _ := meta.ExtractScwClient(m).GetSecretKey()
-	req.Header.Add("X-Auth-Token", secretKey)
-
 	resp, err := meta.ExtractHTTPClient(m).Do(req)
 	if err != nil {
 		return fmt.Errorf("failed to send request: %w", err)
 	}
 	defer resp.Body.Close() //nolint: errcheck
 
-	respDump, err := httputil.DumpResponse(resp, true)
-	if err != nil {
-		return fmt.Errorf("failed to dump response: %w", err)
-	}
-
-	reqDump, err := httputil.DumpRequest(req, false)
-	if err != nil {
-		return fmt.Errorf("failed to dump request: %w", err)
-	}
-
-	tflog.Debug(ctx, "Request dump", map[string]any{
-		"url":      uploadURL.URL,
-		"response": string(respDump),
-		"request":  string(reqDump),
+	tflog.Debug(ctx, "Function upload response", map[string]any{
+		"status_code": resp.StatusCode,
 	})
 
 	if resp.StatusCode != http.StatusOK {
