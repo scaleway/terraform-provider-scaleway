@@ -233,6 +233,7 @@ func triggerSchema() map[string]*schema.Schema {
 						},
 						Optional:    true,
 						Description: "Additional headers to send to the container when the trigger is invoked.",
+						Sensitive:   true, // May hold auth headers
 					},
 				},
 			},

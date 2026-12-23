@@ -104,6 +104,7 @@ func databaseBackupSchema() map[string]*schema.Schema {
 			Type:        schema.TypeString,
 			Description: "URL you can download the backup from (when exporting).",
 			Computed:    true,
+			Sensitive:   true, // Presigned link to a database backup
 		},
 		"download_url_expires_at": {
 			Type:        schema.TypeString,
