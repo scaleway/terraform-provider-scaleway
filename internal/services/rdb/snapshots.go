@@ -204,6 +204,7 @@ func ResourceRdbSnapshotUpdate(ctx context.Context, d *schema.ResourceData, meta
 	}
 
 	snapshotUpdateRequest := &rdb.UpdateSnapshotRequest{
+		Region:     region,
 		SnapshotID: snapshotID,
 	}
 	needsUpdate := false
