@@ -69,21 +69,26 @@ func aclSchema() map[string]*schema.Schema {
 			Description:  "The list of network rules that manage inbound traffic",
 			ExactlyOneOf: []string{"no_ip_allowed"},
 			Elem: &schema.Resource{
+				// The defaults are the zero values stored in the state. Without them, an omitted attribute is planned
+				// as null, and any change to one rule shows every rule as removed and added back.
 				Schema: map[string]*schema.Schema{
 					"ip": {
 						Type:         schema.TypeString,
 						Optional:     true,
+						Default:      "",
 						Description:  "The IP subnet to be allowed",
 						ValidateFunc: validation.IsCIDR,
 					},
 					"scaleway_ranges": {
 						Type:        schema.TypeBool,
 						Optional:    true,
+						Default:     false,
 						Description: "Allow access to cluster from all Scaleway ranges",
 					},
 					"description": {
 						Type:        schema.TypeString,
 						Optional:    true,
+						Default:     "",
 						Description: "The description of the ACL rule",
 					},
 					"id": {
