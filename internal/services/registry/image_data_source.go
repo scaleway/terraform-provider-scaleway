@@ -73,6 +73,11 @@ func imageSchema() map[string]*schema.Schema {
 			Description: "Timestamp when the image was last updated.",
 			Type:        schema.TypeString,
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the registry image",
+		},
 		"region":          regional.Schema(),
 		"organization_id": account.OrganizationIDSchema(),
 		"project_id":      account.ProjectIDSchema(),
@@ -136,6 +141,7 @@ func DataSourceRegistryImageRead(ctx context.Context, d *schema.ResourceData, m 
 	_ = d.Set("size", int(image.Size))
 	_ = d.Set("tags", image.Tags)
 	_ = d.Set("updated_at", types.FlattenTime(image.UpdatedAt))
+	_ = d.Set("srn", image.Srn)
 
 	return nil
 }
