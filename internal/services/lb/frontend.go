@@ -3,10 +3,14 @@ package lb
 import (
 	"context"
 	_ "embed"
+	"fmt"
 	"math"
+	"slices"
 	"sort"
+	"strings"
 
 	"github.com/google/go-cmp/cmp"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -229,6 +233,13 @@ func frontendSchema() map[string]*schema.Schema {
 			Default:       false,
 			ConflictsWith: []string{"acl"},
 		},
+		"external_certificates": {
+			Type:          schema.TypeBool,
+			Description:   "This boolean determines if certificates should be managed externally through the 'lb_frontend_certificate' resource. If set to `true`, `certificate_ids` attribute cannot be set directly in the lb frontend",
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"certificate_ids"},
+		},
 		"enable_http3": {
 			Type:        schema.TypeBool,
 			Description: "Activates HTTP/3 protocol",
@@ -375,7 +386,30 @@ func resourceLbFrontendRead(ctx context.Context, d *schema.ResourceData, m any) 
 		acls = resACL.ACLs
 	}
 
-	diags := setFrontendState(d, frontend, zone, acls, d.Get("external_acls").(bool))
+	var unmanagedCertificateIDs []string
+
+	// skipped on import, where state only holds the ID
+	if !d.Get("external_certificates").(bool) && d.Get("lb_id").(string) != "" {
+		managedCertificateIDs := locality.ExpandIDs(d.Get("certificate_ids"))
+		for _, certificateID := range frontend.CertificateIDs {
+			if !slices.Contains(managedCertificateIDs, certificateID) {
+				unmanagedCertificateIDs = append(unmanagedCertificateIDs, certificateID)
+			}
+		}
+	}
+
+	diags := setFrontendState(d, frontend, zone, acls, d.Get("external_acls").(bool), d.Get("external_certificates").(bool))
+	_ = d.Set("external_certificates", d.Get("external_certificates"))
+
+	if len(unmanagedCertificateIDs) > 0 {
+		diags = append(diags, diag.Diagnostic{
+			Severity: diag.Warning,
+			Summary:  "Certificates bound outside of this frontend",
+			Detail: fmt.Sprintf("Certificates %s are bound to frontend %s but are not listed in certificate_ids: they will be removed on the next apply. "+
+				"If they are managed with scaleway_lb_frontend_certificate, set external_certificates = true.", strings.Join(unmanagedCertificateIDs, ", "), ID),
+			AttributePath: cty.GetAttrPath("certificate_ids"),
+		})
+	}
 
 	err = identity.SetZonalIdentity(d, frontend.LB.Zone, frontend.ID)
 	if err != nil {
@@ -385,7 +419,7 @@ func resourceLbFrontendRead(ctx context.Context, d *schema.ResourceData, m any) 
 	return diags
 }
 
-func setFrontendState(d *schema.ResourceData, frontend *lbSDK.Frontend, zone scw.Zone, acls []*lbSDK.ACL, externalACLs bool) diag.Diagnostics {
+func setFrontendState(d *schema.ResourceData, frontend *lbSDK.Frontend, zone scw.Zone, acls []*lbSDK.ACL, externalACLs bool, externalCertificates bool) diag.Diagnostics {
 	_ = d.Set("lb_id", zonal.NewIDString(zone, frontend.LB.ID))
 	_ = d.Set("backend_id", zonal.NewIDString(zone, frontend.Backend.ID))
 	_ = d.Set("name", frontend.Name)
@@ -404,7 +438,7 @@ func setFrontendState(d *schema.ResourceData, frontend *lbSDK.Frontend, zone scw
 		_ = d.Set("certificate_id", "")
 	}
 
-	if len(frontend.CertificateIDs) > 0 {
+	if !externalCertificates && len(frontend.CertificateIDs) > 0 {
 		_ = d.Set("certificate_ids", types.FlattenSliceIDs(frontend.CertificateIDs, zone))
 	}
 
@@ -553,6 +587,22 @@ func resourceLbFrontendUpdate(ctx context.Context, d *schema.ResourceData, m any
 		EnableHTTP3:         d.Get("enable_http3").(bool),
 		ConnectionRateLimit: types.ExpandUint32Ptr(d.Get("connection_rate_limit")),
 		EnableAccessLogs:    types.ExpandBoolPtr(d.Get("enable_access_logs")),
+	}
+
+	if d.Get("external_certificates").(bool) {
+		// keep the certificates bound through lb_frontend_certificate resources
+		unlock := lockFrontend(ID)
+		defer unlock()
+
+		frontend, err := lbAPI.GetFrontend(&lbSDK.ZonedAPIGetFrontendRequest{
+			Zone:       zone,
+			FrontendID: ID,
+		}, scw.WithContext(ctx))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+
+		req.CertificateIDs = &frontend.CertificateIDs
 	}
 
 	_, err = lbAPI.UpdateFrontend(req, scw.WithContext(ctx))
