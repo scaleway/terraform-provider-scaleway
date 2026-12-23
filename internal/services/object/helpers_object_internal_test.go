@@ -77,6 +77,7 @@ func TestEmptyBucketCountsAllDeletedObjects(t *testing.T) {
 		var body strings.Builder
 
 		body.WriteString(`<?xml version="1.0" encoding="UTF-8"?><ListVersionsResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">`)
+
 		for i := range objectCount {
 			fmt.Fprintf(&body, `<Version><Key>obj-%d</Key><VersionId>v%d</VersionId><IsLatest>true</IsLatest><LastModified>2024-01-01T00:00:00.000Z</LastModified><ETag>etag</ETag><Size>1</Size><StorageClass>STANDARD</StorageClass></Version>`, i, i)
 		}
