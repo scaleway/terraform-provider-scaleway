@@ -4,7 +4,9 @@ import (
 	"context"
 	"strings"
 
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality"
 )
 
@@ -107,4 +109,88 @@ func (m localitySetPlanModifier) PlanModifySet(
 	}
 
 	resp.PlanValue = req.StateValue
+}
+
+// localityExtendedPlanModifer prevents changing the ID format when none of the ID
+// components (region, UUID, secondary UUID) changed for IDs with the format
+// `"{region}/{UUID}[/{secondary UUID}]"`. Contrarily to localityPlanModifier,
+// this modifier does not compare the IDs themselves but the fields values
+// between the plan and the state.
+func LocalityExtendedPlanModifier(uuidFieldName, secondaryUUIDFieldName string) planmodifier.String {
+	return localityExtendedPlanModifier{
+		UUIDFieldName:          uuidFieldName,
+		SecondaryUUIDFieldName: secondaryUUIDFieldName,
+	}
+}
+
+type localityExtendedPlanModifier struct {
+	UUIDFieldName          string
+	SecondaryUUIDFieldName string
+}
+
+func (localityExtendedPlanModifier) Description(_ context.Context) string {
+	return "Keeps the prior ID unless the region, UUID or secondary UUID changes."
+}
+
+func (localityExtendedPlanModifier) MarkdownDescription(_ context.Context) string {
+	return "Keeps the prior ID unless the region, UUID or secondary UUID changes."
+}
+
+func (pm localityExtendedPlanModifier) PlanModifyString(
+	ctx context.Context, req planmodifier.StringRequest, resp *planmodifier.StringResponse,
+) {
+	if req.StateValue.IsNull() {
+		return
+	}
+
+	var planSecondUUID, stateSecondUUID types.String
+	if req.Plan.GetAttribute(ctx, path.Root(pm.SecondaryUUIDFieldName), &planSecondUUID).HasError() ||
+		req.State.GetAttribute(ctx, path.Root(pm.SecondaryUUIDFieldName), &stateSecondUUID).HasError() {
+		return
+	}
+
+	var planUUID, stateUUID types.String
+	if req.Plan.GetAttribute(ctx, path.Root(pm.UUIDFieldName), &planUUID).HasError() ||
+		req.State.GetAttribute(ctx, path.Root(pm.UUIDFieldName), &stateUUID).HasError() {
+		return
+	}
+
+	var planRegion, stateRegion types.String
+	// We can hardcode "region" here because this is the "regional" package
+	if req.Plan.GetAttribute(ctx, path.Root("region"), &planRegion).HasError() ||
+		req.State.GetAttribute(ctx, path.Root("region"), &stateRegion).HasError() {
+		return
+	}
+
+	if ShouldKeepID(planSecondUUID, stateSecondUUID, planUUID, stateUUID, planRegion, stateRegion) {
+		resp.PlanValue = req.StateValue
+	}
+}
+
+// shouldKeepID reports whether the resource ID can be carried over from
+// the prior state into the plan.
+func ShouldKeepID(
+	planSecondUUID, stateSecondUUID, planUUID, stateUUID, planRegion, stateRegion types.String,
+) bool {
+	if planSecondUUID.IsUnknown() || !planSecondUUID.Equal(stateSecondUUID) {
+		return false
+	}
+
+	if planUUID.IsUnknown() || planUUID.IsNull() ||
+		stateUUID.IsUnknown() || stateUUID.IsNull() {
+		return false
+	}
+
+	if locality.ExpandID(planUUID.ValueString()) != locality.ExpandID(stateUUID.ValueString()) {
+		return false
+	}
+
+	// region is Optional+Computed with UseStateForUnknown: when the config omits
+	// it, the raw plan value is unknown but it's correct behaviour and should not
+	// force new.
+	if !planRegion.IsUnknown() && !planRegion.IsNull() && !planRegion.Equal(stateRegion) {
+		return false
+	}
+
+	return true
 }
