@@ -1,6 +1,11 @@
 package object
 
 import (
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/scaleway/scaleway-sdk-go/scw"
@@ -44,4 +49,48 @@ func TestRetrieveS3EndpointProfileFromMeta(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, profileEndpoint, endpoint)
+}
+
+func TestEmptyBucketCountsAllDeletedObjects(t *testing.T) {
+	const objectCount = 50
+
+	var listCalls atomic.Int32
+
+	var deleted atomic.Int32
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodDelete {
+			deleted.Add(1)
+			w.WriteHeader(http.StatusNoContent)
+
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/xml")
+
+		if listCalls.Add(1) > 1 {
+			_, _ = w.Write([]byte(`<?xml version="1.0" encoding="UTF-8"?><ListVersionsResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"></ListVersionsResult>`))
+
+			return
+		}
+
+		var body strings.Builder
+
+		body.WriteString(`<?xml version="1.0" encoding="UTF-8"?><ListVersionsResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">`)
+		for i := range objectCount {
+			fmt.Fprintf(&body, `<Version><Key>obj-%d</Key><VersionId>v%d</VersionId><IsLatest>true</IsLatest><LastModified>2024-01-01T00:00:00.000Z</LastModified><ETag>etag</ETag><Size>1</Size><StorageClass>STANDARD</StorageClass></Version>`, i, i)
+		}
+
+		body.WriteString(`</ListVersionsResult>`)
+		_, _ = w.Write([]byte(body.String()))
+	}))
+	defer srv.Close()
+
+	s3Client, err := newS3Client(t.Context(), "fr-par", "SCWXXXXXXXXXXXXXXXXX", "secret-key", srv.URL, true, &http.Client{})
+	require.NoError(t, err)
+
+	n, err := emptyBucket(t.Context(), s3Client, "test-bucket", false)
+	require.NoError(t, err)
+	assert.Equal(t, int64(objectCount), n)
+	assert.Equal(t, int32(objectCount), deleted.Load())
 }

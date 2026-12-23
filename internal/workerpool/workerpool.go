@@ -1,88 +1,62 @@
 package workerpool
 
-import "sync"
+import (
+	"sync"
+	"sync/atomic"
+)
 
 type Task func() error
 
 type WorkerPool struct {
-	tasksToDispatch   chan Task
-	tasksToRun        chan Task
-	errors            []error
-	errorsMutex       sync.Mutex
-	tasksWaitingGroup sync.WaitGroup
+	tasks       chan Task
+	errors      []error
+	errorsMutex sync.Mutex
+	wg          sync.WaitGroup
+	completed   atomic.Int64
 }
 
 func NewWorkerPool(size int) *WorkerPool {
 	p := &WorkerPool{
-		tasksToDispatch: make(chan Task),
-		tasksToRun:      make(chan Task, size),
+		tasks: make(chan Task, size),
 	}
 
 	for range size {
 		go p.worker()
 	}
 
-	go p.dispatcher()
-
 	return p
 }
 
 func (p *WorkerPool) AddTask(task Task) {
-	p.tasksWaitingGroup.Add(1)
+	p.wg.Add(1)
 
-	p.tasksToDispatch <- task
+	p.tasks <- task
 }
 
 func (p *WorkerPool) CloseAndWait() []error {
-	close(p.tasksToDispatch)
-	p.tasksWaitingGroup.Wait()
+	close(p.tasks)
+	p.wg.Wait()
 
 	return p.errors
 }
 
+// Completed returns the number of tasks that finished without error.
+// Read it after CloseAndWait.
+func (p *WorkerPool) Completed() int64 {
+	return p.completed.Load()
+}
+
 func (p *WorkerPool) worker() {
-	for task := range p.tasksToRun {
+	for task := range p.tasks {
 		err := task()
 		if err != nil {
 			p.errorsMutex.Lock()
 			p.errors = append(p.errors, err)
 			p.errorsMutex.Unlock()
+		} else {
+			p.completed.Add(1)
 		}
 
-		p.tasksWaitingGroup.Done()
-	}
-}
-
-func (p *WorkerPool) dispatcher() {
-	var pendingTasks []Task
-
-	for {
-		if len(pendingTasks) > 0 {
-			select {
-			case p.tasksToRun <- pendingTasks[0]:
-				pendingTasks = pendingTasks[1:]
-			default:
-			}
-		}
-
-		select {
-		case task, ok := <-p.tasksToDispatch:
-			if !ok {
-				if len(pendingTasks) > 0 {
-					continue
-				}
-
-				close(p.tasksToRun)
-
-				return
-			}
-
-			select {
-			case p.tasksToRun <- task:
-			default:
-				pendingTasks = append(pendingTasks, task)
-			}
-		default:
-		}
+		p.wg.Done()
 	}
 }
