@@ -45,11 +45,11 @@ func ResourcePrivateNIC() *schema.Resource {
 			StateContext: schema.ImportStatePassthroughContext,
 		},
 		Timeouts: &schema.ResourceTimeout{
-			Create:  schema.DefaultTimeout(defaultInstancePrivateNICWaitTimeout),
-			Read:    schema.DefaultTimeout(defaultInstancePrivateNICWaitTimeout),
-			Update:  schema.DefaultTimeout(defaultInstancePrivateNICWaitTimeout),
-			Delete:  schema.DefaultTimeout(defaultInstancePrivateNICWaitTimeout),
-			Default: schema.DefaultTimeout(defaultInstancePrivateNICWaitTimeout),
+			Create:  schema.DefaultTimeout(defaultInstancePrivateNetworkInterfaceWaitTimeout),
+			Read:    schema.DefaultTimeout(defaultInstancePrivateNetworkInterfaceWaitTimeout),
+			Update:  schema.DefaultTimeout(defaultInstancePrivateNetworkInterfaceWaitTimeout),
+			Delete:  schema.DefaultTimeout(defaultInstancePrivateNetworkInterfaceWaitTimeout),
+			Default: schema.DefaultTimeout(defaultInstancePrivateNetworkInterfaceWaitTimeout),
 		},
 		SchemaFunc:    privateNicSchema,
 		CustomizeDiff: cdf.LocalityCheck("server_id", "private_network_id"),
@@ -183,7 +183,7 @@ func ResourceInstancePrivateNICCreate(ctx context.Context, d *schema.ResourceDat
 		return diag.FromErr(err)
 	}
 
-	privateNIC, err := instanceAPI.CreatePrivateNetworkInterface(
+	pni, err := instanceAPI.CreatePrivateNetworkInterface(
 		createPrivateNICRequest,
 		scw.WithContext(ctx),
 	)
@@ -191,60 +191,58 @@ func ResourceInstancePrivateNICCreate(ctx context.Context, d *schema.ResourceDat
 		return diag.FromErr(err)
 	}
 
-	_, err = waitForPrivateNIC(ctx, instanceAPI, zone, privateNIC.ID, d.Timeout(schema.TimeoutCreate))
+	_, err = waitForPrivateNetworkInterface(ctx, instanceAPI, zone, pni.ID, d.Timeout(schema.TimeoutCreate))
 	if err != nil {
 		return diag.FromErr(err)
 	}
 
 	err = identity.SetMultiPartIdentity(d, map[string]string{
 		"zone":           zone.String(),
-		"server_id":      privateNIC.ServerID,
-		"private_nic_id": privateNIC.ID,
+		"server_id":      pni.ServerID,
+		"private_nic_id": pni.ID,
 	}, "zone", "server_id", "private_nic_id")
 	if err != nil {
 		return diag.FromErr(err)
 	}
 
-	return setPrivateNICState(ctx, d, privateNIC, zone, m)
+	return setPrivateNICState(ctx, d, pni, m)
 }
 
-func setPrivateNICState(ctx context.Context, d *schema.ResourceData, privateNIC *instance.PrivateNetworkInterface, zone scw.Zone, m any) diag.Diagnostics {
-	region, err := zone.Region()
+func setPrivateNICState(ctx context.Context, d *schema.ResourceData, pni *instance.PrivateNetworkInterface, m any) diag.Diagnostics {
+	region, err := pni.Zone.Region()
 	if err != nil {
 		return diag.FromErr(err)
 	}
 
-	_ = d.Set("zone", zone)
-	_ = d.Set("private_network_id", regional.NewIDString(region, privateNIC.PrivateNetworkID))
-	_ = d.Set("mac_address", privateNIC.MacAddress)
-	_ = d.Set("project_id", privateNIC.ProjectID)
-	_ = d.Set("srn", privateNIC.Srn)
-	_ = d.Set("status", privateNIC.Status)
+	_ = d.Set("zone", pni.Zone)
+	_ = d.Set("private_network_id", regional.NewIDString(region, pni.PrivateNetworkID))
+	_ = d.Set("mac_address", pni.MacAddress)
+	_ = d.Set("project_id", pni.ProjectID)
+	_ = d.Set("srn", pni.Srn)
+	_ = d.Set("status", pni.Status)
 
-	if len(privateNIC.Tags) > 0 {
-		_ = d.Set("tags", privateNIC.Tags)
+	if len(pni.Tags) > 0 {
+		_ = d.Set("tags", pni.Tags)
 	}
 
-	if privateNIC.ServerID != "" {
-		_ = d.Set("server_id", zonal.NewIDString(zone, privateNIC.ServerID))
+	if pni.ServerID != "" {
+		_ = d.Set("server_id", zonal.NewIDString(pni.Zone, pni.ServerID))
 	} else {
 		_ = d.Set("server_id", "")
 	}
 
-	if privateNIC.SecurityGroupID != "" {
-		_ = d.Set("security_group_id", zonal.NewIDString(zone, privateNIC.SecurityGroupID))
+	if pni.SecurityGroupID != "" {
+		_ = d.Set("security_group_id", zonal.NewIDString(pni.Zone, pni.SecurityGroupID))
 	} else {
 		_ = d.Set("security_group_id", "")
 	}
 
 	// Get private NIC's private IPs if possible
-	diags := diag.Diagnostics{}
-	resourceType := ipamAPI.ResourceTypeInstancePrivateNic
 	opts := &ipam.GetResourcePrivateIPsOptions{
-		ResourceID:       &privateNIC.ID,
-		ResourceType:     new(resourceType),
-		PrivateNetworkID: &privateNIC.PrivateNetworkID,
-		ProjectID:        &privateNIC.ProjectID,
+		ResourceID:       &pni.ID,
+		ResourceType:     new(ipamAPI.ResourceTypeInstancePrivateNic),
+		PrivateNetworkID: &pni.PrivateNetworkID,
+		ProjectID:        &pni.ProjectID,
 	}
 
 	privateIPs, err := ipam.GetResourcePrivateIPs(ctx, m, region, opts)
@@ -253,22 +251,22 @@ func setPrivateNICState(ctx context.Context, d *schema.ResourceData, privateNIC 
 	case err == nil:
 		_ = d.Set("private_ips", privateIPs)
 	case httperrors.Is403(err):
-		diags = append(diags, diag.Diagnostic{
+		return diag.Diagnostics{{
 			Severity:      diag.Warning,
-			Summary:       "Unauthorized to read private NIC's private IPs, please check your IAM permissions",
+			Summary:       "Unauthorized to read private network interface's private IPs, please check your IAM permissions",
 			Detail:        err.Error(),
 			AttributePath: cty.GetAttrPath("private_ips"),
-		})
+		}}
 	default:
-		diags = append(diags, diag.Diagnostic{
+		return diag.Diagnostics{{
 			Severity:      diag.Warning,
-			Summary:       fmt.Sprintf("Unable to get private IPs for pnic %s (server_id: %s)", privateNIC.ID, privateNIC.ServerID),
+			Summary:       fmt.Sprintf("Unable to get private IPs for private network interface %s (server_id: %q)", pni.ID, pni.ServerID),
 			Detail:        err.Error(),
 			AttributePath: cty.GetAttrPath("private_ips"),
-		})
+		}}
 	}
 
-	return diags
+	return nil
 }
 
 func ResourceInstancePrivateNICRead(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {
@@ -277,12 +275,12 @@ func ResourceInstancePrivateNICRead(ctx context.Context, d *schema.ResourceData,
 		return diag.FromErr(err)
 	}
 
-	zone, privateNICID, _, err := zonal.ParseNestedID(d.Id())
+	zone, pniID, _, err := zonal.ParseNestedID(d.Id())
 	if err != nil {
 		return diag.FromErr(err)
 	}
 
-	privateNIC, err := waitForPrivateNIC(ctx, instanceAPI, zone, privateNICID, d.Timeout(schema.TimeoutRead))
+	pni, err := waitForPrivateNetworkInterface(ctx, instanceAPI, zone, pniID, d.Timeout(schema.TimeoutRead))
 	if err != nil {
 		if httperrors.Is404(err) {
 			d.SetId("")
@@ -295,14 +293,14 @@ func ResourceInstancePrivateNICRead(ctx context.Context, d *schema.ResourceData,
 
 	err = identity.SetMultiPartIdentity(d, map[string]string{
 		"zone":           zone.String(),
-		"server_id":      privateNIC.ServerID,
-		"private_nic_id": privateNIC.ID,
+		"server_id":      pni.ServerID,
+		"private_nic_id": pni.ID,
 	}, "zone", "server_id", "private_nic_id")
 	if err != nil {
 		return diag.FromErr(err)
 	}
 
-	return setPrivateNICState(ctx, d, privateNIC, zone, m)
+	return setPrivateNICState(ctx, d, pni, m)
 }
 
 func ResourceInstancePrivateNICUpdate(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {
@@ -311,7 +309,7 @@ func ResourceInstancePrivateNICUpdate(ctx context.Context, d *schema.ResourceDat
 		return diag.FromErr(err)
 	}
 
-	zone, privateNICID, _, err := zonal.ParseNestedID(d.Id())
+	zone, pniID, _, err := zonal.ParseNestedID(d.Id())
 	if err != nil {
 		return diag.FromErr(err)
 	}
@@ -319,7 +317,7 @@ func ResourceInstancePrivateNICUpdate(ctx context.Context, d *schema.ResourceDat
 	needsUpdate := false
 	updateReq := &instance.UpdatePrivateNetworkInterfaceRequest{
 		Zone:                      zone,
-		PrivateNetworkInterfaceID: privateNICID,
+		PrivateNetworkInterfaceID: pniID,
 	}
 
 	if d.HasChange("tags") {
@@ -351,12 +349,12 @@ func ResourceInstancePrivateNICDelete(ctx context.Context, d *schema.ResourceDat
 		return diag.FromErr(err)
 	}
 
-	zone, privateNICID, serverID, err := zonal.ParseNestedID(d.Id())
+	zone, pniID, serverID, err := zonal.ParseNestedID(d.Id())
 	if err != nil {
 		return diag.FromErr(err)
 	}
 
-	_, err = waitForPrivateNIC(ctx, instanceAPI, zone, privateNICID, d.Timeout(schema.TimeoutDelete))
+	_, err = waitForPrivateNetworkInterface(ctx, instanceAPI, zone, pniID, d.Timeout(schema.TimeoutDelete))
 	if err != nil {
 		if httperrors.Is404(err) {
 			return nil
@@ -367,13 +365,13 @@ func ResourceInstancePrivateNICDelete(ctx context.Context, d *schema.ResourceDat
 
 	if serverID != "" {
 		_, err = instanceAPI.DetachServerPrivateNetworkInterface(&instance.DetachServerPrivateNetworkInterfaceRequest{
-			PrivateNetworkInterfaceID: privateNICID,
+			PrivateNetworkInterfaceID: pniID,
 			ServerID:                  serverID,
 			Zone:                      zone,
 		}, scw.WithContext(ctx))
 	} else {
 		err = instanceAPI.DeletePrivateNetworkInterface(&instance.DeletePrivateNetworkInterfaceRequest{
-			PrivateNetworkInterfaceID: privateNICID,
+			PrivateNetworkInterfaceID: pniID,
 			Zone:                      zone,
 		}, scw.WithContext(ctx))
 	}
@@ -386,7 +384,7 @@ func ResourceInstancePrivateNICDelete(ctx context.Context, d *schema.ResourceDat
 		return diag.FromErr(err)
 	}
 
-	_, err = waitForPrivateNIC(ctx, instanceAPI, zone, privateNICID, d.Timeout(schema.TimeoutDelete))
+	_, err = waitForPrivateNetworkInterface(ctx, instanceAPI, zone, pniID, d.Timeout(schema.TimeoutDelete))
 	if err != nil {
 		if httperrors.Is404(err) {
 			return nil
@@ -396,7 +394,7 @@ func ResourceInstancePrivateNICDelete(ctx context.Context, d *schema.ResourceDat
 	}
 
 	err = instanceAPI.DeletePrivateNetworkInterface(&instance.DeletePrivateNetworkInterfaceRequest{
-		PrivateNetworkInterfaceID: privateNICID,
+		PrivateNetworkInterfaceID: pniID,
 		Zone:                      zone,
 	}, scw.WithContext(ctx))
 	if err != nil {
@@ -407,7 +405,7 @@ func ResourceInstancePrivateNICDelete(ctx context.Context, d *schema.ResourceDat
 		return diag.FromErr(err)
 	}
 
-	_, err = waitForPrivateNIC(ctx, instanceAPI, zone, privateNICID, d.Timeout(schema.TimeoutDelete))
+	_, err = waitForPrivateNetworkInterface(ctx, instanceAPI, zone, pniID, d.Timeout(schema.TimeoutDelete))
 	if err != nil {
 		if httperrors.Is404(err) {
 			return nil

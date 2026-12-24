@@ -21,6 +21,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/scaleway/scaleway-sdk-go/api/block/v1"
 	instanceSDK "github.com/scaleway/scaleway-sdk-go/api/instance/v1"
+	instanceSDKV2 "github.com/scaleway/scaleway-sdk-go/api/instance/v2alpha1"
 	ipamAPI "github.com/scaleway/scaleway-sdk-go/api/ipam/v1"
 	"github.com/scaleway/scaleway-sdk-go/api/marketplace/v2"
 	product_catalog "github.com/scaleway/scaleway-sdk-go/api/product_catalog/v2alpha1"
@@ -314,7 +315,7 @@ func serverSchema() map[string]*schema.Schema {
 			Description: "List of private network to connect with your instance",
 			Elem: &schema.Resource{
 				Timeouts: &schema.ResourceTimeout{
-					Default: schema.DefaultTimeout(defaultInstancePrivateNICWaitTimeout),
+					Default: schema.DefaultTimeout(defaultInstancePrivateNetworkInterfaceWaitTimeout),
 				},
 				Schema: map[string]*schema.Schema{
 					"pn_id": {
@@ -651,7 +652,7 @@ func ResourceInstanceServerCreate(ctx context.Context, d *schema.ResourceData, m
 
 			tflog.Debug(ctx, fmt.Sprintf("private network created (ID: %s, status: %s)", pn.ID, pn.Status))
 
-			_, err = waitForPrivateNIC(ctx, api.InstanceV2API, zone, pn.ID, d.Timeout(schema.TimeoutCreate))
+			_, err = waitForPrivateNetworkInterface(ctx, api.InstanceV2API, zone, pn.ID, d.Timeout(schema.TimeoutCreate))
 			if err != nil {
 				return diag.FromErr(err)
 			}
@@ -1219,6 +1220,7 @@ func ResourceInstanceServerUpdate(ctx context.Context, d *schema.ResourceData, m
 	return append(warnings, ResourceInstanceServerRead(ctx, d, m)...)
 }
 
+//gocyclo:ignore
 func ResourceInstanceServerDelete(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {
 	api, zone, id, err := instancehelpers.InstanceAndBlockAPIWithZoneAndID(m, d.Id())
 	if err != nil {
@@ -1307,16 +1309,35 @@ func ResourceInstanceServerDelete(ctx context.Context, d *schema.ResourceData, m
 		}
 	}
 
-	_, err = waitForServer(ctx, api.API, zone, id, d.Timeout(schema.TimeoutDelete))
+	server, err := waitForServer(ctx, api.API, zone, id, d.Timeout(schema.TimeoutDelete))
 	if err != nil && !httperrors.Is404(err) {
 		return diag.FromErr(err)
 	}
 
-	err = terminateServer(ctx, api, zone, id, d.Timeout(schema.TimeoutDelete))
-	if err != nil {
-		err = deleteServer(ctx, api, zone, id, d.Timeout(schema.TimeoutDelete))
+	if len(server.PrivateNics) > 0 {
+		// Keep private network interfaces that are not managed by the instance_server.private_network block
+		_, err = api.InstanceV2API.StopAndDeleteServer(&instanceSDKV2.StopAndDeleteServerRequest{
+			Zone:               zone,
+			ServerID:           id,
+			DeleteAllIPs:       new(false),
+			DeleteAllVolumes:   new(false),
+			KeepAllPrivateNics: new(true),
+		}, scw.WithContext(ctx))
 		if err != nil {
 			return diag.FromErr(err)
+		}
+
+		_, err = waitForServer(ctx, api.API, zone, id, d.Timeout(schema.TimeoutDelete))
+		if err != nil && !httperrors.Is404(err) {
+			return diag.FromErr(err)
+		}
+	} else {
+		err = terminateServer(ctx, api, zone, id, d.Timeout(schema.TimeoutDelete))
+		if err != nil {
+			err = deleteServer(ctx, api, zone, id, d.Timeout(schema.TimeoutDelete))
+			if err != nil {
+				return diag.FromErr(err)
+			}
 		}
 	}
 
@@ -1331,7 +1352,7 @@ func ResourceInstanceServerDelete(ctx context.Context, d *schema.ResourceData, m
 		err = api.DeleteUnknownVolume(&instancehelpers.DeleteUnknownVolumeRequest{
 			Zone:     zone,
 			VolumeID: locality.ExpandID(volumeID),
-		})
+		}, scw.WithContext(ctx))
 		if err != nil && !httperrors.Is404(err) {
 			return diag.FromErr(err)
 		}
