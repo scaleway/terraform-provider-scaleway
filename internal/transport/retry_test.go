@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -143,6 +145,95 @@ func TestRetryOnStatusValue(t *testing.T) {
 		})
 		if !errors.Is(err, context.Canceled) {
 			t.Fatalf("expected context.Canceled, got %v", err)
+		}
+	})
+}
+
+func TestRetryableTransportHonorsContext(t *testing.T) {
+	t.Parallel()
+
+	wait := 100 * time.Millisecond
+	rt := transport.NewRetryableTransportWithOptions(http.DefaultTransport, transport.RetryableTransportOptions{
+		RetryWaitMin: &wait,
+		RetryWaitMax: &wait,
+	})
+	client := &http.Client{Transport: rt}
+
+	t.Run("cancels slow request at deadline", func(t *testing.T) {
+		t.Parallel()
+
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			select {
+			case <-time.After(3 * time.Second):
+			case <-r.Context().Done():
+			}
+		}))
+		t.Cleanup(server.Close)
+
+		ctx, cancel := context.WithTimeout(t.Context(), 200*time.Millisecond)
+		defer cancel()
+
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, server.URL, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		start := time.Now()
+
+		resp, err := client.Do(req)
+		if resp != nil {
+			_ = resp.Body.Close()
+		}
+
+		elapsed := time.Since(start)
+
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("expected context.DeadlineExceeded, got %v", err)
+		}
+
+		if elapsed > time.Second {
+			t.Fatalf("expected request to stop near deadline, took %s", elapsed)
+		}
+	})
+
+	t.Run("stops retrying on 500 at deadline", func(t *testing.T) {
+		t.Parallel()
+
+		var attempts atomic.Int32
+
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			attempts.Add(1)
+			w.WriteHeader(http.StatusInternalServerError)
+		}))
+		t.Cleanup(server.Close)
+
+		ctx, cancel := context.WithTimeout(t.Context(), 150*time.Millisecond)
+		defer cancel()
+
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, server.URL, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		start := time.Now()
+
+		resp, err := client.Do(req)
+		if resp != nil {
+			_ = resp.Body.Close()
+		}
+
+		elapsed := time.Since(start)
+
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("expected context.DeadlineExceeded, got %v", err)
+		}
+
+		if attempts.Load() >= 4 {
+			t.Fatalf("expected retries to stop at deadline, got %d attempts", attempts.Load())
+		}
+
+		if elapsed > time.Second {
+			t.Fatalf("expected retries to stop near deadline, took %s", elapsed)
 		}
 	})
 }
