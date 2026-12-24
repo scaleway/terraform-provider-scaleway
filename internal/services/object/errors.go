@@ -26,6 +26,8 @@ const (
 	ErrCodeBucketNotEmpty = "BucketNotEmpty"
 	// ErrCodeNoSuchBucket bucket not found
 	ErrCodeNoSuchBucket = "NoSuchBucket"
+	// ErrCodeNotFound returned by HEAD requests on a missing object
+	ErrCodeNotFound = "NotFound"
 	// ErrCodeNoSuchBucketPolicy policy not found
 	ErrCodeNoSuchBucketPolicy = "NoSuchBucketPolicy"
 	// ErrCodeNoSuchWebsiteConfiguration website configuration not found
