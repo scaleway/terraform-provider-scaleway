@@ -5,6 +5,8 @@ import (
 	"path"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/scaleway/scaleway-sdk-go/scw"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -46,4 +48,63 @@ SCW_SECRET_KEY             Active Profile in config.yaml, Environment variable  
 SCW_DEFAULT_PROJECT_ID     Active Profile in config.yaml, Environment variable     Environment variable
 `
 	assert.Equal(t, expectedMessage, message)
+}
+
+func TestLoadProfile_ProviderProfile(t *testing.T) {
+	const configFile = `access_key: SCWDEFAULTXXXXXXXXXX
+profiles:
+  test:
+    access_key: SCWTESTXXXXXXXXXXXXX
+`
+
+	loaders := map[string]func(t *testing.T, profileName string) (*scw.Profile, error){
+		"sdkv2": func(t *testing.T, profileName string) (*scw.Profile, error) {
+			t.Helper()
+
+			d := schema.TestResourceDataRaw(t, map[string]*schema.Schema{
+				"profile": {Type: schema.TypeString, Optional: true, Description: "Test profile"},
+			}, map[string]any{"profile": profileName})
+			profile, _, err := meta.LoadProfile(t.Context(), d)
+
+			return profile, err
+		},
+		"framework": func(t *testing.T, profileName string) (*scw.Profile, error) {
+			t.Helper()
+
+			profile, _, err := meta.LoadProfileFromFrameworkConfig(t.Context(), &meta.FrameworkProviderConfig{
+				ProfileName: profileName,
+			})
+
+			return profile, err
+		},
+	}
+
+	for name, load := range loaders {
+		t.Run(name, func(t *testing.T) {
+			configPath := path.Join(t.TempDir(), "config.yaml")
+			require.NoError(t, os.WriteFile(configPath, []byte(configFile), 0o600))
+
+			t.Setenv("SCW_CONFIG_PATH", configPath)
+			t.Setenv("SCW_PROFILE", "")
+			t.Setenv("SCW_ACCESS_KEY", "")
+			// An empty variable still overrides the profile: unset it, t.Setenv restores it afterwards.
+			require.NoError(t, os.Unsetenv("SCW_ACCESS_KEY"))
+
+			profile, err := load(t, "test")
+			require.NoError(t, err)
+			require.NotNil(t, profile.AccessKey)
+			assert.Equal(t, "SCWTESTXXXXXXXXXXXXX", *profile.AccessKey)
+
+			// A mistyped profile must not fall back to other credentials.
+			profile, err = load(t, "tset")
+			require.ErrorContains(t, err, "tset")
+			assert.Nil(t, profile)
+
+			// Neither must a profile requested without any config file.
+			t.Setenv("SCW_CONFIG_PATH", path.Join(t.TempDir(), "missing.yaml"))
+
+			_, err = load(t, "test")
+			require.ErrorContains(t, err, "test")
+		})
+	}
 }
