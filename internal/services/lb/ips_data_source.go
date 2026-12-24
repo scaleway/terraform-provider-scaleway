@@ -114,7 +114,7 @@ func DataSourceLbIPsRead(ctx context.Context, d *schema.ResourceData, m any) dia
 		ProjectID: types.ExpandStringPtr(d.Get("project_id")),
 		Tags:      types.ExpandStrings(d.Get("tags")),
 		IPType:    lb.ListIPsRequestIPType(d.Get("ip_type").(string)),
-	}, scw.WithContext(ctx))
+	}, scw.WithContext(ctx), scw.WithAllPages())
 	if err != nil {
 		return diag.FromErr(err)
 	}

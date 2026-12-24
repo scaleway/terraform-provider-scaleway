@@ -228,7 +228,7 @@ func DataSourceLbsRead(ctx context.Context, d *schema.ResourceData, m any) diag.
 		Name:      types.ExpandStringPtr(d.Get("name")),
 		ProjectID: types.ExpandStringPtr(d.Get("project_id")),
 		Tags:      types.ExpandStrings(d.Get("tags")),
-	}, scw.WithContext(ctx))
+	}, scw.WithContext(ctx), scw.WithAllPages())
 	if err != nil {
 		return diag.FromErr(err)
 	}

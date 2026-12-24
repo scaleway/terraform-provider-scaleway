@@ -202,6 +202,12 @@ func CassetteMatcher(request *http.Request, cassette cassette.Request) bool {
 		cassetteURLValues.Del(query)
 	}
 
+	// Ignore page only when the cassette does not record pagination.
+	if !requestURLValues.Has("page") || !cassetteURLValues.Has("page") {
+		requestURLValues.Del("page")
+		cassetteURLValues.Del("page")
+	}
+
 	requestURL.RawQuery = requestURLValues.Encode()
 	cassetteURL.RawQuery = cassetteURLValues.Encode()
 

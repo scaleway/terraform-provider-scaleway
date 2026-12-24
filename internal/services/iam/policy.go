@@ -254,7 +254,7 @@ func resourceIamPolicyRead(ctx context.Context, d *schema.ResourceData, m any) d
 
 	listRules, err := api.ListRules(&iam.ListRulesRequest{
 		PolicyID: pol.ID,
-	})
+	}, scw.WithAllPages())
 	if err != nil {
 		return diag.FromErr(fmt.Errorf("failed to list policy's rules: %w", err))
 	}

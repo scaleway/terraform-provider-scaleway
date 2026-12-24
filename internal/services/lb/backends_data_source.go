@@ -272,7 +272,7 @@ func DataSourceLbBackendsRead(ctx context.Context, d *schema.ResourceData, m any
 		Zone: zone,
 		LBID: lbID,
 		Name: types.ExpandStringPtr(d.Get("name")),
-	}, scw.WithContext(ctx))
+	}, scw.WithContext(ctx), scw.WithAllPages())
 	if err != nil {
 		return diag.FromErr(err)
 	}
