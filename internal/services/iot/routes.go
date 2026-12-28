@@ -145,6 +145,7 @@ func routeSchema() map[string]*schema.Schema {
 							Type:     schema.TypeString,
 							ForceNew: true,
 						},
+						Sensitive: true, // May hold auth headers
 					},
 				},
 			},

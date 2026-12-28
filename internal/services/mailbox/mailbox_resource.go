@@ -116,6 +116,7 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"password_wo": schema.StringAttribute{
 				Optional:            true,
 				WriteOnly:           true,
+				Sensitive:           true,
 				MarkdownDescription: "Password in [write-only](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/guides/using-write-only-arguments) mode. Only one of `password` or `password_wo` should be specified. To update `password_wo`, also update `password_wo_version`.",
 				Validators: []validator.String{
 					stringvalidator.LengthAtLeast(1),

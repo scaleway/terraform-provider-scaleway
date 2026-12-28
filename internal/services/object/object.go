@@ -378,6 +378,12 @@ func resourceObjectRead(ctx context.Context, d *schema.ResourceData, m any) diag
 
 	obj, err := s3Client.HeadObject(ctx, req)
 	if err != nil {
+		if IsS3Err(err, ErrCodeNotFound, "") {
+			d.SetId("")
+
+			return nil
+		}
+
 		return diag.FromErr(err)
 	}
 

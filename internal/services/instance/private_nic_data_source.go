@@ -112,7 +112,7 @@ func DataSourceInstancePrivateNICRead(ctx context.Context, d *schema.ResourceDat
 		return diag.FromErr(err)
 	}
 
-	return setPrivateNICState(ctx, d, pNIC, zone, m)
+	return setPrivateNICState(ctx, d, pNIC, m)
 }
 
 func privateNICWithFilters(privateNICs []*instance.PrivateNetworkInterfaceSummary, d *schema.ResourceData) (*instance.PrivateNetworkInterfaceSummary, error) {

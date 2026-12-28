@@ -1722,11 +1722,90 @@ interactions:
             X-Ratelimit-Reset:
                 - "1"
             X-Request-Id:
+                - 084c9a5f-15d6-4f5e-aa0f-3c2cee54b8e0
+        status: 200 OK
+        code: 200
+        duration: 230.433619ms
+    - id: 44
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        form:
+            page:
+                - "1"
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/rdb/v1/regions/fr-par/instances/9bbc1eed-41ec-4438-910d-60d4fb3e632a/acls?page=1
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 243
+        body: '{"rules":[{"ip":"1.2.3.4/32","port":2097,"protocol":"tcp","direction":"inbound","action":"allow","description":"foo"},{"ip":"4.5.6.7/32","port":2097,"protocol":"tcp","direction":"inbound","action":"allow","description":"bar"}],"total_count":2}'
+        headers:
+            Content-Length:
+                - "243"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 19:37:44 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-2;edge01)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "49"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
+                - 0d9fc36e-fa92-4110-a4e6-ea2de19727ae
+        status: 200 OK
+        code: 200
+        duration: 223.111004ms
+    - id: 45
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.scaleway.com
+        headers:
+            User-Agent:
+                - scaleway-sdk-go/v1.40.2-0.20261127111253-6b83debe6777 (go1.27.0; linux; amd64) terraform-provider/develop terraform/terraform-tests
+        url: https://api.scaleway.com/rdb/v1/regions/fr-par/instances/9bbc1eed-41ec-4438-910d-60d4fb3e632a
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 1289
+        body: '{"id":"9bbc1eed-41ec-4438-910d-60d4fb3e632a","name":"rdb-acl-basic","organization_id":"105bdce1-64c0-48ab-899d-868455867ecf","project_id":"105bdce1-64c0-48ab-899d-868455867ecf","status":"ready","engine":"PostgreSQL-17","upgradable_version":[],"endpoint":{"ip":"163.172.154.163","port":2097,"name":null,"id":"0c5b2c75-a5dd-4325-bf0f-8e1b80aafa1f","load_balancer":{}},"tags":[],"settings":[{"name":"effective_cache_size","value":"1300"},{"name":"maintenance_work_mem","value":"150"},{"name":"max_connections","value":"100"},{"name":"max_parallel_workers","value":"0"},{"name":"max_parallel_workers_per_gather","value":"0"},{"name":"work_mem","value":"4"}],"backup_schedule":{"frequency":24,"retention":7,"disabled":false,"next_run_at":"2026-12-11T19:33:01.598110Z"},"is_ha_cluster":false,"read_replicas":[],"node_type":"db-dev-s","volume":{"type":"lssd","size":5000000000,"class":"lssd"},"init_settings":[],"endpoints":[{"ip":"163.172.154.163","port":2097,"name":null,"id":"0c5b2c75-a5dd-4325-bf0f-8e1b80aafa1f","load_balancer":{}}],"logs_policy":{"max_age_retention":30,"total_disk_retention":null},"backup_same_region":false,"maintenances":[],"encryption":{"enabled":false,"kms_key_id":null},"created_at":"2026-12-10T19:33:01.598110Z","high_availability_mode":"disabled","region":"fr-par"}'
+        headers:
+            Content-Length:
+                - "1289"
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 10 Dec 2026 19:37:44 GMT
+            Server:
+                - Scaleway API Gateway (fr-par-2;edge01)
+            X-Ratelimit-Limit:
+                - 50, 50;w=1
+            X-Ratelimit-Remaining:
+                - "48"
+            X-Ratelimit-Reset:
+                - "1"
+            X-Request-Id:
                 - 7239ac0c-480c-433c-8481-83b83e182f1a
         status: 200 OK
         code: 200
         duration: 399.020476ms
-    - id: 44
+    - id: 46
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -1769,7 +1848,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 237.34308ms
-    - id: 45
+    - id: 47
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -1807,7 +1886,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 85.832981ms
-    - id: 46
+    - id: 48
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -1845,7 +1924,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 127.508038ms
-    - id: 47
+    - id: 49
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -1886,7 +1965,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 229.967024ms
-    - id: 48
+    - id: 50
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -1924,7 +2003,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 261.071146ms
-    - id: 49
+    - id: 51
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -1962,7 +2041,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 161.074277ms
-    - id: 50
+    - id: 52
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2003,7 +2082,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 371.350951ms
-    - id: 51
+    - id: 53
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2041,7 +2120,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 106.845353ms
-    - id: 52
+    - id: 54
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2079,7 +2158,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 350.811051ms
-    - id: 53
+    - id: 55
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2120,7 +2199,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 339.408654ms
-    - id: 54
+    - id: 56
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2158,7 +2237,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 153.100457ms
-    - id: 55
+    - id: 57
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2201,7 +2280,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 246.896856ms
-    - id: 56
+    - id: 58
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2239,7 +2318,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 196.978191ms
-    - id: 57
+    - id: 59
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2277,7 +2356,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 137.492721ms
-    - id: 58
+    - id: 60
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2318,7 +2397,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 239.585281ms
-    - id: 59
+    - id: 61
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2356,7 +2435,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 132.290223ms
-    - id: 60
+    - id: 62
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2394,7 +2473,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 270.439176ms
-    - id: 61
+    - id: 63
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2437,7 +2516,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 265.53087ms
-    - id: 62
+    - id: 64
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2478,7 +2557,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 310.2384ms
-    - id: 63
+    - id: 65
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2516,7 +2595,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 209.877328ms
-    - id: 64
+    - id: 66
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2554,7 +2633,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 281.25809ms
-    - id: 65
+    - id: 67
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2595,7 +2674,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 354.500815ms
-    - id: 66
+    - id: 68
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2633,7 +2712,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 241.603239ms
-    - id: 67
+    - id: 69
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2671,7 +2750,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 325.33036ms
-    - id: 68
+    - id: 70
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2709,7 +2788,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 185.635044ms
-    - id: 69
+    - id: 71
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2752,7 +2831,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 219.250652ms
-    - id: 70
+    - id: 72
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2790,7 +2869,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 90.009584ms
-    - id: 71
+    - id: 73
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2828,7 +2907,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 119.341127ms
-    - id: 72
+    - id: 74
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2866,7 +2945,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 491.368796ms
-    - id: 73
+    - id: 75
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2904,7 +2983,7 @@ interactions:
         status: 200 OK
         code: 200
         duration: 214.336685ms
-    - id: 74
+    - id: 76
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -2942,7 +3021,7 @@ interactions:
         status: 404 Not Found
         code: 404
         duration: 231.545005ms
-    - id: 75
+    - id: 77
       request:
         proto: HTTP/1.1
         proto_major: 1

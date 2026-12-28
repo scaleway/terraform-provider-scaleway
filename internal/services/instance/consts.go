@@ -12,14 +12,14 @@ const (
 	// InstanceServerStateStandby transient state of the instance event waiting third action or rescue mode
 	InstanceServerStateStandby = "standby"
 
-	DefaultInstanceServerWaitTimeout        = 20 * time.Minute
-	defaultInstancePrivateNICWaitTimeout    = 10 * time.Minute
-	defaultInstanceVolumeDeleteTimeout      = 10 * time.Minute
-	defaultInstanceSecurityGroupTimeout     = 1 * time.Minute
-	defaultInstanceSecurityGroupRuleTimeout = 1 * time.Minute
-	defaultInstancePlacementGroupTimeout    = 1 * time.Minute
-	defaultInstanceIPTimeout                = 1 * time.Minute
-	defaultInstanceIPReverseDNSTimeout      = 10 * time.Minute
+	DefaultInstanceServerWaitTimeout                  = 20 * time.Minute
+	defaultInstancePrivateNetworkInterfaceWaitTimeout = 10 * time.Minute
+	defaultInstanceVolumeDeleteTimeout                = 10 * time.Minute
+	defaultInstanceSecurityGroupTimeout               = 1 * time.Minute
+	defaultInstanceSecurityGroupRuleTimeout           = 1 * time.Minute
+	defaultInstancePlacementGroupTimeout              = 1 * time.Minute
+	defaultInstanceIPTimeout                          = 1 * time.Minute
+	defaultInstanceIPReverseDNSTimeout                = 10 * time.Minute
 
 	defaultInstanceSnapshotWaitTimeout = 1 * time.Hour
 

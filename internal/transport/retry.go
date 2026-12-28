@@ -72,6 +72,10 @@ func NewRetryableTransportWithOptions(defaultTransport http.RoundTripper, option
 	c.Logger = logging.L
 	c.RetryWaitMin = time.Second * 2
 	c.CheckRetry = func(ctx context.Context, resp *http.Response, err error) (bool, error) {
+		if ctx.Err() != nil {
+			return false, ctx.Err()
+		}
+
 		if resp == nil || resp.StatusCode == http.StatusTooManyRequests {
 			return true, err
 		}
@@ -130,7 +134,7 @@ func (c *RetryableTransport) RoundTrip(r *http.Request) (*http.Response, error) 
 		body = bytes.NewReader(bs)
 	}
 
-	req, err := retryablehttp.NewRequest(r.Method, r.URL.String(), body)
+	req, err := retryablehttp.NewRequestWithContext(r.Context(), r.Method, r.URL.String(), body)
 	if err != nil {
 		return nil, err
 	}

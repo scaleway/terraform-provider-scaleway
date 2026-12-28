@@ -433,6 +433,7 @@ func contactSchema() map[string]*schema.Schema {
 									Type:        schema.TypeString,
 									Optional:    true,
 									Description: "AFNIC authorization code for the contact (specific to French domains).",
+									Sensitive:   true,
 								},
 							},
 						},
@@ -656,10 +657,12 @@ func readRegistrationIntoState(ctx context.Context, d *schema.ResourceData, m an
 
 	computedAutoRenew := firstResp.AutoRenewStatus == domain.DomainFeatureStatusEnabled
 
-	computedDnssec := firstResp.Dnssec.Status == domain.DomainFeatureStatusEnabled
+	var computedDnssec bool
 
 	var computedDSRecord []any
+
 	if firstResp.Dnssec != nil {
+		computedDnssec = firstResp.Dnssec.Status == domain.DomainFeatureStatusEnabled
 		computedDSRecord = FlattenDSRecord(firstResp.Dnssec.DsRecords)
 	} else {
 		computedDSRecord = []any{}

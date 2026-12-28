@@ -99,6 +99,7 @@ func SDKProvider(config *Config) plugin.ProviderFunc {
 					Optional:         true, // To allow user to use deprecated `token`.
 					Description:      "The Scaleway secret Key.",
 					ValidateDiagFunc: verify.IsUUID(),
+					Sensitive:        true,
 				},
 				"profile": {
 					Type:        schema.TypeString,

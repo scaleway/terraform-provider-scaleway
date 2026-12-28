@@ -123,6 +123,7 @@ func instanceSchema() map[string]*schema.Schema {
 		"password_wo": {
 			Type:        schema.TypeString,
 			Optional:    true,
+			Sensitive:   true,
 			Description: "Password of the user in [write-only](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/guides/using-write-only-arguments) mode. Only one of `password` or `password_wo` should be specified. `password_wo` will not be set in the Terraform state. To update the `password_wo`, you must also update the `password_wo_version`.",
 			WriteOnly:   true,
 			ConflictsWith: []string{
@@ -462,6 +463,10 @@ func setInstanceState(ctx context.Context, d *schema.ResourceData, m any, mongod
 		_ = d.Set("snapshot_schedule_frequency_hours", int(instance.SnapshotSchedule.FrequencyHours))
 		_ = d.Set("snapshot_schedule_retention_days", int(instance.SnapshotSchedule.RetentionDays))
 		_ = d.Set("is_snapshot_schedule_enabled", instance.SnapshotSchedule.Enabled)
+	} else {
+		_ = d.Set("snapshot_schedule_frequency_hours", nil)
+		_ = d.Set("snapshot_schedule_retention_days", nil)
+		_ = d.Set("is_snapshot_schedule_enabled", false)
 	}
 
 	if instance.Volume != nil {

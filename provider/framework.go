@@ -102,6 +102,7 @@ func (p *ScalewayProvider) Schema(_ context.Context, _ provider.SchemaRequest, r
 			"secret_key": schema.StringAttribute{
 				Optional:    true,
 				Description: "The Scaleway secret Key.",
+				Sensitive:   true,
 			},
 			"profile": schema.StringAttribute{
 				Optional:    true,
@@ -288,6 +289,7 @@ func (p *ScalewayProvider) Resources(_ context.Context) []func() resource.Resour
 		iam.NewSamlResource,
 		iam.NewScimResource,
 		iam.NewScimTokenResource,
+		instance.NewPrivateNetworkInterfaceResource,
 		instance.NewTemplateResource,
 		jobs.NewTriggerResource,
 		keymanager.NewKeyMaterialResource,

@@ -299,9 +299,9 @@ func LoadProfileFromFrameworkConfig(ctx context.Context, config *FrameworkProvid
 	providerProfile := &scw.Profile{}
 
 	if config.ProfileName != "" {
-		profileFromConfig, err := scwConfig.GetProfile(config.ProfileName)
-		if err == nil {
-			providerProfile = profileFromConfig
+		providerProfile, err = scwConfig.GetProfile(config.ProfileName)
+		if err != nil {
+			return nil, nil, fmt.Errorf("failed to load profile from provider configuration: %w", err)
 		}
 	}
 
@@ -382,9 +382,9 @@ func LoadProfile(ctx context.Context, d *schema.ResourceData) (*scw.Profile, *Cr
 
 	if d != nil {
 		if profileName, exist := d.GetOk("profile"); exist {
-			profileFromConfig, err := config.GetProfile(profileName.(string))
-			if err == nil {
-				providerProfile = profileFromConfig
+			providerProfile, err = config.GetProfile(profileName.(string))
+			if err != nil {
+				return nil, nil, fmt.Errorf("failed to load profile from provider configuration: %w", err)
 			}
 		}
 

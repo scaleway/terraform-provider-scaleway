@@ -163,3 +163,29 @@ func CompareStringListsIgnoringOrder(oldListStr, newListStr []string) bool {
 
 	return reflect.DeepEqual(oldListStr, newListStr)
 }
+
+// GetKnownStrings returns the known elements of a list of strings from the raw configuration,
+// skipping elements that are not known yet (e.g. IDs of resources created in the same apply)
+// It returns false when the attribute is absent, null or wholly unknown
+func GetKnownStrings(d rawConfigReader, key string) ([]string, bool) {
+	rawConfig := d.GetRawConfig()
+	if rawConfig.IsNull() || !rawConfig.IsKnown() {
+		return nil, false
+	}
+
+	value, exists := rawConfig.AsValueMap()[key]
+	if !exists || value.IsNull() || !value.IsKnown() {
+		return nil, false
+	}
+
+	knownStrings := []string(nil)
+
+	for it := value.ElementIterator(); it.Next(); {
+		_, element := it.Element()
+		if element.IsKnown() && !element.IsNull() {
+			knownStrings = append(knownStrings, element.AsString())
+		}
+	}
+
+	return knownStrings, true
+}

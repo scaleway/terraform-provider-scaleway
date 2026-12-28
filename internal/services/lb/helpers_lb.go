@@ -197,27 +197,33 @@ func normalizeIPSubnet(ip string) string {
 	return ip
 }
 
-func customizeDiffLBIPIDs(_ context.Context, diff *schema.ResourceDiff, _ any) error {
-	oldIPIDs, newIPIDs := diff.GetChange("ip_ids")
-	oldIPIDsSet := make(map[string]struct{})
-	newIPIDsSet := make(map[string]struct{})
+// customizeDiffForceNewOnIPRemoval forces a replacement when an IP is removed from the given list,
+// as the API cannot detach an IP from a Load Balancer
+func customizeDiffForceNewOnIPRemoval(key string) schema.CustomizeDiffFunc {
+	return func(_ context.Context, diff *schema.ResourceDiff, _ any) error {
+		oldIPIDs, newIPIDs := diff.GetChange(key)
+		newIDs := locality.ExpandIDs(newIPIDs)
 
-	for _, id := range oldIPIDs.([]any) {
-		oldIPIDsSet[id.(string)] = struct{}{}
-	}
+		// When an ID is not known yet (e.g. the IP is created in the same apply), the whole list is unknown
+		// and read as empty: compare against the IDs already known in the configuration instead
+		if !diff.NewValueKnown(key) {
+			knownIDs, ok := types.GetKnownStrings(diff, key)
+			if !ok {
+				return nil
+			}
 
-	for _, id := range newIPIDs.([]any) {
-		newIPIDsSet[id.(string)] = struct{}{}
-	}
-
-	// Check if any IP ID is being removed
-	for id := range oldIPIDsSet {
-		if _, ok := newIPIDsSet[id]; !ok {
-			return diff.ForceNew("ip_ids")
+			newIDs = make([]string, len(knownIDs))
+			for i, id := range knownIDs {
+				newIDs[i] = locality.ExpandID(id)
+			}
 		}
-	}
 
-	return nil
+		if len(missingIDs(newIDs, locality.ExpandIDs(oldIPIDs))) > 0 {
+			return diff.ForceNew(key)
+		}
+
+		return nil
+	}
 }
 
 func customizeDiffAssignFlexibleIPv6(_ context.Context, diff *schema.ResourceDiff, _ any) error {

@@ -65,6 +65,13 @@ func TestAccDevice_Minimal(t *testing.T) {
 					resource.TestCheckResourceAttrWith("scaleway_iot_device.default-1", "srn", acctest.CheckSRN("iot-hub", "devices")),
 				),
 			},
+			{
+				ResourceName:      "scaleway_iot_device.default-1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				// The generated device credentials are only available at creation.
+				ImportStateVerifyIgnore: []string{"certificate"},
+			},
 		},
 	})
 }

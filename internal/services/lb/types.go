@@ -3,6 +3,8 @@ package lb
 import (
 	"context"
 	"fmt"
+	"net"
+	"slices"
 	"strings"
 	"time"
 
@@ -498,6 +500,56 @@ func flattenLbIPs(ips []*lb.IP) any {
 	}
 
 	return flattenedIPs
+}
+
+func flattenLBIpamIPIDs(region scw.Region, ips []*lb.IpamIP) []string {
+	flattenedIPs := make([]string, len(ips))
+	for i, ip := range ips {
+		flattenedIPs[i] = regional.NewIDString(region, ip.ID)
+	}
+
+	return flattenedIPs
+}
+
+// lbPublicIPAddresses returns the public IPv4 and IPv6 addresses of a Load Balancer,
+// whether they are flexible IPs or IPAM IPs
+func lbPublicIPAddresses(loadBalancer *lb.LB) (ipv4Address string, ipv6Address string) {
+	addresses := make([]string, 0, len(loadBalancer.IP)+len(loadBalancer.IpamIPs))
+	for _, ip := range loadBalancer.IP {
+		addresses = append(addresses, ip.IPAddress)
+	}
+
+	for _, ip := range loadBalancer.IpamIPs {
+		addresses = append(addresses, ip.IPAddress)
+	}
+
+	for _, address := range addresses {
+		parsedIP := net.ParseIP(address)
+		if parsedIP == nil {
+			continue
+		}
+
+		if parsedIP.To4() != nil {
+			ipv4Address = address
+		} else {
+			ipv6Address = address
+		}
+	}
+
+	return ipv4Address, ipv6Address
+}
+
+// missingIDs returns the IDs present in ids but not in reference
+func missingIDs(reference []string, ids []string) []string {
+	missing := []string(nil)
+
+	for _, id := range ids {
+		if !slices.Contains(reference, id) {
+			missing = append(missing, id)
+		}
+	}
+
+	return missing
 }
 
 func flattenLBIPIDs(zone scw.Zone, ips []*lb.IP) []string {

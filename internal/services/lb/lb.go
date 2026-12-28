@@ -4,7 +4,6 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
-	"net"
 	"strings"
 	"time"
 
@@ -58,7 +57,8 @@ func ResourceLb() *schema.Resource {
 		},
 		CustomizeDiff: customdiff.All(
 			cdf.LocalityCheck("ip_id", "private_network.#.private_network_id"),
-			customizeDiffLBIPIDs,
+			customizeDiffForceNewOnIPRemoval("ip_ids"),
+			customizeDiffForceNewOnIPRemoval("ipam_ip_ids"),
 			customizeDiffAssignFlexibleIPv6,
 		),
 		SchemaFunc: lbSchema,
@@ -200,13 +200,13 @@ func lbSchema() map[string]*schema.Schema {
 			Optional:      true,
 			ForceNew:      true,
 			Description:   "Defines whether to automatically assign a flexible public IP to the load balancer",
-			ConflictsWith: []string{"ip_ids"},
+			ConflictsWith: []string{"ip_ids", "ipam_ip_ids"},
 		},
 		"assign_flexible_ipv6": {
 			Type:          schema.TypeBool,
 			Optional:      true,
 			Description:   "Defines whether to automatically assign a flexible public IPv6 to the load balancer",
-			ConflictsWith: []string{"ip_ids"},
+			ConflictsWith: []string{"ip_ids", "ipam_ip_ids"},
 		},
 		"ip_ids": {
 			Type:     schema.TypeList,
@@ -218,7 +218,19 @@ func lbSchema() map[string]*schema.Schema {
 			},
 			Description:      "List of IP IDs to attach to the Load Balancer",
 			DiffSuppressFunc: dsf.OrderDiff,
-			ConflictsWith:    []string{"assign_flexible_ip", "assign_flexible_ipv6"},
+			ConflictsWith:    []string{"assign_flexible_ip", "assign_flexible_ipv6", "ipam_ip_ids"},
+		},
+		"ipam_ip_ids": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Computed: true,
+			Elem: &schema.Schema{
+				Type:             schema.TypeString,
+				ValidateDiagFunc: verify.IsUUIDorUUIDWithLocality(),
+			},
+			Description:      "List of IPAM public IP IDs to attach to the Load Balancer. A regional IPAM IP can be shared between Load Balancers in different zones (multi-AZ)",
+			DiffSuppressFunc: dsf.OrderDiff,
+			ConflictsWith:    []string{"ip_id", "ip_ids", "assign_flexible_ip", "assign_flexible_ipv6"},
 		},
 		"private_ips": {
 			Type:        schema.TypeList,
@@ -268,6 +280,12 @@ func resourceLbCreate(ctx context.Context, d *schema.ResourceData, m any) diag.D
 		SslCompatibilityLevel: lbSDK.SSLCompatibilityLevel(*types.ExpandStringPtr(d.Get("ssl_compatibility_level"))),
 		AssignFlexibleIP:      types.ExpandBoolPtr(types.GetBool(d, "assign_flexible_ip")),
 		AssignFlexibleIPv6:    types.ExpandBoolPtr(types.GetBool(d, "assign_flexible_ipv6")),
+	}
+
+	if ipamIPIDs := locality.ExpandIDs(d.Get("ipam_ip_ids")); len(ipamIPIDs) > 0 {
+		createReq.IpamIPIDs = ipamIPIDs
+		// The API assigns a flexible IP by default, which is not wanted when using IPAM IPs
+		createReq.AssignFlexibleIP = new(false)
 	}
 
 	if tags, ok := d.GetOk("tags"); ok {
@@ -377,20 +395,12 @@ func setLBState(ctx context.Context, d *schema.ResourceData, m any, lbAPI *lbSDK
 	if len(lb.IP) > 0 {
 		_ = d.Set("ip_id", zonal.NewIDString(lb.Zone, lb.IP[0].ID))
 		_ = d.Set("ip_ids", flattenLBIPIDs(lb.Zone, lb.IP))
+	}
 
-		var ipv4Address, ipv6Address string
+	_ = d.Set("ipam_ip_ids", flattenLBIpamIPIDs(region, lb.IpamIPs))
 
-		for _, ip := range lb.IP {
-			parsedIP := net.ParseIP(ip.IPAddress)
-			if parsedIP != nil {
-				if parsedIP.To4() != nil {
-					ipv4Address = ip.IPAddress
-				} else {
-					ipv6Address = ip.IPAddress
-				}
-			}
-		}
-
+	if len(lb.IP) > 0 || len(lb.IpamIPs) > 0 {
+		ipv4Address, ipv6Address := lbPublicIPAddresses(lb)
 		_ = d.Set("ip_address", ipv4Address)
 		_ = d.Set("ipv6_address", ipv6Address)
 	}
@@ -496,6 +506,34 @@ func resourceLbUpdate(ctx context.Context, d *schema.ResourceData, m any) diag.D
 				Zone: zone,
 				IPID: res.ID,
 				LBID: types.ExpandStringPtr(ID),
+			}, scw.WithContext(ctx))
+			if err != nil {
+				return diag.FromErr(err)
+			}
+
+			_, err = waitForLB(ctx, lbAPI, zone, ID, d.Timeout(schema.TimeoutUpdate))
+			if err != nil {
+				return diag.FromErr(err)
+			}
+		}
+	}
+
+	if d.HasChange("ipam_ip_ids") {
+		oldIpamIPIDs, newIpamIPIDs := d.GetChange("ipam_ip_ids")
+		oldIDs, newIDs := locality.ExpandIDs(oldIpamIPIDs), locality.ExpandIDs(newIpamIPIDs)
+
+		// Removals force a replacement at plan time, as IPAM IPs cannot be detached
+		if toDetach := missingIDs(newIDs, oldIDs); len(toDetach) > 0 {
+			return diag.Errorf("IPAM IPs %v cannot be detached from a Load Balancer, the Load Balancer must be recreated", toDetach)
+		}
+
+		toAttach := missingIDs(oldIDs, newIDs)
+
+		if len(toAttach) > 0 {
+			_, err = lbAPI.AttachIpamIP(&lbSDK.ZonedAPIAttachIpamIPRequest{
+				Zone:      zone,
+				LBID:      ID,
+				IpamIPIDs: toAttach,
 			}, scw.WithContext(ctx))
 			if err != nil {
 				return diag.FromErr(err)

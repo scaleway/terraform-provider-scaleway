@@ -8,11 +8,96 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	instanceV2 "github.com/scaleway/scaleway-sdk-go/api/instance/v2alpha1"
+	instance "github.com/scaleway/scaleway-sdk-go/api/instance/v2alpha1"
+	ipamAPI "github.com/scaleway/scaleway-sdk-go/api/ipam/v1"
 	"github.com/scaleway/scaleway-sdk-go/scw"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/httperrors"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/ipam"
 	scwtypes "github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
 )
+
+//
+// Private network interface
+//
+
+func expandIPIDs(ctx context.Context, ipIDSet types.Set, d *diag.Diagnostics) []string {
+	rawIDsSet := scwtypes.ExpandRawIDSet(ctx, ipIDSet, "ip_ids", d)
+
+	ipIDs := make([]string, 0, len(rawIDsSet))
+	ipIDs = append(ipIDs, rawIDsSet...)
+
+	return ipIDs
+}
+
+func privateIPObjectType() types.ObjectType {
+	return types.ObjectType{
+		AttrTypes: map[string]attr.Type{
+			"id":      types.StringType,
+			"address": types.StringType,
+		},
+	}
+}
+
+func flattenPrivateIPs(ctx context.Context, pni *instance.PrivateNetworkInterface, reference any, m *meta.Meta) (types.List, diag.Diagnostics) {
+	if len(pni.IPIDs) == 0 {
+		if scwtypes.ListIsNullInReference(ctx, "private_ips", reference) {
+			return types.ListNull(privateIPObjectType()), nil
+		}
+	}
+
+	region, err := pni.Zone.Region()
+	if err != nil {
+		return types.ListNull(privateIPObjectType()), diag.Diagnostics{diag.NewAttributeWarningDiagnostic(
+			path.Root("private_ips"),
+			"Unable to read private IPs",
+			err.Error())}
+	}
+
+	opts := &ipam.GetResourcePrivateIPsOptions{
+		ResourceID:       &pni.ID,
+		ResourceType:     new(ipamAPI.ResourceTypeInstancePrivateNic),
+		PrivateNetworkID: &pni.PrivateNetworkID,
+		ProjectID:        &pni.ProjectID,
+	}
+
+	privateIPs, err := ipam.GetResourcePrivateIPs(ctx, m, region, opts)
+	if err != nil {
+		if httperrors.Is403(err) {
+			return types.ListNull(privateIPObjectType()), diag.Diagnostics{diag.NewAttributeWarningDiagnostic(
+				path.Root("private_ips"),
+				"Unauthorized to read private network interface's private IPs, please check your IAM permissions",
+				err.Error())}
+		}
+
+		return types.ListNull(privateIPObjectType()), diag.Diagnostics{diag.NewAttributeWarningDiagnostic(
+			path.Root("private_ips"),
+			fmt.Sprintf("Unable to get private IPs for private network interface %s (server_id: %q)", pni.ID, pni.ServerID),
+			err.Error())}
+	}
+
+	privateIPObjects := make([]attr.Value, 0, len(privateIPs))
+	for _, privateIP := range privateIPs {
+		ipAttrs := map[string]attr.Value{
+			"id":      types.StringValue(privateIP["id"].(string)),
+			"address": types.StringValue(privateIP["address"].(string)),
+		}
+
+		ipObj, diags := types.ObjectValue(privateIPObjectType().AttrTypes, ipAttrs)
+		if diags.HasError() {
+			return types.ListNull(privateIPObjectType()), diags
+		}
+
+		privateIPObjects = append(privateIPObjects, ipObj)
+	}
+
+	return types.ListValueFrom(ctx, privateIPObjectType(), privateIPObjects)
+}
+
+//
+// Template
+//
 
 type privateNetworkSpecs struct {
 	privateNetworkIDs []string
@@ -29,21 +114,21 @@ func expandPrivateNetworks(ctx context.Context, networks types.Set, d *diag.Diag
 	}
 }
 
-func (p privateNetworkSpecs) ToCreateRequest() []*instanceV2.CreateTemplateRequestPrivateNetworkTemplate {
-	createReq := make([]*instanceV2.CreateTemplateRequestPrivateNetworkTemplate, 0, len(p.privateNetworkIDs))
+func (p privateNetworkSpecs) ToCreateRequest() []*instance.CreateTemplateRequestPrivateNetworkTemplate {
+	createReq := make([]*instance.CreateTemplateRequestPrivateNetworkTemplate, 0, len(p.privateNetworkIDs))
 
 	for _, pnID := range p.privateNetworkIDs {
-		createReq = append(createReq, &instanceV2.CreateTemplateRequestPrivateNetworkTemplate{PrivateNetworkID: pnID})
+		createReq = append(createReq, &instance.CreateTemplateRequestPrivateNetworkTemplate{PrivateNetworkID: pnID})
 	}
 
 	return createReq
 }
 
-func (p privateNetworkSpecs) ToUpdateRequest() *instanceV2.UpdateTemplateRequestUpdatePrivateNetworks {
-	return &instanceV2.UpdateTemplateRequestUpdatePrivateNetworks{PrivateNetworks: p.ToCreateRequest()}
+func (p privateNetworkSpecs) ToUpdateRequest() *instance.UpdateTemplateRequestUpdatePrivateNetworks {
+	return &instance.UpdateTemplateRequestUpdatePrivateNetworks{PrivateNetworks: p.ToCreateRequest()}
 }
 
-func flattenPrivateNetworks(ctx context.Context, pns []*instanceV2.CreateTemplateRequestPrivateNetworkTemplate, zone scw.Zone, reference any) (types.Set, diag.Diagnostics) {
+func flattenPrivateNetworks(ctx context.Context, pns []*instance.CreateTemplateRequestPrivateNetworkTemplate, zone scw.Zone, reference any) (types.Set, diag.Diagnostics) {
 	if len(pns) == 0 {
 		if scwtypes.SetIsNullInReference(ctx, "private_networks", reference) {
 			return types.SetNull(types.StringType), nil
@@ -89,13 +174,13 @@ func volumeObjectType() types.ObjectType {
 }
 
 type volumeSpecs struct {
-	Size           *scw.Size                                            `tfsdk:"size_in_gb"`
-	BaseSnapshotID *string                                              `tfsdk:"base_snapshot_id"`
-	ImageLabel     *string                                              `tfsdk:"image_label"`
-	PerfIops       *uint32                                              `tfsdk:"perf_iops"`
-	VolumeType     instanceV2.CreateServerRequestServerVolumeVolumeType `tfsdk:"volume_type"`
-	Name           string                                               `tfsdk:"name"`
-	Tags           []string                                             `tfsdk:"tags"`
+	Size           *scw.Size                                          `tfsdk:"size_in_gb"`
+	BaseSnapshotID *string                                            `tfsdk:"base_snapshot_id"`
+	ImageLabel     *string                                            `tfsdk:"image_label"`
+	PerfIops       *uint32                                            `tfsdk:"perf_iops"`
+	VolumeType     instance.CreateServerRequestServerVolumeVolumeType `tfsdk:"volume_type"`
+	Name           string                                             `tfsdk:"name"`
+	Tags           []string                                           `tfsdk:"tags"`
 }
 
 type templateVolumesSpecs struct {
@@ -122,7 +207,7 @@ func expandVolumes(ctx context.Context, volumes types.List, diags *diag.Diagnost
 
 		volumeType := volObjAttributes["volume_type"].(types.String)
 		if !volumeType.IsNull() && !volumeType.IsUnknown() {
-			vol.VolumeType = instanceV2.CreateServerRequestServerVolumeVolumeType(volumeType.ValueString())
+			vol.VolumeType = instance.CreateServerRequestServerVolumeVolumeType(volumeType.ValueString())
 		}
 
 		name := volObjAttributes["name"].(types.String)
@@ -163,11 +248,11 @@ func expandVolumes(ctx context.Context, volumes types.List, diags *diag.Diagnost
 	return specs
 }
 
-func (p templateVolumesSpecs) ToCreateRequest() []*instanceV2.CreateTemplateRequestVolumeTemplate {
-	createReq := make([]*instanceV2.CreateTemplateRequestVolumeTemplate, 0, len(p.volumeSpecs))
+func (p templateVolumesSpecs) ToCreateRequest() []*instance.CreateTemplateRequestVolumeTemplate {
+	createReq := make([]*instance.CreateTemplateRequestVolumeTemplate, 0, len(p.volumeSpecs))
 
 	for _, vol := range p.volumeSpecs {
-		createReq = append(createReq, &instanceV2.CreateTemplateRequestVolumeTemplate{
+		createReq = append(createReq, &instance.CreateTemplateRequestVolumeTemplate{
 			VolumeType:     vol.VolumeType,
 			Name:           scwtypes.ExpandOrGenerateString(vol.Name, "tmpl-vol"),
 			Tags:           vol.Tags,
@@ -181,11 +266,11 @@ func (p templateVolumesSpecs) ToCreateRequest() []*instanceV2.CreateTemplateRequ
 	return createReq
 }
 
-func (p templateVolumesSpecs) ToUpdateRequest() *instanceV2.UpdateTemplateRequestUpdateVolumes {
-	return &instanceV2.UpdateTemplateRequestUpdateVolumes{Volumes: p.ToCreateRequest()}
+func (p templateVolumesSpecs) ToUpdateRequest() *instance.UpdateTemplateRequestUpdateVolumes {
+	return &instance.UpdateTemplateRequestUpdateVolumes{Volumes: p.ToCreateRequest()}
 }
 
-func flattenVolumes(ctx context.Context, volumes []*instanceV2.CreateTemplateRequestVolumeTemplate, reference any, zone scw.Zone) (types.List, diag.Diagnostics) {
+func flattenVolumes(ctx context.Context, volumes []*instance.CreateTemplateRequestVolumeTemplate, reference any, zone scw.Zone) (types.List, diag.Diagnostics) {
 	if len(volumes) == 0 {
 		return types.ListNull(volumeObjectType()), nil
 	}

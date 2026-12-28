@@ -391,7 +391,7 @@ func (ph *privateNICsHandler) detach(ctx context.Context, o any, timeout time.Du
 				return err
 			}
 
-			_, err = waitForPrivateNIC(ctx, ph.instanceAPI, ph.zone, pnicID, timeout)
+			_, err = waitForPrivateNetworkInterface(ctx, ph.instanceAPI, ph.zone, pnicID, timeout)
 			if err != nil {
 				if httperrors.Is404(err) {
 					return nil
@@ -400,7 +400,7 @@ func (ph *privateNICsHandler) detach(ctx context.Context, o any, timeout time.Du
 				return err
 			}
 
-			_, err = waitForPrivateNIC(ctx, ph.instanceAPI, ph.zone, pnicID, timeout)
+			_, err = waitForPrivateNetworkInterface(ctx, ph.instanceAPI, ph.zone, pnicID, timeout)
 			if err != nil {
 				return err
 			}
@@ -448,7 +448,7 @@ func (ph *privateNICsHandler) attach(ctx context.Context, n any, timeout time.Du
 				return err
 			}
 
-			_, err = waitForPrivateNIC(ctx, ph.instanceAPI, ph.zone, pn.ID, timeout)
+			_, err = waitForPrivateNetworkInterface(ctx, ph.instanceAPI, ph.zone, pn.ID, timeout)
 			if err != nil {
 				return err
 			}

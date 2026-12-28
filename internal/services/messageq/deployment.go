@@ -202,6 +202,7 @@ func (r *DeploymentResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			"password_wo": schema.StringAttribute{
 				Optional:            true,
 				WriteOnly:           true,
+				Sensitive:           true,
 				MarkdownDescription: "Bootstrap password for the deployment user in [write-only](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/guides/using-write-only-arguments) mode. Only one of `password` or `password_wo` should be specified. `password_wo` will not be set in the Terraform state. Bootstrap credentials are immutable, so changing `password_wo_version` recreates the deployment: use scaleway_messageq_user to rotate a password in place",
 				Validators: []validator.String{
 					stringvalidator.ConflictsWith(path.MatchRoot("password")),

@@ -61,6 +61,40 @@ func TestAccIPAMIP_Basic(t *testing.T) {
 	})
 }
 
+func TestAccIPAMIP_Regional(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             ipamchecks.CheckIPDestroy(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: `
+					resource scaleway_ipam_ip ip01 {
+					  source {
+						regional = true
+					  }
+					}
+				`,
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckIPAMIPExists(tt, "scaleway_ipam_ip.ip01"),
+					resource.TestCheckResourceAttr("scaleway_ipam_ip.ip01", "is_ipv6", "false"),
+					resource.TestCheckResourceAttr("scaleway_ipam_ip.ip01", "source.0.regional", "true"),
+					resource.TestCheckResourceAttrSet("scaleway_ipam_ip.ip01", "address"),
+				),
+			},
+			{
+				ResourceName:      "scaleway_ipam_ip.ip01",
+				ImportState:       true,
+				ImportStateVerify: true,
+				// The default reverse of a public IP is assigned asynchronously after booking
+				ImportStateVerifyIgnore: []string{"reverses"},
+			},
+		},
+	})
+}
+
 func TestAccIPAMIP_WithStandaloneAddress(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()

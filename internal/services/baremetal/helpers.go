@@ -28,6 +28,7 @@ const (
 	serverRetryFuncTimeout = ServerTimeout + time.Minute // some RetryFunc are calling a WaitFor
 	defaultServerTimeout   = serverRetryFuncTimeout + time.Minute
 	retryInterval          = 5 * time.Second
+	cloudInitMaxLen        = 16384
 )
 
 // newAPIWithZone returns a new API and the zone for a Create request

@@ -46,6 +46,12 @@ func TestAccNetwork_Minimal(t *testing.T) {
 					resource.TestCheckResourceAttrWith("scaleway_iot_network.default", "srn", acctest.CheckSRN("iot-hub", "networks")),
 				),
 			},
+			{
+				ResourceName:            "scaleway_iot_network.default",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"secret"},
+			},
 		},
 	})
 }

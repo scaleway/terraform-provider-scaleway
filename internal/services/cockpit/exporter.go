@@ -162,6 +162,7 @@ func exporterSchema() map[string]*schema.Schema {
 						Optional:    true,
 						Elem:        &schema.Schema{Type: schema.TypeString},
 						Description: "Headers to include in requests",
+						Sensitive:   true, // Often holds an API key
 					},
 				},
 			},

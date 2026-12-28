@@ -37,11 +37,17 @@ func expandIPSource(raw any) *ipam.Source {
 
 	rawMap := raw.([]any)[0].(map[string]any)
 
-	return &ipam.Source{
+	source := &ipam.Source{
 		Zonal:            types.ExpandStringPtr(rawMap["zonal"].(string)),
 		PrivateNetworkID: types.ExpandStringPtr(locality.ExpandID(rawMap["private_network_id"].(string))),
 		SubnetID:         types.ExpandStringPtr(rawMap["subnet_id"].(string)),
 	}
+
+	if regional, ok := rawMap["regional"].(bool); ok && regional {
+		source.Regional = new(true)
+	}
+
+	return source
 }
 
 func expandCustomResource(raw any) *ipam.CustomResource {
@@ -67,6 +73,7 @@ func flattenIPSource(source *ipam.Source, privateNetworkID string) any {
 			"zonal":              types.FlattenStringPtr(source.Zonal),
 			"private_network_id": privateNetworkID,
 			"subnet_id":          types.FlattenStringPtr(source.SubnetID),
+			"regional":           types.FlattenBoolPtr(source.Regional),
 		},
 	}
 }

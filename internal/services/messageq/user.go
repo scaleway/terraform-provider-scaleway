@@ -109,6 +109,7 @@ func (r *UserResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			"password_wo": schema.StringAttribute{
 				Optional:            true,
 				WriteOnly:           true,
+				Sensitive:           true,
 				MarkdownDescription: "MessageQ user password in [write-only](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/guides/using-write-only-arguments) mode. Only one of `password` or `password_wo` should be specified. `password_wo` will not be set in the Terraform state. To update the `password_wo`, you must also update the `password_wo_version`.",
 				Validators: []validator.String{
 					stringvalidator.ExactlyOneOf(
