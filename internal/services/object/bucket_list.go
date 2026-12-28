@@ -19,7 +19,6 @@ import (
 	"github.com/scaleway/scaleway-sdk-go/scw"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/identity"
 	listscw "github.com/scaleway/terraform-provider-scaleway/v2/internal/list"
-	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/regional"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/meta"
 )
 
@@ -159,9 +158,7 @@ func (r *BucketListResource) List(ctx context.Context, req list.ListRequest, str
 			bucketResource := ResourceBucket()
 			resourceData := bucketResource.Data(&terraform.InstanceState{})
 
-			bucketID := regional.NewIDString(row.Region, aws.ToString(row.Bucket.Name))
-
-			err := identity.SetRegionalIdentity(resourceData, row.Region, bucketID)
+			err := identity.SetRegionalIdentity(resourceData, row.Region, aws.ToString(row.Bucket.Name))
 			if err != nil {
 				result.Diagnostics.AddError(
 					"Retrieving identity data",
