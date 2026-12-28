@@ -55,6 +55,7 @@ You find all the available types on the [pricing page](https://www.scaleway.com/
 - `root_volume` - Root [volume](https://developers.scaleway.com/en/products/instance/api/#volumes-7e8a39) attached to the server on creation.
     - `size_in_gb` - Size of the root volume in gigabytes.
     - `delete_on_termination` - Forces deletion of the root volume on instance termination.
+    - `tags` - The tags associated with the root volume.
 
 - `additional_volume_ids` - The [additional volumes](https://developers.scaleway.com/en/products/instance/api/#volumes-7e8a39)
 attached to the server.

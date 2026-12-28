@@ -228,6 +228,185 @@ func TestAccServer_RootVolumeFromImage_Local(t *testing.T) {
 	})
 }
 
+func TestAccServer_RootVolumeTags_Block(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	serverID := ""
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             instancechecks.IsServerDestroyed(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`
+					resource "scaleway_instance_server" "base" {
+						name = "tf-acc-server-root-volume-tags-block"
+						image = "%s"
+						type  = "DEV1-S"
+						root_volume {
+							volume_type = "sbs_volume"
+							size_in_gb = 20
+							tags = [ "terraform-test", "env=dev" ]
+						}
+					}`, ubuntuFocalImageLabel),
+				Check: resource.ComposeTestCheckFunc(
+					instancechecks.IsServerPresent(tt, "scaleway_instance_server.base"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.volume_type", "sbs_volume"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.#", "2"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.0", "terraform-test"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.1", "env=dev"),
+					acctest.CheckResourceIDPersisted("scaleway_instance_server.base", &serverID),
+				),
+			},
+			{
+				Config: fmt.Sprintf(`
+					resource "scaleway_instance_server" "base" {
+						name = "tf-acc-server-root-volume-tags-block"
+						image = "%s"
+						type  = "DEV1-S"
+						root_volume {
+							volume_type = "sbs_volume"
+							size_in_gb = 20
+							tags = [ "terraform-test", "env=prod", "backup" ]
+						}
+					}`, ubuntuFocalImageLabel),
+				Check: resource.ComposeTestCheckFunc(
+					instancechecks.IsServerPresent(tt, "scaleway_instance_server.base"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.#", "3"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.0", "terraform-test"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.1", "env=prod"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.2", "backup"),
+					acctest.CheckResourceIDPersisted("scaleway_instance_server.base", &serverID),
+				),
+			},
+			{
+				// Removing tags from the configuration keeps the volume tags, without diff.
+				Config: fmt.Sprintf(`
+					resource "scaleway_instance_server" "base" {
+						name = "tf-acc-server-root-volume-tags-block"
+						image = "%s"
+						type  = "DEV1-S"
+						root_volume {
+							volume_type = "sbs_volume"
+							size_in_gb = 20
+						}
+					}`, ubuntuFocalImageLabel),
+				Check: resource.ComposeTestCheckFunc(
+					instancechecks.IsServerPresent(tt, "scaleway_instance_server.base"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.#", "3"),
+					acctest.CheckResourceIDPersisted("scaleway_instance_server.base", &serverID),
+				),
+			},
+			{
+				// An empty list removes the volume tags.
+				Config: fmt.Sprintf(`
+					resource "scaleway_instance_server" "base" {
+						name = "tf-acc-server-root-volume-tags-block"
+						image = "%s"
+						type  = "DEV1-S"
+						root_volume {
+							volume_type = "sbs_volume"
+							size_in_gb = 20
+							tags = []
+						}
+					}`, ubuntuFocalImageLabel),
+				Check: resource.ComposeTestCheckFunc(
+					instancechecks.IsServerPresent(tt, "scaleway_instance_server.base"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.#", "0"),
+					acctest.CheckResourceIDPersisted("scaleway_instance_server.base", &serverID),
+				),
+			},
+			{
+				ResourceName:            "scaleway_instance_server.base",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"replace_on_type_change", "image"},
+			},
+		},
+	})
+}
+
+func TestAccServer_RootVolumeTags_Local(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	serverID := ""
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             instancechecks.IsServerDestroyed(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`
+					resource "scaleway_instance_server" "base" {
+						name = "tf-acc-server-root-volume-tags-local"
+						image = "%s"
+						type  = "DEV1-S"
+						root_volume {
+							volume_type = "l_ssd"
+							size_in_gb = 20
+							tags = [ "terraform-test", "env=dev" ]
+						}
+					}`, ubuntuFocalImageLabel),
+				Check: resource.ComposeTestCheckFunc(
+					instancechecks.IsServerPresent(tt, "scaleway_instance_server.base"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.volume_type", "l_ssd"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.#", "2"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.0", "terraform-test"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.1", "env=dev"),
+					acctest.CheckResourceIDPersisted("scaleway_instance_server.base", &serverID),
+				),
+			},
+			{
+				Config: fmt.Sprintf(`
+					resource "scaleway_instance_server" "base" {
+						name = "tf-acc-server-root-volume-tags-local"
+						image = "%s"
+						type  = "DEV1-S"
+						root_volume {
+							volume_type = "l_ssd"
+							size_in_gb = 20
+							tags = [ "terraform-test", "env=prod", "backup" ]
+						}
+					}`, ubuntuFocalImageLabel),
+				Check: resource.ComposeTestCheckFunc(
+					instancechecks.IsServerPresent(tt, "scaleway_instance_server.base"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.#", "3"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.0", "terraform-test"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.1", "env=prod"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.2", "backup"),
+					acctest.CheckResourceIDPersisted("scaleway_instance_server.base", &serverID),
+				),
+			},
+			{
+				// Removing tags from the configuration keeps the volume tags, without diff.
+				Config: fmt.Sprintf(`
+					resource "scaleway_instance_server" "base" {
+						name = "tf-acc-server-root-volume-tags-local"
+						image = "%s"
+						type  = "DEV1-S"
+						root_volume {
+							volume_type = "l_ssd"
+							size_in_gb = 20
+						}
+					}`, ubuntuFocalImageLabel),
+				Check: resource.ComposeTestCheckFunc(
+					instancechecks.IsServerPresent(tt, "scaleway_instance_server.base"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.0.tags.#", "3"),
+					acctest.CheckResourceIDPersisted("scaleway_instance_server.base", &serverID),
+				),
+			},
+			{
+				ResourceName:            "scaleway_instance_server.base",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"replace_on_type_change", "image"},
+			},
+		},
+	})
+}
+
 func TestAccServer_RootVolumeFromID(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()

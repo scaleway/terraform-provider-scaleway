@@ -67,6 +67,12 @@ type RenameUnknownVolumeRequest struct {
 	Zone     scw.Zone
 }
 
+type UpdateUnknownVolumeTagsRequest struct {
+	Tags     *[]string
+	VolumeID string
+	Zone     scw.Zone
+}
+
 type DeleteUnknownVolumeRequest struct {
 	VolumeID string
 	Zone     scw.Zone
@@ -85,6 +91,7 @@ type UnknownVolume struct {
 	Iops *uint32
 
 	InstanceVolumeType instance.VolumeVolumeType
+	Tags               []string
 }
 
 // VolumeTemplate returns a template to be used for servers requests.
@@ -151,6 +158,7 @@ func (api *BlockAndInstanceAPI) GetUnknownVolume(req *GetUnknownVolumeRequest, o
 			ID:                 getVolumeResponse.Volume.ID,
 			Name:               getVolumeResponse.Volume.Name,
 			Size:               &getVolumeResponse.Volume.Size,
+			Tags:               getVolumeResponse.Volume.Tags,
 			InstanceVolumeType: getVolumeResponse.Volume.VolumeType,
 		}
 		if getVolumeResponse.Volume.Server != nil {
@@ -173,6 +181,7 @@ func (api *BlockAndInstanceAPI) GetUnknownVolume(req *GetUnknownVolumeRequest, o
 		ID:                 blockVolume.ID,
 		Name:               blockVolume.Name,
 		Size:               &blockVolume.Size,
+		Tags:               blockVolume.Tags,
 		InstanceVolumeType: instance.VolumeVolumeTypeSbsVolume,
 	}
 	if blockVolume.Specs != nil {
@@ -234,6 +243,32 @@ func (api *BlockAndInstanceAPI) RenameUnknownVolume(req *RenameUnknownVolumeRequ
 			Zone:     req.Zone,
 			VolumeID: req.VolumeID,
 			Name:     req.Name,
+		}, opts...)
+	}
+
+	return err
+}
+
+func (api *BlockAndInstanceAPI) UpdateUnknownVolumeTags(req *UpdateUnknownVolumeTagsRequest, opts ...scw.RequestOption) error {
+	unknownVolume, err := api.GetUnknownVolume(&GetUnknownVolumeRequest{
+		VolumeID: req.VolumeID,
+		Zone:     req.Zone,
+	}, opts...)
+	if err != nil {
+		return err
+	}
+
+	if unknownVolume.IsBlockVolume() {
+		_, err = api.BlockAPI.UpdateVolume(&block.UpdateVolumeRequest{
+			Zone:     req.Zone,
+			VolumeID: req.VolumeID,
+			Tags:     req.Tags,
+		}, opts...)
+	} else {
+		_, err = api.UpdateVolume(&instance.UpdateVolumeRequest{
+			Zone:     req.Zone,
+			VolumeID: req.VolumeID,
+			Tags:     req.Tags,
 		}, opts...)
 	}
 
