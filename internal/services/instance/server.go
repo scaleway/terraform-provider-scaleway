@@ -1349,7 +1349,11 @@ func ResourceInstanceServerDelete(ctx context.Context, d *schema.ResourceData, m
 	if d.Get("root_volume.0.delete_on_termination").(bool) || !rootVolumeAttributeSet {
 		volumeID, volumeExist := d.GetOk("root_volume.0.volume_id")
 		if !volumeExist {
-			return diag.Errorf("volume ID not found")
+			return diag.Diagnostics{{
+				Severity: diag.Warning,
+				Summary:  "Root volume may not have been deleted",
+				Detail:   "Unable to determine the ID of the root volume, it may have been already deleted or still exist.",
+			}}
 		}
 
 		err = api.DeleteUnknownVolume(&instancehelpers.DeleteUnknownVolumeRequest{

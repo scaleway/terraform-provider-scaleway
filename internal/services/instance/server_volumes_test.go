@@ -2,9 +2,11 @@ package instance_test
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/scaleway/scaleway-sdk-go/api/block/v1"
 	instanceSDK "github.com/scaleway/scaleway-sdk-go/api/instance/v1"
 	"github.com/scaleway/scaleway-sdk-go/scw"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/acctest"
@@ -949,16 +951,43 @@ func TestAccServer_NoAttachedVolumes(t *testing.T) {
 			},
 			{
 				PreConfig: func() {
-					api := instanceSDK.NewAPI(tt.Meta.ScwClient())
-					emptyVolumes := make(map[string]*instanceSDK.VolumeServerTemplate)
+					instanceAPI := instanceSDK.NewAPI(tt.Meta.ScwClient())
+					blockAPI := block.NewAPI(tt.Meta.ScwClient())
+					serverID = strings.TrimPrefix(serverID, scw.ZoneFrPar1.String()+"/")
 
-					_, err := api.UpdateServer(&instanceSDK.UpdateServerRequest{
-						ServerID: serverID,
+					server, err := instanceAPI.GetServer(&instanceSDK.GetServerRequest{
 						Zone:     scw.ZoneFrPar1,
-						Volumes:  &emptyVolumes,
-					})
+						ServerID: serverID,
+					}, scw.WithContext(t.Context()))
 					if err != nil {
-						t.Fatalf("failed to detach all volumes from server: %s", err)
+						t.Fatal("failed to get server: ", err)
+					}
+
+					volumeID := server.Server.Volumes["0"].ID
+
+					_, err = instanceAPI.DetachServerVolume(&instanceSDK.DetachServerVolumeRequest{
+						Zone:     scw.ZoneFrPar1,
+						ServerID: serverID,
+						VolumeID: volumeID,
+					}, scw.WithContext(t.Context()))
+					if err != nil {
+						t.Fatal("failed to detach volume from server: ", err)
+					}
+
+					_, err = blockAPI.WaitForVolume(&block.WaitForVolumeRequest{
+						Zone:     scw.ZoneFrPar1,
+						VolumeID: volumeID,
+					}, scw.WithContext(t.Context()))
+					if err != nil {
+						t.Log("failed to wait for volume after detach: ", err)
+					}
+
+					err = blockAPI.DeleteVolume(&block.DeleteVolumeRequest{
+						Zone:     scw.ZoneFrPar1,
+						VolumeID: volumeID,
+					}, scw.WithContext(t.Context()))
+					if err != nil {
+						t.Log("failed to delete volume: ", err)
 					}
 				},
 				RefreshState: true,
