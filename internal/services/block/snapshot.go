@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -50,6 +51,7 @@ type snapshotResourceModel struct {
 	Name      types.String   `tfsdk:"name"`
 	VolumeID  types.String   `tfsdk:"volume_id"`
 	Tags      types.List     `tfsdk:"tags"`
+	Public    types.Bool     `tfsdk:"public"`
 	Import    types.List     `tfsdk:"import"`
 	Export    types.List     `tfsdk:"export"`
 	Srn       types.String   `tfsdk:"srn"`
@@ -138,6 +140,14 @@ func (r *SnapshotResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 				Optional:            true,
 				ElementType:         types.StringType,
 				MarkdownDescription: "The tags associated with the snapshot",
+			},
+			"public": schema.BoolAttribute{
+				Optional:            true,
+				Computed:            true,
+				MarkdownDescription: "Whether the snapshot is public. Snapshots are private by default",
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"srn": schema.StringAttribute{
 				Computed:            true,
@@ -295,6 +305,7 @@ func (r *SnapshotResource) Create(ctx context.Context, req resource.CreateReques
 			Name:      name,
 			VolumeID:  locality.ExpandID(plan.VolumeID.ValueString()),
 			Tags:      tags,
+			Public:    plan.Public.ValueBool(),
 		}, scw.WithContext(ctx))
 		if err != nil {
 			resp.Diagnostics.AddError("Failed to create block snapshot", err.Error())
@@ -332,6 +343,27 @@ func (r *SnapshotResource) Create(ctx context.Context, req resource.CreateReques
 		resp.Diagnostics.AddError("Failed waiting for block snapshot", err.Error())
 
 		return
+	}
+
+	if snapshot.Public != plan.Public.ValueBool() {
+		public := plan.Public.ValueBool()
+		_, err = r.api.UpdateSnapshot(&block.UpdateSnapshotRequest{
+			Zone:       zone,
+			SnapshotID: snapshot.ID,
+			Public:     &public,
+		}, scw.WithContext(ctx))
+		if err != nil {
+			resp.Diagnostics.AddError("Failed to update block snapshot visibility", err.Error())
+
+			return
+		}
+
+		snapshot, err = waitForBlockSnapshot(ctx, r.api, zone, snapshot.ID, timeout)
+		if err != nil {
+			resp.Diagnostics.AddError("Failed waiting for block snapshot visibility", err.Error())
+
+			return
+		}
 	}
 
 	if !plan.Export.IsNull() && !plan.Export.IsUnknown() && len(plan.Export.Elements()) > 0 {
@@ -514,6 +546,12 @@ func (r *SnapshotResource) Update(ctx context.Context, req resource.UpdateReques
 		shouldUpdate = true
 	}
 
+	if !plan.Public.Equal(state.Public) {
+		public := plan.Public.ValueBool()
+		updateReq.Public = &public
+		shouldUpdate = true
+	}
+
 	if shouldUpdate {
 		if _, err := r.api.UpdateSnapshot(updateReq, scw.WithContext(ctx)); err != nil {
 			resp.Diagnostics.AddError("Failed to update block snapshot", err.Error())
@@ -651,6 +689,7 @@ func flattenBlockSnapshot(ctx context.Context, snapshot *block.Snapshot, referen
 	diags.Append(tagsDiags...)
 
 	state.Tags = tags
+	state.Public = types.BoolValue(snapshot.Public)
 
 	return state
 }
