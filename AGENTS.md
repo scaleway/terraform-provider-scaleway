@@ -45,7 +45,8 @@ This is a Terraform Provider for Scaleway implemented in Go. It uses a hybrid ar
 - Acceptance tests use VCR cassettes (recorded API interactions) stored in `internal/services/<service>/testdata/`; run them with `mise run test:provider --acceptance`
 - Record new cassettes (makes real API calls) with `mise run test:provider --acceptance --cassettes`
 - Some services use VCR v4, others use older versions (see `acctest.go` for details)
-- Real acceptance tests should be performed on the API, avoid mock servers and do not edit cassettes
+- Real acceptance tests should be performed on the API, avoid mock servers
+- Do not manually edit cassettes, as this hides broken tests and features
 
 ### Development Notes
 
