@@ -67,6 +67,7 @@ The following arguments are supported:
 - `allowed_ip_ranges` - (Optional) Set a definitive list of IP ranges (in CIDR notation) allowed to connect to the SSH bastion.
 - `enable_smtp` - (Optional) Enable SMTP on the gateway.
 - `refresh_ssh_keys` - (Optional) Trigger a refresh of the SSH keys on the Public Gateway by changing this field's value.
+- `routing_type` - (Optional) Routing method from resources in the VPC to the gateway (`local` or `vpc`).
 
 ## Attributes Reference
 
