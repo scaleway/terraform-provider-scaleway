@@ -2,9 +2,11 @@ package instance_test
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/scaleway/scaleway-sdk-go/api/block/v1"
 	instanceSDK "github.com/scaleway/scaleway-sdk-go/api/instance/v1"
 	"github.com/scaleway/scaleway-sdk-go/scw"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/acctest"
@@ -918,6 +920,81 @@ func TestAccServer_ScratchStorage(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateVerifyIgnore: []string{"replace_on_type_change", "image"},
+			},
+		},
+	})
+}
+
+func TestAccServer_NoAttachedVolumes(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	serverID := ""
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             instancechecks.IsServerDestroyed(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: `
+					resource "scaleway_instance_server" "base" {
+						name  = "tf-acc-server-no-volumes"
+						type  = "DEV1-S"
+						image = "ubuntu_focal"
+						state = "stopped"
+					}
+				`,
+				Check: resource.ComposeTestCheckFunc(
+					instancechecks.IsServerPresent(tt, "scaleway_instance_server.base"),
+					acctest.CheckResourceIDPersisted("scaleway_instance_server.base", &serverID),
+				),
+			},
+			{
+				PreConfig: func() {
+					instanceAPI := instanceSDK.NewAPI(tt.Meta.ScwClient())
+					blockAPI := block.NewAPI(tt.Meta.ScwClient())
+					serverID = strings.TrimPrefix(serverID, scw.ZoneFrPar1.String()+"/")
+
+					server, err := instanceAPI.GetServer(&instanceSDK.GetServerRequest{
+						Zone:     scw.ZoneFrPar1,
+						ServerID: serverID,
+					}, scw.WithContext(t.Context()))
+					if err != nil {
+						t.Fatal("failed to get server: ", err)
+					}
+
+					volumeID := server.Server.Volumes["0"].ID
+
+					_, err = instanceAPI.DetachServerVolume(&instanceSDK.DetachServerVolumeRequest{
+						Zone:     scw.ZoneFrPar1,
+						ServerID: serverID,
+						VolumeID: volumeID,
+					}, scw.WithContext(t.Context()))
+					if err != nil {
+						t.Fatal("failed to detach volume from server: ", err)
+					}
+
+					_, err = blockAPI.WaitForVolume(&block.WaitForVolumeRequest{
+						Zone:     scw.ZoneFrPar1,
+						VolumeID: volumeID,
+					}, scw.WithContext(t.Context()))
+					if err != nil {
+						t.Log("failed to wait for volume after detach: ", err)
+					}
+
+					err = blockAPI.DeleteVolume(&block.DeleteVolumeRequest{
+						Zone:     scw.ZoneFrPar1,
+						VolumeID: volumeID,
+					}, scw.WithContext(t.Context()))
+					if err != nil {
+						t.Log("failed to delete volume: ", err)
+					}
+				},
+				RefreshState: true,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "root_volume.#", "0"),
+					resource.TestCheckResourceAttr("scaleway_instance_server.base", "additional_volume_ids.#", "0"),
+				),
 			},
 		},
 	})
