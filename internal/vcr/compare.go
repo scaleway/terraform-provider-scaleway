@@ -1,6 +1,7 @@
 package vcr
 
 import (
+	"fmt"
 	"net/http"
 	"net/url"
 	"reflect"
@@ -368,8 +369,11 @@ func ExtractSDKGeneratedNamePrefix(name string) string {
 	return name[:dashIndex]
 }
 
-func extractGenericBucketNames(request *http.Request, cassette cassette.Request) (requestBucket, cassetteBucket string) {
-	cassetteURL, _ := url.Parse(cassette.URL)
+func extractGenericBucketNames(request *http.Request, cassette cassette.Request) (requestBucket, cassetteBucket string, err error) {
+	cassetteURL, err := url.Parse(cassette.URL)
+	if err != nil {
+		return "", "", fmt.Errorf("failed to parse cassette URL: %w", err)
+	}
 	requestURL := request.URL
 	requestS3Host := strings.Split(requestURL.Host, ".")
 	cassetteS3Host := strings.Split(cassetteURL.Host, ".")
@@ -390,5 +394,5 @@ func extractGenericBucketNames(request *http.Request, cassette cassette.Request)
 		}
 	}
 
-	return requestBucket, cassetteBucket
+	return requestBucket, cassetteBucket, nil
 }
