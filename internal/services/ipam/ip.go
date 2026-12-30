@@ -275,6 +275,10 @@ func ResourceIPAMIPRead(ctx context.Context, d *schema.ResourceData, m any) diag
 
 	if source, ok := d.GetOk("source"); ok {
 		sourceData := expandIPSource(source)
+		if sourceData == nil {
+			return diag.Errorf("invalid source: expected exactly one source block")
+		}
+
 		if sourceData.PrivateNetworkID != nil {
 			pn, err := vpcAPI.GetPrivateNetwork(&vpcSDK.GetPrivateNetworkRequest{
 				PrivateNetworkID: *sourceData.PrivateNetworkID,
