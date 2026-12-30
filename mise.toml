@@ -21,6 +21,7 @@ go = "1.27.5"
 golangci-lint = "2.15"
 goreleaser = "2.18"
 jq = "1.8.2"
+lychee = "0.24.2"
 node = "24.22.3"
 opentofu = "1.12"
 pnpm = "10.34.10"
@@ -214,6 +215,19 @@ description = "lint the markdown files (documentation)"
 depends = ["gen:doc"]
 run = '''
 rumdl check --no-cache .
+'''
+
+[tasks.'lint:links']
+description = "check the documentation links"
+run = '''
+set -eu
+# Check local links and fragments, mapping registry links to the local docs sources.
+lychee --no-progress --scheme file --include-fragments \
+  --remap "^https://registry\\.terraform\\.io/providers/scaleway/scaleway/latest/docs(#.*)?$ file://$PWD/docs/index.md\$1" \
+  --remap "^https://registry\\.terraform\\.io/providers/scaleway/scaleway/latest/docs/([^#]+)(#.*)?$ file://$PWD/docs/\$1.md\$2" \
+  docs
+# Check external links without fragments: many Scaleway pages are rendered client-side.
+lychee --no-progress --scheme https docs
 '''
 
 [tasks.'lint:examples']
