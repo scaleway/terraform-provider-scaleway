@@ -374,6 +374,7 @@ func extractGenericBucketNames(request *http.Request, cassette cassette.Request)
 	if err != nil {
 		return "", "", fmt.Errorf("failed to parse cassette URL: %w", err)
 	}
+
 	requestURL := request.URL
 	requestS3Host := strings.Split(requestURL.Host, ".")
 	cassetteS3Host := strings.Split(cassetteURL.Host, ".")

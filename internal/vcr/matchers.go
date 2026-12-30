@@ -87,6 +87,7 @@ func customS3BodyMatcher(r *http.Request, i cassette.Request) bool {
 	if err != nil {
 		return false
 	}
+
 	if requestBucket != cassetteBucket {
 		return false
 	}
@@ -198,6 +199,7 @@ func CassetteMatcher(request *http.Request, cassette cassette.Request) bool {
 	if err != nil {
 		return false
 	}
+
 	requestURL := request.URL
 
 	requestURLValues := requestURL.Query()
@@ -228,6 +230,7 @@ func CassetteMatcher(request *http.Request, cassette cassette.Request) bool {
 		if err != nil {
 			return false
 		}
+
 		if requestBucket != cassetteBucket {
 			return false
 		}
