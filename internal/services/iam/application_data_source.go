@@ -23,7 +23,7 @@ func DataSourceApplication() *schema.Resource {
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name")
 
-	dsSchema["name"].ConflictsWith = []string{"application_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"application_id"}
 	dsSchema["application_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

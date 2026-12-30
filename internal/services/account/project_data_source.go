@@ -22,7 +22,7 @@ func DataSourceProject() *schema.Resource {
 	dsSchema := datasource.SchemaFromResourceSchema(ResourceProject().SchemaFunc())
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "organization_id")
 
-	dsSchema["name"].ConflictsWith = []string{"project_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"project_id"}
 	dsSchema["project_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Computed:         true,

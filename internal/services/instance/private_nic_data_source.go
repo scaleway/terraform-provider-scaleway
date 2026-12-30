@@ -27,7 +27,7 @@ func DataSourcePrivateNIC() *schema.Resource {
 	datasource.AddOptionalFieldsToSchema(dsSchema, "private_network_id", "zone", "tags")
 	datasource.FixDatasourceSchemaFlags(dsSchema, true, "server_id")
 
-	dsSchema["private_network_id"].ConflictsWith = []string{"private_nic_id"}
+	datasource.SchemaField(dsSchema, "private_network_id").ConflictsWith = []string{"private_nic_id"}
 
 	dsSchema["private_nic_id"] = &schema.Schema{
 		Type:             schema.TypeString,

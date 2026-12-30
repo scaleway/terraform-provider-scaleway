@@ -27,9 +27,9 @@ func DataSourceRecord() *schema.Resource {
 	// Set 'Optional' schema elements
 	datasource.AddOptionalFieldsToSchema(dsSchema, "dns_zone", "name", "type", "data", "project_id")
 
-	dsSchema["name"].ConflictsWith = []string{"record_id"}
-	dsSchema["type"].ConflictsWith = []string{"record_id"}
-	dsSchema["data"].ConflictsWith = []string{"record_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"record_id"}
+	datasource.SchemaField(dsSchema, "type").ConflictsWith = []string{"record_id"}
+	datasource.SchemaField(dsSchema, "data").ConflictsWith = []string{"record_id"}
 	dsSchema["record_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

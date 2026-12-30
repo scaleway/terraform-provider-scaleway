@@ -21,7 +21,7 @@ func DataSourceSSHKey() *schema.Resource {
 	dsSchema := datasource.SchemaFromResourceSchema(ResourceSSKKey().SchemaFunc())
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "project_id")
 
-	dsSchema["name"].ConflictsWith = []string{"ssh_key_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"ssh_key_id"}
 	dsSchema["ssh_key_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

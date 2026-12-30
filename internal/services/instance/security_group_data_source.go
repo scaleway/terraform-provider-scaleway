@@ -24,7 +24,7 @@ func DataSourceSecurityGroup() *schema.Resource {
 	// Set 'Optional' schema elements
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "zone", "project_id")
 
-	dsSchema["name"].ConflictsWith = []string{"security_group_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"security_group_id"}
 	dsSchema["security_group_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

@@ -23,7 +23,7 @@ func DataSourcePolicy() *schema.Resource {
 	dsSchema := datasource.SchemaFromResourceSchema(ResourcePolicy().SchemaFunc())
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name")
 
-	dsSchema["name"].ConflictsWith = []string{"policy_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"policy_id"}
 	dsSchema["policy_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

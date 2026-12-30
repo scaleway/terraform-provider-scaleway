@@ -26,7 +26,7 @@ func DataSourceCluster() *schema.Resource {
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "region", "project_id")
 	delete(dsSchema, "delete_additional_resources")
 
-	dsSchema["name"].ConflictsWith = []string{"cluster_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"cluster_id"}
 	dsSchema["cluster_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

@@ -32,7 +32,7 @@ func DataSourceWAFStage() *schema.Resource {
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "pipeline_id")
 
-	dsSchema["pipeline_id"].ConflictsWith = []string{"waf_stage_id"}
+	datasource.SchemaField(dsSchema, "pipeline_id").ConflictsWith = []string{"waf_stage_id"}
 
 	return &schema.Resource{
 		ReadContext: DataSourceWAFStageRead,

@@ -38,7 +38,7 @@ func DataSourceIngressRule() *schema.Resource {
 	datasource.AddOptionalFieldsToSchema(dsSchema, "vpc_id", "nexthop_resource_ip", "nexthop_private_network_id", "tags", "region")
 
 	for _, key := range []string{"vpc_id", "nexthop_resource_ip", "nexthop_private_network_id", "tags"} {
-		dsSchema[key].ConflictsWith = []string{"ingress_rule_id"}
+		datasource.SchemaField(dsSchema, key).ConflictsWith = []string{"ingress_rule_id"}
 	}
 
 	dsSchema["is_ipv6"] = &schema.Schema{

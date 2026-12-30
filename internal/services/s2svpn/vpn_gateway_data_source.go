@@ -22,7 +22,7 @@ func DataSourceVPNGateway() *schema.Resource {
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "region", "project_id")
 
-	dsSchema["name"].ConflictsWith = []string{"vpn_gateway_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"vpn_gateway_id"}
 	dsSchema["vpn_gateway_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

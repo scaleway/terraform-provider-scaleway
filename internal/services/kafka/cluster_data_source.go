@@ -22,7 +22,7 @@ func DataSourceCluster() *schema.Resource {
 	dsSchema := datasource.SchemaFromResourceSchema(ResourceCluster().SchemaFunc())
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "region", "project_id")
 
-	dsSchema["name"].ConflictsWith = []string{"cluster_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"cluster_id"}
 	dsSchema["cluster_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

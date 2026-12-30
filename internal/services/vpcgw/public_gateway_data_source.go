@@ -24,7 +24,7 @@ func DataSourceVPCPublicGateway() *schema.Resource {
 	// Set 'Optional' schema elements
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "zone", "project_id")
 
-	dsSchema["name"].ConflictsWith = []string{"public_gateway_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"public_gateway_id"}
 	dsSchema["public_gateway_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

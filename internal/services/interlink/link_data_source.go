@@ -22,7 +22,7 @@ func DataSourceLink() *schema.Resource {
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "region", "project_id")
 
-	dsSchema["name"].ConflictsWith = []string{"link_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"link_id"}
 	dsSchema["link_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

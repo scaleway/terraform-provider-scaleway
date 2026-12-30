@@ -26,7 +26,7 @@ func DataSourcePrivateNetwork() *schema.Resource {
 	// Set 'Optional' schema elements
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "project_id", "region")
 
-	dsSchema["name"].ConflictsWith = []string{"private_network_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"private_network_id"}
 	dsSchema["vpc_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

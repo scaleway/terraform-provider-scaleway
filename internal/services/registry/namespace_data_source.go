@@ -22,7 +22,7 @@ func DataSourceNamespace() *schema.Resource {
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "region", "project_id")
 
-	dsSchema["name"].ConflictsWith = []string{"namespace_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"namespace_id"}
 	dsSchema["namespace_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

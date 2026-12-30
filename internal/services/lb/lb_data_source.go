@@ -24,7 +24,7 @@ func DataSourceLb() *schema.Resource {
 	// Set 'Optional' schema elements
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "zone", "project_id")
 
-	dsSchema["name"].ConflictsWith = []string{"lb_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"lb_id"}
 	dsSchema["lb_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

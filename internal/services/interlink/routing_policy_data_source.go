@@ -22,7 +22,7 @@ func DataSourceRoutingPolicy() *schema.Resource {
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "region", "project_id")
 
-	dsSchema["name"].ConflictsWith = []string{"routing_policy_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"routing_policy_id"}
 	dsSchema["routing_policy_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

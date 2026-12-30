@@ -33,8 +33,8 @@ func DataSourcePipeline() *schema.Resource {
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "project_id")
 
-	dsSchema["name"].ConflictsWith = []string{"pipeline_id"}
-	dsSchema["project_id"].ConflictsWith = []string{"pipeline_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"pipeline_id"}
+	datasource.SchemaField(dsSchema, "project_id").ConflictsWith = []string{"pipeline_id"}
 
 	return &schema.Resource{
 		ReadContext: DataSourcePipelineRead,

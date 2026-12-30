@@ -24,7 +24,7 @@ func DataSourceVPC() *schema.Resource {
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "is_default", "region")
 
-	dsSchema["name"].ConflictsWith = []string{"vpc_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"vpc_id"}
 	dsSchema["vpc_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

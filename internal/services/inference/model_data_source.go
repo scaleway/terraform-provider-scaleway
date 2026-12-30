@@ -21,7 +21,7 @@ func DataSourceModel() *schema.Resource {
 	dsSchema := datasource.SchemaFromResourceSchema(ResourceModel().SchemaFunc())
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "url", "name")
-	dsSchema["name"].ConflictsWith = []string{"model_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"model_id"}
 	dsSchema["model_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

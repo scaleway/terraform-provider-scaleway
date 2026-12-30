@@ -31,7 +31,7 @@ func DataSourceVolume() *schema.Resource {
 		ConflictsWith:    []string{"name"},
 		ValidateDiagFunc: verify.IsUUIDorUUIDWithLocality(),
 	}
-	dsSchema["name"].ConflictsWith = []string{"volume_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"volume_id"}
 
 	return &schema.Resource{
 		Description: volumeDataSourceDescription,

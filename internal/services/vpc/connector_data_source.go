@@ -37,7 +37,7 @@ func DataSourceConnector() *schema.Resource {
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "vpc_id", "target_vpc_id", "tags", "project_id", "region")
 
 	for _, f := range filterFields {
-		dsSchema[f].ConflictsWith = []string{"connector_id"}
+		datasource.SchemaField(dsSchema, f).ConflictsWith = []string{"connector_id"}
 	}
 
 	return &schema.Resource{
