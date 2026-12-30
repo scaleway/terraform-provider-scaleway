@@ -89,9 +89,14 @@ func SchemaFromResourceSchema(rs map[string]*schema.Schema) map[string]*schema.S
 // source: https://github.com/hashicorp/terraform-provider-google/blob/main/google/tpgresource/datasource_helpers.go
 func FixDatasourceSchemaFlags(schema map[string]*schema.Schema, required bool, keys ...string) {
 	for _, v := range keys {
-		schema[v].Computed = false
-		schema[v].Optional = !required
-		schema[v].Required = required
+		s, ok := schema[v]
+		if !ok || s == nil {
+			continue
+		}
+
+		s.Computed = false
+		s.Optional = !required
+		s.Required = required
 	}
 }
 
