@@ -280,7 +280,7 @@ attached to the server. Updates to this field will trigger a stop/start of the s
     - Binary files using [filebase64](https://www.terraform.io/language/functions/filebase64).
 
 - `private_network` - (Optional) The private network associated with the server.
-  Use the `pn_id` key to attach a [private_network](https://www.scaleway.com/en/developers/api/instance/#path-private-nics-list-all-private-nics) on your instance.
+  Use the `pn_id` key to attach a [private_network](https://www.scaleway.com/en/developers/api/instance/private-network-interfaces) on your instance.
 
 - `private_ips` - The list of private IPv4 and IPv6 addresses associated with the resource.
     - `id` - The ID of the IP address resource.
