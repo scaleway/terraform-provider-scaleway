@@ -30,12 +30,14 @@ func TestAccSnapshot_Basic(t *testing.T) {
 					resource scaleway_block_snapshot main {
 						name = "test-block-snapshot-basic"
 						volume_id = scaleway_block_volume.main.id
+						public    = false
 					}
 				`,
 				Check: resource.ComposeTestCheckFunc(
 					blocktestfuncs.IsSnapshotPresent(tt, "scaleway_block_snapshot.main"),
 					acctest.CheckResourceAttrUUID("scaleway_block_snapshot.main", "id"),
 					resource.TestCheckResourceAttr("scaleway_block_snapshot.main", "name", "test-block-snapshot-basic"),
+					resource.TestCheckResourceAttr("scaleway_block_snapshot.main", "public", "false"),
 					resource.TestCheckResourceAttr("scaleway_block_snapshot.main", "status", "available"),
 					resource.TestCheckResourceAttrWith("scaleway_block_snapshot.main", "srn", acctest.CheckSRN("block", "snapshots")),
 				),
