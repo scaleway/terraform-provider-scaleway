@@ -42,7 +42,8 @@ The following arguments are supported:
 - `snapshot_id` - (Optional) Snapshot ID to restore the MongoDB® instance from.
 - `private_network` - (Optional) Private Network endpoints of the Database Instance.
     - `pn_id` - (Required) The ID of the Private Network.
-- `public_network` - (Optional) Public network endpoint configuration (no arguments).
+- `public_network` - (Deprecated) Public network endpoint configuration. Use `public_exposition` instead.
+- `public_exposition` - (Optional) Whether to expose the instance publicly. Defaults to `false` when a `private_network` block is configured and `true` otherwise. Set it to `true` to expose an instance on both public and private networks.
 - `region` - (Optional, Computed, Defaults to [provider](../index.md#arguments-reference) `region`) The [region](../guides/regions_and_zones.md#regions) in which the MongoDB® instance should be created.
 - `project_id` - (Defaults to [provider](../index.md#arguments-reference) `project_id`) The ID of the project the MongoDB® instance is associated with.
 
@@ -52,7 +53,7 @@ The following arguments are supported:
 - `snapshot_schedule_retention_days` - (Optional) Snapshot schedule retention in days.
 - `is_snapshot_schedule_enabled` - (Optional) Enable or disable automatic snapshot scheduling.
 
-~> **Important** If neither private_network nor public_network is specified, a public network endpoint is created by default.
+~> **Important** A MongoDB® instance needs at least one endpoint. If no `private_network` block is configured, a public endpoint is created by default. Setting `public_exposition = false` without a `private_network` block is rejected.
 
 ## Attributes Reference
 
@@ -70,10 +71,14 @@ In addition to all arguments above, the following attributes are exported:
 - `private_ip` - The private IPv4 address associated with the instance.
     - `id` - The ID of the IPv4 address resource.
     - `address` - The private IPv4 address.
-- `public_network` - Private Network endpoints of the Database Instance.
+- `public_network` - (Deprecated) Public network endpoint of the Database Instance. Use `public_endpoint` instead.
     - `id` - The ID of the endpoint.
     - `port` - TCP port of the endpoint.
     - `dns_records` - List of DNS records for your endpoint.
+- `public_endpoint` - Public endpoint of the MongoDB® instance. Empty when `public_exposition` is `false`.
+    - `id` - The ID of the endpoint.
+    - `dns_record` - The DNS record of the public endpoint.
+    - `port` - Port of the public endpoint (as a string).
 - `snapshot_schedule_frequency_hours` - Snapshot schedule frequency in hours.
 - `snapshot_schedule_retention_days` - Snapshot schedule retention in days.
 - `is_snapshot_schedule_enabled` - Whether automatic snapshot scheduling is enabled.
