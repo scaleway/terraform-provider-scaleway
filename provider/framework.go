@@ -363,6 +363,7 @@ func (p *ScalewayProvider) Actions(_ context.Context) []func() action.Action {
 		block.NewExportSnapshot,
 		cockpit.NewGrafanaSyncDataSourcesAction,
 		cockpit.NewTriggerTestAlertAction,
+		dataorchestrator.NewDeleteWorkflowRunAction,
 		dataorchestrator.NewPauseWorkflowRunAction,
 		dataorchestrator.NewResumeWorkflowRunAction,
 		dataorchestrator.NewStartWorkflowAction,
