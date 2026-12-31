@@ -94,5 +94,5 @@ func DataSourceLbFrontendRead(ctx context.Context, d *schema.ResourceData, m any
 
 	acls = resACL.ACLs
 
-	return setFrontendState(d, frontend, zone, acls, false)
+	return setFrontendState(d, frontend, zone, acls, false, false)
 }

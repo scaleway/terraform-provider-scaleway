@@ -76,6 +76,24 @@ func CompositeRegional(partKeys ...string) identityschema.Schema {
 	return identityschema.Schema{Attributes: attrs}
 }
 
+// CompositeZonal builds an identity schema for zonal resources whose ID is
+// composite (e.g. zone/frontend_id/certificate_id). partKeys are the non-zone parts.
+func CompositeZonal(partKeys ...string) identityschema.Schema {
+	attrs := map[string]identityschema.Attribute{
+		"zone": identityschema.StringAttribute{
+			RequiredForImport: true,
+		},
+	}
+
+	for _, key := range partKeys {
+		attrs[key] = identityschema.StringAttribute{
+			RequiredForImport: true,
+		}
+	}
+
+	return identityschema.Schema{Attributes: attrs}
+}
+
 func SetRegionalIdentity(region scw.Region, id string) RegionalIdentity {
 	return RegionalIdentity{
 		ID:     types.StringValue(id),
