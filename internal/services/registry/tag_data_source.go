@@ -68,6 +68,11 @@ func tagSchema() map[string]*schema.Schema {
 			Type:        schema.TypeString,
 			Description: "Date and time of last update",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the registry image tag",
+		},
 		"region":          regional.Schema(),
 		"organization_id": account.OrganizationIDSchema(),
 		"project_id":      account.ProjectIDSchema(),
@@ -127,6 +132,7 @@ func DataSourceImageTagRead(ctx context.Context, d *schema.ResourceData, m any) 
 	_ = d.Set("digest", tag.Digest)
 	_ = d.Set("created_at", types.FlattenTime(tag.CreatedAt))
 	_ = d.Set("updated_at", types.FlattenTime(tag.UpdatedAt))
+	_ = d.Set("srn", tag.Srn)
 
 	return nil
 }

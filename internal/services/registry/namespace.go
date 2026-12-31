@@ -62,6 +62,11 @@ func namespaceSchema() map[string]*schema.Schema {
 			Computed:    true,
 			Description: "The endpoint reachable by docker",
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "The Scaleway Resource Name (SRN) of the namespace",
+		},
 		"region":          regional.Schema(),
 		"organization_id": account.OrganizationIDSchema(),
 		"project_id":      account.ProjectIDSchema(),
@@ -118,6 +123,7 @@ func ResourceNamespaceRead(ctx context.Context, d *schema.ResourceData, m any) d
 	_ = d.Set("project_id", ns.ProjectID)
 	_ = d.Set("is_public", ns.IsPublic)
 	_ = d.Set("endpoint", ns.Endpoint)
+	_ = d.Set("srn", ns.Srn)
 	_ = d.Set("region", ns.Region)
 
 	return nil
