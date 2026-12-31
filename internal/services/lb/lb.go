@@ -277,7 +277,7 @@ func resourceLbCreate(ctx context.Context, d *schema.ResourceData, m any) diag.D
 		Name:                  types.ExpandOrGenerateString(d.Get("name"), "lb"),
 		Description:           d.Get("description").(string),
 		Type:                  d.Get("type").(string),
-		SslCompatibilityLevel: lbSDK.SSLCompatibilityLevel(*types.ExpandStringPtr(d.Get("ssl_compatibility_level"))),
+		SslCompatibilityLevel: lbSDK.SSLCompatibilityLevel(d.Get("ssl_compatibility_level").(string)),
 		AssignFlexibleIP:      types.ExpandBoolPtr(types.GetBool(d, "assign_flexible_ip")),
 		AssignFlexibleIPv6:    types.ExpandBoolPtr(types.GetBool(d, "assign_flexible_ipv6")),
 	}
@@ -429,7 +429,7 @@ func resourceLbUpdate(ctx context.Context, d *schema.ResourceData, m any) diag.D
 		Name:                  d.Get("name").(string),
 		Tags:                  types.ExpandStrings(d.Get("tags")),
 		Description:           d.Get("description").(string),
-		SslCompatibilityLevel: lbSDK.SSLCompatibilityLevel(*types.ExpandStringPtr(d.Get("ssl_compatibility_level"))),
+		SslCompatibilityLevel: lbSDK.SSLCompatibilityLevel(d.Get("ssl_compatibility_level").(string)),
 	}
 
 	_, err = lbAPI.UpdateLB(req, scw.WithContext(ctx))

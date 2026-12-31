@@ -254,7 +254,9 @@ func ResourceAppleSiliconServerCreate(ctx context.Context, d *schema.ResourceDat
 	}
 
 	if bandwidth, ok := d.GetOk("public_bandwidth"); ok {
-		createReq.PublicBandwidthBps = *types.ExpandUint64Ptr(bandwidth)
+		if publicBandwidth := types.ExpandUint64Ptr(bandwidth); publicBandwidth != nil {
+			createReq.PublicBandwidthBps = *publicBandwidth
+		}
 	}
 
 	res, err := asAPI.CreateServer(createReq, scw.WithContext(ctx))

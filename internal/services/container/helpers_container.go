@@ -96,7 +96,7 @@ func setCreateContainerRequest(d *schema.ResourceData, region scw.Region) (*cont
 		NamespaceID: locality.ExpandID(namespaceID),
 		Name:        name,
 		Privacy:     containerV1.ContainerPrivacy(privacyType.(string)),
-		Protocol:    containerV1.ContainerProtocol(*types.ExpandStringPtr(protocol)),
+		Protocol:    containerV1.ContainerProtocol(protocol.(string)),
 	}
 
 	// optional
@@ -500,6 +500,10 @@ func expandHealthCheck(healthCheck map[string]any) (*containerV1Beta1.ContainerH
 		duration, err := types.ExpandDuration(interval)
 		if err != nil {
 			return nil, err
+		}
+
+		if duration == nil {
+			return nil, errors.New("missing required attribute health_check.0.interval")
 		}
 
 		healthCheckSpec.Interval = scw.NewDurationFromTimeDuration(*duration)

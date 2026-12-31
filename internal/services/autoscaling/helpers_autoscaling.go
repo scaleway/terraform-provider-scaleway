@@ -180,7 +180,9 @@ func expandLBConfigBackends(ctx context.Context, backendsList types.List, diags 
 		backendObjAttrs := backendObject.Attributes()
 
 		backendID := backendObjAttrs["backend_id"].(types.String)
-		backend.BackendID = *scwtypes.ExpandRawID(backendID, "backend_id", diags)
+		if rawID := scwtypes.ExpandRawID(backendID, "backend_id", diags); rawID != nil {
+			backend.BackendID = *rawID
+		}
 
 		addressFamily := backendObjAttrs["address_family"].(types.String)
 		backend.AddressFamily = autoscalingAlpha2.GroupLoadBalancerConfigurationBackendAddressFamily(addressFamily.ValueString())
