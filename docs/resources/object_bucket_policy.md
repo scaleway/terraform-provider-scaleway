@@ -11,6 +11,11 @@ bucket policies for [Scaleway Object storage][1].
 Refer to the [dedicated documentation][2] for more information on Object Storage
 bucket policies.
 
+~> **Important:** This resource manages the complete bucket policy document. It must not
+be used on a bucket where `scaleway_object_bucket_policy_statement` resources are used,
+as it will overwrite the statements managed by them. For granular, per-statement
+management, use the `scaleway_object_bucket_policy_statement` resource instead.
+
 ~> **Warning:** The `aws_iam_policy_document` resource is only compatible with
 the deprecated `2012-10-17` version. Use the Scaleway-specific `2023-04-17`
 recommended version, with a `jsonencode` bloc instead. See examples below.
