@@ -61,7 +61,7 @@ func TestAccACL_Basic(t *testing.T) {
 				ResourceName:            "scaleway_vpc_acl.acl01",
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"vpc_id", "is_ipv6"},
+				ImportStateVerifyIgnore: []string{"vpc_id"},
 			},
 		},
 	})
@@ -185,6 +185,64 @@ func TestAccACL_WithRules(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckACLDefaultPolicy(tt, "scaleway_vpc.vpc01"),
 				),
+			},
+		},
+	})
+}
+
+func TestAccACL_IPv6(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	vpcAndIPv4ACL := `
+		resource "scaleway_vpc" "vpc01" {
+		  name = "tf-vpc-acl-ipv6"
+		}
+
+		resource "scaleway_vpc_acl" "ipv4" {
+		  vpc_id         = scaleway_vpc.vpc01.id
+		  default_policy = "drop"
+		}
+	`
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             isACLDestroyed(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: vpcAndIPv4ACL + `
+					resource "scaleway_vpc_acl" "ipv6" {
+					  vpc_id  = scaleway_vpc.vpc01.id
+					  is_ipv6 = true
+					}
+				`,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("scaleway_vpc_acl.ipv4", "default_policy", "drop"),
+					resource.TestCheckResourceAttr("scaleway_vpc_acl.ipv6", "default_policy", "accept"),
+				),
+			},
+			{
+				ResourceName: "scaleway_vpc_acl.ipv6",
+				ImportState:  true,
+				ImportStateIdFunc: func(s *terraform.State) (string, error) {
+					return s.RootModule().Resources["scaleway_vpc_acl.ipv6"].Primary.ID + "/ipv6", nil
+				},
+				// Not ImportStateVerify: it looks resources up by ID, which both ACLs share.
+				ImportStateCheck: func(states []*terraform.InstanceState) error {
+					if got := states[0].Attributes; got["is_ipv6"] != "true" || got["default_policy"] != "accept" {
+						return fmt.Errorf("imported the wrong ACL: %v", got)
+					}
+
+					return nil
+				},
+			},
+			{
+				// Deleting the IPv6 ACL must leave the IPv4 one as it is.
+				Config: vpcAndIPv4ACL,
+			},
+			{
+				RefreshState: true,
+				Check:        resource.TestCheckResourceAttr("scaleway_vpc_acl.ipv4", "default_policy", "drop"),
 			},
 		},
 	})

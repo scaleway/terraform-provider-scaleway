@@ -3,6 +3,7 @@ package vpc
 import (
 	"context"
 	_ "embed"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -158,7 +159,11 @@ func ResourceVPCACLCreate(ctx context.Context, d *schema.ResourceData, m any) di
 }
 
 func ResourceVPCACLRead(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {
-	vpcAPI, region, ID, err := NewAPIWithRegionAndID(m, d.Id())
+	// The IPv4 and the IPv6 ACL of a VPC share its ID: an import tells them apart with this suffix.
+	id, isIPv6 := strings.CutSuffix(d.Id(), "/ipv6")
+	isIPv6 = isIPv6 || d.Get("is_ipv6").(bool)
+
+	vpcAPI, region, ID, err := NewAPIWithRegionAndID(m, id)
 	if err != nil {
 		return diag.FromErr(err)
 	}
@@ -167,7 +172,7 @@ func ResourceVPCACLRead(ctx context.Context, d *schema.ResourceData, m any) diag
 		return vpcAPI.GetACL(&vpc.GetACLRequest{
 			VpcID:  locality.ExpandID(ID),
 			Region: region,
-			IsIPv6: d.Get("is_ipv6").(bool),
+			IsIPv6: isIPv6,
 		}, scw.WithContext(ctx))
 	})
 	if err != nil {
@@ -181,6 +186,7 @@ func ResourceVPCACLRead(ctx context.Context, d *schema.ResourceData, m any) diag
 	}
 
 	diags := setACLState(d, acl)
+	_ = d.Set("is_ipv6", isIPv6)
 
 	err = identity.SetRegionalIdentity(d, region, ID)
 	if err != nil {
@@ -241,6 +247,7 @@ func ResourceVPCACLDelete(ctx context.Context, d *schema.ResourceData, m any) di
 		_, err := vpcAPI.SetACL(&vpc.SetACLRequest{
 			VpcID:         locality.ExpandID(ID),
 			Region:        region,
+			IsIPv6:        d.Get("is_ipv6").(bool),
 			DefaultPolicy: vpc.ActionAccept,
 		}, scw.WithContext(ctx))
 
