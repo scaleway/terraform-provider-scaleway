@@ -59,6 +59,7 @@ In addition to all arguments above, the following attributes are exported:
     - `webmail` - The URL of the Webmail interface.
 - `username` - The main hosting cPanel username.
 - `organization_id` - (Deprecated) The organization ID the hosting is associated with.
+- `srn` - The Scaleway Resource Name (SRN) of the webhosting.
 
 ## Import
 

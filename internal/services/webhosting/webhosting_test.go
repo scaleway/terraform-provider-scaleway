@@ -60,6 +60,7 @@ func TestAccWebhosting_Basic(t *testing.T) {
 					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "name_servers.0.hostname"),
 					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "name_servers.0.status"),
 					resource.TestCheckResourceAttrSet("scaleway_webhosting.main", "name_servers.0.is_default"),
+					resource.TestCheckResourceAttrWith("scaleway_webhosting.main", "srn", acctest.CheckSRN("webhosting", "hostings")),
 				),
 			},
 		},

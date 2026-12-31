@@ -64,6 +64,7 @@ type webhostingResourceModel struct {
 	ID               types.String `tfsdk:"id"`
 	Region           types.String `tfsdk:"region"`
 	ProjectID        types.String `tfsdk:"project_id"`
+	Srn              types.String `tfsdk:"srn"`
 	PlatformNumber   types.Int64  `tfsdk:"platform_number"`
 }
 
@@ -337,6 +338,10 @@ func (r *WebhostingResource) Schema(
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
+			},
+			"srn": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: "The Scaleway Resource Name (SRN) of the webhosting",
 			},
 		},
 	}
@@ -639,6 +644,7 @@ func flattenWebhosting(
 		OfferName:      types.StringValue(h.Offer.Name),
 		Options:        flattenHostingOptionsList(ctx, h.Offer.Options, diags),
 		OptionIDs:      types.ListNull(types.StringType),
+		Srn:            types.StringValue(h.Srn),
 	}
 
 	if h.Domain != nil { //nolint:staticcheck
