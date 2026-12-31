@@ -50,3 +50,5 @@ In addition to all arguments above, the following attributes are exported:
 - `message` - Message associated with the domain zone (typically used for status or error messages).
 
 - `updated_at` - The date and time of the last update to the DNS zone.
+
+- `srn` - The Scaleway Resource Name (SRN) of the zone.

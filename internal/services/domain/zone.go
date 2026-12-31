@@ -93,6 +93,11 @@ func zoneSchema() map[string]*schema.Schema {
 			Description: "The date and time of the last update of the DNS zone.",
 			Computed:    true,
 		},
+		"srn": {
+			Type:        schema.TypeString,
+			Description: "The Scaleway Resource Name (SRN) of the zone.",
+			Computed:    true,
+		},
 		"project_id": account.ProjectIDSchema(),
 	}
 }
@@ -217,6 +222,7 @@ func resourceDomainZoneRead(ctx context.Context, d *schema.ResourceData, m any) 
 	_ = d.Set("message", zone.Message)
 	_ = d.Set("updated_at", zone.UpdatedAt.String())
 	_ = d.Set("project_id", zone.ProjectID)
+	_ = d.Set("srn", zone.Srn)
 
 	return nil
 }
@@ -259,6 +265,7 @@ func readZoneIntoState(ctx context.Context, d *schema.ResourceData, domainAPI *d
 	_ = d.Set("message", zone.Message)
 	_ = d.Set("updated_at", zone.UpdatedAt.String())
 	_ = d.Set("project_id", zone.ProjectID)
+	_ = d.Set("srn", zone.Srn)
 
 	return nil
 }

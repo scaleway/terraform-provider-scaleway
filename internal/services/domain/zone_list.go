@@ -390,4 +390,5 @@ func setZoneState(d *sdkschema.ResourceData, zone *domainSDK.DNSZone) {
 	_ = d.Set("message", zone.Message)
 	_ = d.Set("updated_at", zone.UpdatedAt.String())
 	_ = d.Set("project_id", zone.ProjectID)
+	_ = d.Set("srn", zone.Srn)
 }
