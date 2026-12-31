@@ -26,8 +26,8 @@ func DataSourceSecret() *schema.Resource {
 	// Set 'Optional' schema elements
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "region", "path")
 
-	dsSchema["name"].ConflictsWith = []string{"secret_id"}
-	dsSchema["path"].ConflictsWith = []string{"secret_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"secret_id"}
+	datasource.SchemaField(dsSchema, "path").ConflictsWith = []string{"secret_id"}
 	dsSchema["secret_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

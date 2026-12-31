@@ -78,6 +78,18 @@ func SchemaFromResourceSchema(rs map[string]*schema.Schema) map[string]*schema.S
 	return ds
 }
 
+// SchemaField returns the schema entry for key, panicking if it is missing.
+// Use it instead of indexing the schema map directly so nilaway knows the
+// pointer is non-nil.
+func SchemaField(schema map[string]*schema.Schema, key string) *schema.Schema {
+	field, ok := schema[key]
+	if !ok || field == nil {
+		panic("unknown schema field: " + key)
+	}
+
+	return field
+}
+
 // FixDatasourceSchemaFlags is a convenience func that toggles the Computed,
 // Optional + Required flags on a schema element. This is useful when the schema
 // has been generated (using `datasourceSchemaFromResourceSchema` above for
@@ -89,9 +101,10 @@ func SchemaFromResourceSchema(rs map[string]*schema.Schema) map[string]*schema.S
 // source: https://github.com/hashicorp/terraform-provider-google/blob/main/google/tpgresource/datasource_helpers.go
 func FixDatasourceSchemaFlags(schema map[string]*schema.Schema, required bool, keys ...string) {
 	for _, v := range keys {
-		schema[v].Computed = false
-		schema[v].Optional = !required
-		schema[v].Required = required
+		field := SchemaField(schema, v)
+		field.Computed = false
+		field.Optional = !required
+		field.Required = required
 	}
 }
 

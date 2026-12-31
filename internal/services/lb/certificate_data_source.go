@@ -24,7 +24,7 @@ func DataSourceCertificate() *schema.Resource {
 	// Set 'Optional' schema elements
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "lb_id")
 
-	dsSchema["name"].ConflictsWith = []string{"certificate_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"certificate_id"}
 	dsSchema["certificate_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

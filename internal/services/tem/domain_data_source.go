@@ -24,7 +24,7 @@ func DataSourceDomain() *schema.Resource {
 	// Set 'Optional' schema elements
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "region", "project_id")
 
-	dsSchema["name"].ConflictsWith = []string{"domain_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"domain_id"}
 	dsSchema["domain_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

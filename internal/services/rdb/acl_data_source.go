@@ -17,8 +17,8 @@ func DataSourceACL() *schema.Resource {
 	// Generate datasource schema from resource
 	dsSchema := datasource.SchemaFromResourceSchema(ResourceACL().SchemaFunc())
 
-	dsSchema["instance_id"].Computed = false
-	dsSchema["instance_id"].Required = true
+	datasource.SchemaField(dsSchema, "instance_id").Computed = false
+	datasource.SchemaField(dsSchema, "instance_id").Required = true
 
 	// Set 'Optional' schema elements
 	datasource.AddOptionalFieldsToSchema(dsSchema, "region")

@@ -30,7 +30,7 @@ func DataSourcePlacementGroup() *schema.Resource {
 		ConflictsWith:    []string{"name"},
 		ValidateDiagFunc: verify.IsUUIDorUUIDWithLocality(),
 	}
-	dsSchema["project_id"].Optional = true
+	datasource.SchemaField(dsSchema, "project_id").Optional = true
 
 	return &schema.Resource{
 		Description: placementGroupDataSourceDescription,

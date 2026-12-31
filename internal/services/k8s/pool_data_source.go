@@ -26,9 +26,9 @@ func DataSourcePool() *schema.Resource {
 	// Set 'Optional' schema elements
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "region", "cluster_id", "size")
 
-	dsSchema["name"].ConflictsWith = []string{"pool_id"}
-	dsSchema["cluster_id"].ConflictsWith = []string{"pool_id"}
-	dsSchema["cluster_id"].RequiredWith = []string{"name"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"pool_id"}
+	datasource.SchemaField(dsSchema, "cluster_id").ConflictsWith = []string{"pool_id"}
+	datasource.SchemaField(dsSchema, "cluster_id").RequiredWith = []string{"name"}
 	dsSchema["pool_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

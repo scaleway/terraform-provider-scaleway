@@ -31,7 +31,7 @@ func DataSourceSnapshot() *schema.Resource {
 		ConflictsWith:    []string{"name"},
 		ValidateDiagFunc: verify.IsUUIDorUUIDWithLocality(),
 	}
-	dsSchema["name"].ConflictsWith = []string{"snapshot_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"snapshot_id"}
 
 	return &schema.Resource{
 		Description: snapshotDataSourceDescription,

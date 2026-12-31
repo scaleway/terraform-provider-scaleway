@@ -21,8 +21,8 @@ func DataSourceDevice() *schema.Resource {
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "region")
 
-	dsSchema["name"].ConflictsWith = []string{"device_id"}
-	dsSchema["hub_id"].Optional = true
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"device_id"}
+	datasource.SchemaField(dsSchema, "hub_id").Optional = true
 	dsSchema["device_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

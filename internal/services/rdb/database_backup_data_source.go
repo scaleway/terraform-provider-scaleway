@@ -22,7 +22,7 @@ func DataSourceDatabaseBackup() *schema.Resource {
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name", "region", "instance_id")
 
-	dsSchema["instance_id"].RequiredWith = []string{"name"}
+	datasource.SchemaField(dsSchema, "instance_id").RequiredWith = []string{"name"}
 	dsSchema["backup_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

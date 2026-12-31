@@ -29,7 +29,7 @@ func DataSourceBucketServerSideEncryptionConfiguration() *schema.Resource {
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "bucket", "project_id")
 
-	dsSchema["bucket"].ConflictsWith = []string{"bucket_server_side_encryption_configuration_id"}
+	datasource.SchemaField(dsSchema, "bucket").ConflictsWith = []string{"bucket_server_side_encryption_configuration_id"}
 
 	return &schema.Resource{
 		ReadContext: DataSourceBucketServerSideEncryptionConfigurationRead,

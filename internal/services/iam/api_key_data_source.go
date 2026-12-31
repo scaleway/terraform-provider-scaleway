@@ -17,8 +17,8 @@ var apikeyDataSourceDescription string
 func DataSourceAPIKey() *schema.Resource {
 	dsSchema := datasource.SchemaFromResourceSchema(ResourceAPIKey().SchemaFunc())
 
-	dsSchema["access_key"].Required = true
-	dsSchema["access_key"].Computed = false
+	datasource.SchemaField(dsSchema, "access_key").Required = true
+	datasource.SchemaField(dsSchema, "access_key").Computed = false
 	delete(dsSchema, "secret_key")
 
 	return &schema.Resource{

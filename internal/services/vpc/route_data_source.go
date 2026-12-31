@@ -37,7 +37,7 @@ func DataSourceRoute() *schema.Resource {
 	datasource.AddOptionalFieldsToSchema(dsSchema, "vpc_id", "nexthop_resource_id", "nexthop_private_network_id", "tags", "region")
 
 	for _, key := range []string{"vpc_id", "nexthop_resource_id", "nexthop_private_network_id", "tags"} {
-		dsSchema[key].ConflictsWith = []string{"route_id"}
+		datasource.SchemaField(dsSchema, key).ConflictsWith = []string{"route_id"}
 	}
 
 	dsSchema["nexthop_resource_type"] = &schema.Schema{

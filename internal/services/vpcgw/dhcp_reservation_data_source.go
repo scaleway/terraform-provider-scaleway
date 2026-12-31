@@ -18,8 +18,8 @@ func DataSourceDHCPReservation() *schema.Resource {
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "mac_address", "gateway_network_id")
 
-	dsSchema["mac_address"].ConflictsWith = []string{"reservation_id"}
-	dsSchema["gateway_network_id"].ConflictsWith = []string{"reservation_id"}
+	datasource.SchemaField(dsSchema, "mac_address").ConflictsWith = []string{"reservation_id"}
+	datasource.SchemaField(dsSchema, "gateway_network_id").ConflictsWith = []string{"reservation_id"}
 	dsSchema["reservation_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,

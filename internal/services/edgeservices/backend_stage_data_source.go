@@ -32,7 +32,7 @@ func DataSourceBackendStage() *schema.Resource {
 	}
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "pipeline_id")
-	dsSchema["pipeline_id"].ConflictsWith = []string{"backend_stage_id"}
+	datasource.SchemaField(dsSchema, "pipeline_id").ConflictsWith = []string{"backend_stage_id"}
 	dsSchema["bucket_name"] = &schema.Schema{
 		Type:          schema.TypeString,
 		Optional:      true,

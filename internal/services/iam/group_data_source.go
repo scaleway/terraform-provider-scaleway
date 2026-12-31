@@ -23,7 +23,7 @@ func DataSourceGroup() *schema.Resource {
 
 	datasource.AddOptionalFieldsToSchema(dsSchema, "name")
 
-	dsSchema["name"].ConflictsWith = []string{"group_id"}
+	datasource.SchemaField(dsSchema, "name").ConflictsWith = []string{"group_id"}
 	dsSchema["group_id"] = &schema.Schema{
 		Type:             schema.TypeString,
 		Optional:         true,
