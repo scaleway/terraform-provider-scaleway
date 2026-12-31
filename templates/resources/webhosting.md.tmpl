@@ -9,6 +9,8 @@ page_title: "Scaleway: scaleway_webhosting"
 Creates and manages Scaleway Web Hostings.
 For more information, see the [API documentation](https://www.scaleway.com/en/developers/api/webhosting/hosting-api/).
 
+~> **Warning:** Hostings are created with a monthly commitment. A hosting still engaged in its commitment cannot be deleted immediately: on `terraform destroy`, the provider schedules its deletion at the end of the commitment period (`delete_hosting_after_commitment`) and removes it from the state. The hosting is then billed until the commitment ends, when it is automatically deleted.
+
 ## Example Usage
 
 ```terraform

@@ -14,6 +14,9 @@ const (
 	AppendUserAgent = "TF_APPEND_USER_AGENT"
 	// AccDomainRegistration if set to "true" will trigger acceptance test for domain registration
 	AccDomainRegistration = "TF_ACC_DOMAIN_REGISTRATION"
+	// AccWebhosting if set to "true" will trigger the live webhosting acceptance test
+	// while recording cassettes (it creates a real, commitment-locked hosting)
+	AccWebhosting = "TF_ACC_WEBHOSTING"
 	// AccRunningOpenTofu is set to "true" in the CI to document that we are using OpenTofu. It can be helpful to skip
 	// tests that are not yet compatible with OpenTofu
 	AccRunningOpenTofu = "TF_ACC_OPENTOFU"
