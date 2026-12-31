@@ -378,6 +378,15 @@ var testBodyMatcherCases = []struct {
 		},
 		shouldMatch: true,
 	},
+	// invalid cassette URL does not match
+	{
+		requestBody: newRequest(http.MethodGet, "https://api.scaleway.com/iam/v1alpha1/users", nil),
+		cassetteBody: &cassette.Request{
+			URL:    "https://api.scaleway.com/%zz",
+			Method: http.MethodGet,
+		},
+		shouldMatch: false,
+	},
 	// simple http get
 	{
 		requestBody: newRequest(http.MethodGet, "https://api.scaleway.com/iam/v1alpha1/users/6867048b-fe12-4e96-835e-41c79a39604b", nil),
