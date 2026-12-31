@@ -5,7 +5,7 @@ page_title: "Scaleway: scaleway_iam_api_key"
 
 # scaleway_iam_api_key (Ephemeral Resource)
 
-The [`scaleway_iam_api_key`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/ephemeral-resource/iam_api_key) Ephemeral Resource is used to create and manage Scaleway API Keys. An API key can be associated with either an application or a user.
+The [`scaleway_iam_api_key`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/ephemeral-resources/iam_api_key) Ephemeral Resource is used to create and manage Scaleway API Keys. An API key can be associated with either an application or a user.
 
 ~> **Important:** This ephemeral resource is currently experimental and may evolve as we refine its functionality. Unlike the regular [`scaleway_iam_api_key` Resource](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/iam_api_key), this ephemeral resource is not stored in Terraform state and is not managed by Terraform after creation. Each `terraform apply` will generate a new API key.
 

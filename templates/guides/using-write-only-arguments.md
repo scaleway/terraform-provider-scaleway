@@ -19,32 +19,32 @@ The Scaleway Terraform Provider supports write-only arguments in several resourc
 
 ### IAM Resources
 
-- [**`scaleway_iam_user`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/iam_user#password_wo-1)
+- [**`scaleway_iam_user`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/iam_user#argument-reference)
 
 ### Secret Manager Resources
 
-- [**`scaleway_secret_version`**: `data_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/secret_version#data_wo-1)
+- [**`scaleway_secret_version`**: `data_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/secret_version#argument-reference)
 
 ### Key Manager Resources
 
-- [**`scaleway_key_manager_key_material`**: `key_material_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/key_manager_key_material#key_material_wo) and [`salt_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/key_manager_key_material#salt_wo)
+- [**`scaleway_key_manager_key_material`**: `key_material_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/key_manager_key_material#argument-reference) and [`salt_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/key_manager_key_material#argument-reference)
 
 ### Database Resources
 
-- [**`scaleway_rdb_instance`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/rdb_instance#password_wo-2)
-- [**`scaleway_rdb_user`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/rdb_user#password_wo-3)
-- [**`scaleway_redis_cluster`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/redis_cluster#password_wo-4)
-- [**`scaleway_mongodb_instance`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/mongodb_instance#password_wo-5)
-- [**`scaleway_mongodb_user`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/mongodb_user#password_wo-6)
-- [**`scaleway_datawarehouse_deployment`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/datawarehouse_deployment#password_wo-1)
+- [**`scaleway_rdb_instance`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/rdb_instance#argument-reference)
+- [**`scaleway_rdb_user`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/rdb_user#argument-reference)
+- [**`scaleway_redis_cluster`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/redis_cluster#argument-reference)
+- [**`scaleway_mongodb_instance`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/mongodb_instance#argument-reference)
+- [**`scaleway_mongodb_user`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/mongodb_user#argument-reference)
+- [**`scaleway_datawarehouse_deployment`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/datawarehouse_deployment#argument-reference)
 
 ### Inference Resources
 
-- [**`scaleway_inference_model`**: `secret_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/inference_model#secret_wo-1)
+- [**`scaleway_inference_model`**: `secret_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/inference_model#argument-reference)
 
 ### Baremetal Resources
 
-- [**`scaleway_baremetal_server`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/baremetal_server#password_wo-5) and [`service_password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/baremetal_server#service_password_wo-1)
+- [**`scaleway_baremetal_server`**: `password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/baremetal_server#argument-reference) and [`service_password_wo`](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/baremetal_server#argument-reference)
 
 ## How to use Write-Only Arguments in Scaleway Provider
 
@@ -92,7 +92,7 @@ resource "scaleway_secret_version" "sensitive_data" {
 
 Write-only attributes cannot be read or referenced directly in Terraform.
 To work with these values, you must use a secure storage system like [Scaleway Secret Manager](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/secret) that allows both writing and reading sensitive data.
-To prevent sensitive data from being stored in state, use the [scaleway_secret_version resource](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/secret_version) with the [data_wo argument](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/secret_version#data_wo-1)to write the secret, then use the [scaleway_secret_version ephemeral resource](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/ephemeral-resources/secret_version) to read it back when needed.
+To prevent sensitive data from being stored in state, use the [scaleway_secret_version resource](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/secret_version) with the [data_wo argument](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/secret_version#argument-reference)to write the secret, then use the [scaleway_secret_version ephemeral resource](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/ephemeral-resources/secret_version) to read it back when needed.
 
 For more information about Ephemeral Resources, see our [guide to using Ephemeral Resources with Terraform Scaleway Provider](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/guides/using-ephemeral-resources).
 
