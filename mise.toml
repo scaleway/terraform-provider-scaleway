@@ -256,6 +256,12 @@ run = '''
 npx --yes --package renovate -- renovate-config-validator --strict
 '''
 
+[tasks.'lint:goreleaser']
+description = "validate the goreleaser configuration"
+run = '''
+goreleaser check
+'''
+
 [tasks.'lint:provider']
 description = "lint the provider for terraform-specific issues"
 run = '''
