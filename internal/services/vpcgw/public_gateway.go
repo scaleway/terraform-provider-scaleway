@@ -16,6 +16,7 @@ import (
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/locality/zonal"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/services/account"
 	"github.com/scaleway/terraform-provider-scaleway/v2/internal/types"
+	"github.com/scaleway/terraform-provider-scaleway/v2/internal/verify"
 )
 
 //go:embed descriptions/vpc_public_gateway_resource.md
@@ -113,6 +114,14 @@ func publicGatewaySchema() map[string]*schema.Schema {
 			Optional:    true,
 			Description: "Trigger a refresh of the SSH keys for a given Public Gateway by changing this field's value",
 		},
+		"routing_type": {
+			Type:             schema.TypeString,
+			Optional:         true,
+			Computed:         true,
+			ForceNew:         true,
+			Description:      "Routing method from resources in the VPC to the gateway",
+			ValidateDiagFunc: verify.ValidateEnum[vpcgw.GatewayRoutingType](),
+		},
 		"allowed_ip_ranges": {
 			Type:        schema.TypeSet,
 			Optional:    true,
@@ -174,6 +183,7 @@ func ResourceVPCPublicGatewayCreate(ctx context.Context, d *schema.ResourceData,
 		EnableBastion: d.Get("bastion_enabled").(bool),
 		Zone:          zone,
 		EnableSMTP:    d.Get("enable_smtp").(bool),
+		RoutingType:   vpcgw.GatewayRoutingType(d.Get("routing_type").(string)),
 	}
 
 	if bastionPort, ok := d.GetOk("bastion_port"); ok {
@@ -257,6 +267,7 @@ func setPublicGatewayState(d *schema.ResourceData, gateway *vpcgw.Gateway) diag.
 	_ = d.Set("bastion_enabled", gateway.BastionEnabled)
 	_ = d.Set("bastion_port", int(gateway.BastionPort))
 	_ = d.Set("enable_smtp", gateway.SMTPEnabled)
+	_ = d.Set("routing_type", gateway.RoutingType.String())
 	_ = d.Set("bandwidth", int(gateway.Bandwidth))
 	_ = d.Set("upstream_dns_servers", nil)
 	_ = d.Set("srn", gateway.Srn)

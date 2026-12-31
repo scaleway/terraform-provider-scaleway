@@ -217,6 +217,34 @@ func TestAccVPCPublicGateway_AttachToIP(t *testing.T) {
 	})
 }
 
+func TestAccVPCPublicGateway_RoutingType(t *testing.T) {
+	tt := acctest.NewTestTools(t)
+	defer tt.Cleanup()
+
+	publicGatewayName := "public-gateway-routing-type-test"
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: tt.ProviderFactories,
+		CheckDestroy:             vpcgwchecks.IsGatewayDestroyed(tt),
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`
+					resource scaleway_vpc_public_gateway main {
+						name         = "%s"
+						type         = "VPC-GW-S"
+						routing_type = "vpc"
+						zone         = "nl-ams-1"
+					}
+				`, publicGatewayName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckVPCPublicGatewayExists(tt, "scaleway_vpc_public_gateway.main"),
+					resource.TestCheckResourceAttr("scaleway_vpc_public_gateway.main", "name", publicGatewayName),
+					resource.TestCheckResourceAttr("scaleway_vpc_public_gateway.main", "routing_type", "vpc"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccVPCPublicGateway_Upgrade(t *testing.T) {
 	tt := acctest.NewTestTools(t)
 	defer tt.Cleanup()
