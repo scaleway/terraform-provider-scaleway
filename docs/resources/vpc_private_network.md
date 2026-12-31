@@ -69,7 +69,7 @@ In addition to all arguments above, the following attributes are exported:
     - `created_at` - The date and time of the creation of the subnet.
     - `updated_at` - The date and time of the last update of the subnet.
     - `address` - The network address of the subnet in dotted decimal notation, e.g., '192.168.0.0' for a '192.168.0.0/24' subnet.
-    - `subnet_mask` - The subnet mask expressed in dotted decimal notation, e.g., '255.255.255.0' for a /24 subnet
+    - `subnet_mask` - (Deprecated) The subnet mask expressed in dotted decimal notation, e.g., '255.255.255.0' for a /24 subnet. Use `prefix_length` instead.
     - `prefix_length` - The length of the network prefix, e.g., 24 for a 255.255.255.0 mask.
     - `srn` - The Scaleway Resource Name (SRN) of the subnet.
 - `ipv6_subnets` - The IPv6 subnets associated with the Private Network.
