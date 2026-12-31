@@ -108,7 +108,7 @@ func DataSourceVPCsRead(ctx context.Context, d *schema.ResourceData, m any) diag
 			Tags:      types.ExpandStrings(d.Get("tags")),
 			Name:      types.ExpandStringPtr(d.Get("name")),
 			ProjectID: types.ExpandStringPtr(d.Get("project_id")),
-		}, scw.WithContext(ctx))
+		}, scw.WithContext(ctx), scw.WithAllPages())
 	})
 	if err != nil {
 		return diag.FromErr(err)

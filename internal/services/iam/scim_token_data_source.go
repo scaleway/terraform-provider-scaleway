@@ -164,7 +164,7 @@ func (d *ScimTokenDataSource) Read(ctx context.Context, req datasource.ReadReque
 
 	listResp, err := d.iamAPI.ListScimTokens(&iam.ListScimTokensRequest{
 		ScimID: scimID,
-	}, scw.WithContext(ctx))
+	}, scw.WithContext(ctx), scw.WithAllPages())
 	if err != nil {
 		resp.Diagnostics.AddError(
 			"Failed to list SCIM tokens",

@@ -443,7 +443,7 @@ func findBudgetAlertNotification(billingAPI *billing.API, meta *meta.Meta, notif
 
 	listResp, err := billingAPI.ListBudgets(&billing.ListBudgetsRequest{
 		OrganizationID: &orgID,
-	}, scw.WithContext(ctx))
+	}, scw.WithContext(ctx), scw.WithAllPages())
 	if err != nil {
 		return nil, err
 	}

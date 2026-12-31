@@ -20,7 +20,7 @@ import (
 )
 
 func getBindingByID(ctx context.Context, api *annotations.API, bindingID string) (*annotations.Binding, error) {
-	resp, err := api.ListBindings(&annotations.ListBindingsRequest{}, scw.WithContext(ctx))
+	resp, err := api.ListBindings(&annotations.ListBindingsRequest{}, scw.WithContext(ctx), scw.WithAllPages())
 	if err != nil {
 		return nil, err
 	}

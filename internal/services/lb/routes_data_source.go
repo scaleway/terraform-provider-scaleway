@@ -105,7 +105,7 @@ func DataSourceLbRoutesRead(ctx context.Context, d *schema.ResourceData, m any) 
 	res, err := lbAPI.ListRoutes(&lb.ZonedAPIListRoutesRequest{
 		Zone:       zone,
 		FrontendID: types.ExpandStringPtr(frontID),
-	}, scw.WithContext(ctx))
+	}, scw.WithContext(ctx), scw.WithAllPages())
 	if err != nil {
 		return diag.FromErr(err)
 	}

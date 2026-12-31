@@ -135,7 +135,7 @@ func (d *BudgetAlertDataSource) Read(ctx context.Context, req datasource.ReadReq
 
 	listResp, err := d.billingAPI.ListBudgets(&billing.ListBudgetsRequest{
 		OrganizationID: config.OrganizationID.ValueStringPointer(),
-	}, scw.WithContext(ctx))
+	}, scw.WithContext(ctx), scw.WithAllPages())
 	if err != nil {
 		resp.Diagnostics.AddError(
 			"Failed to list budgets",
