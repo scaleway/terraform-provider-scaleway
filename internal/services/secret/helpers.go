@@ -2,12 +2,13 @@ package secret
 
 import (
 	"context"
-	"encoding/base64"
 	"errors"
 	"fmt"
+	"log"
 	"strconv"
 	"time"
 
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	secret "github.com/scaleway/scaleway-sdk-go/api/secret/v1beta1"
 	"github.com/scaleway/scaleway-sdk-go/scw"
@@ -128,20 +129,6 @@ func CreateSecretVersion(ctx context.Context, m any, secretID string, value stri
 	}
 
 	return version, nil
-}
-
-func isBase64Encoded(data []byte) bool {
-	_, err := base64.StdEncoding.DecodeString(string(data))
-
-	return err == nil
-}
-
-func Base64Encoded(data []byte) string {
-	if isBase64Encoded(data) {
-		return string(data)
-	}
-
-	return base64.StdEncoding.EncodeToString(data)
 }
 
 // updateSecretProtection sets the protected value of a secret to requested one.
@@ -269,4 +256,99 @@ func setVersionState(d *schema.ResourceData, version *secret.SecretVersion) {
 	_ = d.Set("status", version.Status.String())
 	_ = d.Set("region", string(version.Region))
 	_ = d.Set("srn", version.Srn)
+}
+
+func secretVersionUpgradeV1SchemaType() cty.Type {
+	return cty.Object(map[string]cty.Type{
+		"id":              cty.String,
+		"secret_id":       cty.String,
+		"data":            cty.String,
+		"data_wo_version": cty.Number,
+		"description":     cty.String,
+		"status":          cty.String,
+		"revision":        cty.String,
+		"created_at":      cty.String,
+		"updated_at":      cty.String,
+		"srn":             cty.String,
+		"region":          cty.String,
+	})
+}
+
+// VersionV1SchemaUpgradeFunc migrates a V0 state to V1.
+//
+// Before the `type` attribute existed, V0 sent the configured value verbatim
+// to the API but stored it in state as Base64Encoded(value), which is the
+// value itself when it is already a valid base64 string and its base64
+// encoding otherwise. That transformation is not invertible, so the
+// configured value cannot always be recovered from the stored one.
+//
+// The upgrader adds `type = "string"` and then best-effort restores `data`
+// to the value actually stored in the API, which is the original configured
+// value (V0 wrote it verbatim). When that succeeds and the configuration is
+// unchanged, the upgrade is transparent and no replacement is planned.
+//
+// The restore is non-blocking. On any failure it keeps the stored value
+// verbatim and logs a warning pointing to the manual state fix; the usual
+// one-time replacement then remains a safe fallback, since the recreated
+// version is created with the configured value and the API payload is
+// unchanged.
+func VersionV1SchemaUpgradeFunc(ctx context.Context, rawState map[string]any, m any) (map[string]any, error) {
+	rawState["type"] = "string"
+
+	if reason := restoreSecretVersionData(ctx, m, rawState); reason != "" {
+		id, _ := rawState["id"].(string)
+
+		log.Printf("[WARN] scaleway_secret_version (%s): could not restore the `data` value from the API during the V0->V1 state upgrade (%s). If a replacement is now planned although your configured value is unchanged, you can avoid it by manually setting the resource's `data` to your configured value in the state (terraform state pull, update `data` and bump `serial`, terraform state push).", id, reason)
+	}
+
+	return rawState, nil
+}
+
+// restoreSecretVersionData best-effort sets the `data` attribute of a V0
+// secret version state to the value stored in the API, which equals the
+// original configured value. It returns an empty string on success, or a
+// human-readable reason when the value could not be restored.
+func restoreSecretVersionData(ctx context.Context, m any, rawState map[string]any) string {
+	id, _ := rawState["id"].(string)
+	if id == "" {
+		return "no id in state"
+	}
+
+	client := meta.ExtractScwClient(m)
+
+	region, secretID, revision, err := locality.ParseLocalizedNestedID(id)
+	if err != nil {
+		return fmt.Sprintf("invalid id %q: %s", id, err)
+	}
+
+	api := secret.NewAPI(client)
+
+	secretResponse, err := api.GetSecret(&secret.GetSecretRequest{
+		Region:   scw.Region(region),
+		SecretID: secretID,
+	}, scw.WithContext(ctx))
+	if err != nil || secretResponse == nil {
+		return fmt.Sprintf("failed to get secret: %v", err)
+	}
+
+	// Reading the payload would expire an ephemeral version, so skip it when
+	// the secret is set to expire once accessed.
+	if secretResponse.EphemeralPolicy != nil &&
+		secretResponse.EphemeralPolicy.ExpiresOnceAccessed != nil &&
+		*secretResponse.EphemeralPolicy.ExpiresOnceAccessed {
+		return "secret is ephemeral and expires once accessed"
+	}
+
+	res, err := api.AccessSecretVersion(&secret.AccessSecretVersionRequest{
+		Region:   scw.Region(region),
+		SecretID: secretID,
+		Revision: revision,
+	}, scw.WithContext(ctx))
+	if err != nil || res == nil {
+		return fmt.Sprintf("failed to access secret version: %v", err)
+	}
+
+	rawState["data"] = string(res.Data)
+
+	return ""
 }
