@@ -674,11 +674,10 @@ func emptyBucket(ctx context.Context, conn *s3.Client, bucketName string, force 
 	return nObject, globalErr
 }
 
-func processAllPagesObject(ctx context.Context, bucketName string, conn *s3.Client, force bool, fn func(ctx context.Context, conn *s3.Client, bucket string, force bool, page *s3.ListObjectVersionsOutput, pool *workerpool.WorkerPool) (int64, error)) (int64, error) {
+func processAllPagesObject(ctx context.Context, bucketName string, conn *s3.Client, force bool, fn func(ctx context.Context, conn *s3.Client, bucket string, force bool, page *s3.ListObjectVersionsOutput, pool *workerpool.WorkerPool) error) (int64, error) {
 	var globalErr error
 
 	deletionWorkers := findDeletionWorkerCapacity()
-	nObject := int64(0)
 	input := &s3.ListObjectVersionsInput{
 		Bucket: new(bucketName),
 	}
@@ -688,29 +687,28 @@ func processAllPagesObject(ctx context.Context, bucketName string, conn *s3.Clie
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 		if err != nil {
-			return nObject, fmt.Errorf("error listing S3 objects: %w", err)
+			pool.CloseAndWait()
+
+			return pool.Completed(), fmt.Errorf("error listing S3 objects: %w", err)
 		}
 
-		n, taskErr := fn(ctx, conn, bucketName, force, page, pool)
-		if taskErr != nil {
-			return nObject, taskErr
-		}
+		if taskErr := fn(ctx, conn, bucketName, force, page, pool); taskErr != nil {
+			pool.CloseAndWait()
 
-		nObject += n
+			return pool.Completed(), taskErr
+		}
 	}
 
 	if errs := pool.CloseAndWait(); errs != nil {
 		globalErr = multierror.Append(nil, errs...)
 
-		return nObject, globalErr
+		return pool.Completed(), globalErr
 	}
 
-	return nObject, nil
+	return pool.Completed(), nil
 }
 
-func deleteMarkerBucket(ctx context.Context, conn *s3.Client, bucketName string, force bool, page *s3.ListObjectVersionsOutput, pool *workerpool.WorkerPool) (int64, error) {
-	var nObject int64
-
+func deleteMarkerBucket(ctx context.Context, conn *s3.Client, bucketName string, force bool, page *s3.ListObjectVersionsOutput, pool *workerpool.WorkerPool) error {
 	for _, deleteMarkerEntry := range page.DeleteMarkers {
 		pool.AddTask(func() error {
 			deleteMarkerKey := aws.ToString(deleteMarkerEntry.Key)
@@ -721,18 +719,14 @@ func deleteMarkerBucket(ctx context.Context, conn *s3.Client, bucketName string,
 				return fmt.Errorf("failed to delete S3 object delete marker: %w", err)
 			}
 
-			nObject++
-
 			return nil
 		})
 	}
 
-	return nObject, nil
+	return nil
 }
 
-func deleteVersionBucket(ctx context.Context, conn *s3.Client, bucketName string, force bool, page *s3.ListObjectVersionsOutput, pool *workerpool.WorkerPool) (int64, error) {
-	var nObject int64
-
+func deleteVersionBucket(ctx context.Context, conn *s3.Client, bucketName string, force bool, page *s3.ListObjectVersionsOutput, pool *workerpool.WorkerPool) error {
 	for _, objectVersion := range page.Versions {
 		pool.AddTask(func() error {
 			objectKey := aws.ToString(objectVersion.Key)
@@ -750,8 +744,6 @@ func deleteVersionBucket(ctx context.Context, conn *s3.Client, bucketName string
 				}
 			}
 
-			nObject++
-
 			if err != nil {
 				return fmt.Errorf("failed to delete S3 object: %w", err)
 			}
@@ -760,7 +752,7 @@ func deleteVersionBucket(ctx context.Context, conn *s3.Client, bucketName string
 		})
 	}
 
-	return nObject, nil
+	return nil
 }
 
 func findDeletionWorkerCapacity() int {
