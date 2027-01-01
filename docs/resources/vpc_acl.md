@@ -68,3 +68,9 @@ ACLs can be imported using `{region}/{id}`, e.g.
 ```bash
 terraform import scaleway_vpc_acl.main fr-par/11111111-1111-1111-1111-111111111111
 ```
+
+The IPv6 ACL of a VPC has the same ID as its IPv4 ACL. Add `/ipv6` to import it, e.g.
+
+```bash
+terraform import scaleway_vpc_acl.main fr-par/11111111-1111-1111-1111-111111111111/ipv6
+```
